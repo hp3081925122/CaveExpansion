@@ -22,6 +22,12 @@ public final class ForestRenderers {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
     static final ModelLayerLocation LANTERN_LOACH = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
+    static final ModelLayerLocation ANGLER_SPIDER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "angler_spider"), "main");
+    static final ModelLayerLocation GLOAM_CLIMBER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_climber"), "main");
+    static final ModelLayerLocation LANTERN_MIMIC = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_mimic"), "main");
     static final ModelLayerLocation WAYSTATION_KEEPER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "waystation_keeper"), "main");
 
@@ -42,6 +48,9 @@ public final class ForestRenderers {
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
         event.registerLayerDefinition(LANTERN_LOACH, LanternLoachModel::layer);
+        event.registerLayerDefinition(ANGLER_SPIDER, AnglerSpiderModel::layer);
+        event.registerLayerDefinition(GLOAM_CLIMBER, GloamClimberModel::layer);
+        event.registerLayerDefinition(LANTERN_MIMIC, LanternMimicModel::layer);
         event.registerLayerDefinition(WAYSTATION_KEEPER, WaystationKeeperModel::layer);
     }
 
@@ -51,6 +60,9 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);
         event.registerEntityRenderer(ForestMobs.LANTERN_LOACH.get(), LanternLoachRenderer::new);
+        event.registerEntityRenderer(ForestMobs.ANGLER_SPIDER.get(), AnglerSpiderRenderer::new);
+        event.registerEntityRenderer(ForestMobs.GLOAM_CLIMBER.get(), GloamClimberRenderer::new);
+        event.registerEntityRenderer(ForestMobs.LANTERN_MIMIC.get(), LanternMimicRenderer::new);
         event.registerEntityRenderer(ForestMobs.WAYSTATION_KEEPER.get(), WaystationKeeperRenderer::new);
     }
 }

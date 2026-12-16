@@ -1,5 +1,11 @@
 {
   "itemGroup.caveexpansion": "Cave Expansion",
+  "entity.caveexpansion.angler_spider": "Angler Spider",
+  "item.caveexpansion.angler_spider_spawn_egg": "Angler Spider Spawn Egg",
+  "entity.caveexpansion.gloam_climber": "Gloam Climber",
+  "item.caveexpansion.gloam_climber_spawn_egg": "Gloam Climber Spawn Egg",
+  "entity.caveexpansion.lantern_mimic": "Lantern Mimic",
+  "item.caveexpansion.lantern_mimic_spawn_egg": "Lantern Mimic Spawn Egg",
   "biome.caveexpansion.inverted_forest": "Inverted Forest",
   "block.caveexpansion.starvine_silver_ore": "Starvine Silver Ore",
   "block.caveexpansion.raw_starvine_silver_block": "Block of Raw Starvine Silver",

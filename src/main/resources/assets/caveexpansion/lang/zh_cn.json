@@ -1,5 +1,11 @@
 {
   "itemGroup.caveexpansion": "洞穴拓展",
+  "entity.caveexpansion.angler_spider": "垂钓蛛",
+  "item.caveexpansion.angler_spider_spawn_egg": "垂钓蛛刷怪蛋",
+  "entity.caveexpansion.gloam_climber": "暮青攀蜥",
+  "item.caveexpansion.gloam_climber_spawn_egg": "暮青攀蜥刷怪蛋",
+  "entity.caveexpansion.lantern_mimic": "拟灯虫",
+  "item.caveexpansion.lantern_mimic_spawn_egg": "拟灯虫刷怪蛋",
   "biome.caveexpansion.inverted_forest": "倒悬森林",
   "block.caveexpansion.starvine_silver_ore": "垂星银矿石",
   "block.caveexpansion.raw_starvine_silver_block": "粗垂星银块",

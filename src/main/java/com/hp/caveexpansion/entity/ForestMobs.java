@@ -44,6 +44,15 @@ public final class ForestMobs {
     public static final DeferredHolder<EntityType<?>, EntityType<LanternLoach>> LANTERN_LOACH = TYPES.register("lantern_loach",
             id -> EntityType.Builder.of(LanternLoach::new, MobCategory.WATER_AMBIENT)
                     .sized(0.55F, 0.32F).eyeHeight(0.17F).clientTrackingRange(6).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<AnglerSpider>> ANGLER_SPIDER = TYPES.register("angler_spider",
+            id -> EntityType.Builder.of(AnglerSpider::new, MobCategory.MONSTER)
+                    .sized(0.94F, 0.72F).eyeHeight(0.36F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<GloamClimber>> GLOAM_CLIMBER = TYPES.register("gloam_climber",
+            id -> EntityType.Builder.of(GloamClimber::new, MobCategory.MONSTER)
+                    .sized(0.84F, 0.58F).eyeHeight(0.32F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<LanternMimic>> LANTERN_MIMIC = TYPES.register("lantern_mimic",
+            id -> EntityType.Builder.of(LanternMimic::new, MobCategory.MONSTER)
+                    .sized(0.55F, 0.8F).eyeHeight(0.28F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<WaystationKeeper>> WAYSTATION_KEEPER = TYPES.register("waystation_keeper",
             id -> EntityType.Builder.of(WaystationKeeper::new, MobCategory.CREATURE)
                     .sized(0.65F, 1.97F).eyeHeight(1.62F).clientTrackingRange(8).build(id.toString()));
@@ -61,6 +70,9 @@ public final class ForestMobs {
         MOB_ITEMS.registerItem("parasol_crab_spawn_egg", props -> new DeferredSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, props));
         MOB_ITEMS.registerItem("lantern_loach_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_LOACH, 0x234769, 0xFFCF65, props));
         MOB_ITEMS.registerItem("waystation_keeper_spawn_egg", props -> new DeferredSpawnEggItem(WAYSTATION_KEEPER, 0x174756, 0xF3B854, props));
+        MOB_ITEMS.registerItem("angler_spider_spawn_egg", props -> new DeferredSpawnEggItem(ANGLER_SPIDER, 0x422D49, 0xF8AE54, props));
+        MOB_ITEMS.registerItem("gloam_climber_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_CLIMBER, 0x18494B, 0xED8940, props));
+        MOB_ITEMS.registerItem("lantern_mimic_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_MIMIC, 0x1D665D, 0x92F4D5, props));
         MOB_ITEMS.register(bus);
         ParasitismEffect.register(bus);
         bus.addListener(ForestMobs::attributes);
@@ -80,6 +92,9 @@ public final class ForestMobs {
         event.put(TUFTAIL.get(), Tuftail.createAttributes().build());
         event.put(PARASOL_CRAB.get(), ParasolCrab.createAttributes().build());
         event.put(LANTERN_LOACH.get(), LanternLoach.createAttributes().build());
+        event.put(ANGLER_SPIDER.get(), AnglerSpider.createAttributes().build());
+        event.put(GLOAM_CLIMBER.get(), GloamClimber.createAttributes().build());
+        event.put(LANTERN_MIMIC.get(), LanternMimic.createAttributes().build());
         event.put(WAYSTATION_KEEPER.get(), WaystationKeeper.createAttributes().build());
     }
 
@@ -92,6 +107,12 @@ public final class ForestMobs {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ParasolCrab::canSpawn, REPLACE);
         event.register(LANTERN_LOACH.get(), SpawnPlacementTypes.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LanternLoach::canSpawn, REPLACE);
+        event.register(ANGLER_SPIDER.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, AnglerSpider::canSpawn, REPLACE);
+        event.register(GLOAM_CLIMBER.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GloamClimber::canSpawn, REPLACE);
+        event.register(LANTERN_MIMIC.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LanternMimic::canSpawn, REPLACE);
     }
 
     public static void addToTab(CreativeModeTab.Output output) {

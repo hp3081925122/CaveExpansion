@@ -120,7 +120,26 @@
       }
     ],
     "misc": [],
-    "monster": [],
+    "monster": [
+      {
+        "type": "caveexpansion:angler_spider",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 18
+      },
+      {
+        "type": "caveexpansion:gloam_climber",
+        "minCount": 1,
+        "maxCount": 2,
+        "weight": 14
+      },
+      {
+        "type": "caveexpansion:lantern_mimic",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 10
+      }
+    ],
     "underground_water_creature": [],
     "water_ambient": [
       {

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "caveexpansion:entities/gloam_climber",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.5 }],
+      "entries": [{ "type": "minecraft:item", "name": "minecraft:leather" }]
+    }
+  ]
+}
