@@ -44,6 +44,10 @@ public final class ForestMobs {
     public static final DeferredHolder<EntityType<?>, EntityType<LanternLoach>> LANTERN_LOACH = TYPES.register("lantern_loach",
             id -> EntityType.Builder.of(LanternLoach::new, MobCategory.WATER_AMBIENT)
                     .sized(0.55F, 0.32F).eyeHeight(0.17F).clientTrackingRange(6).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<WaystationKeeper>> WAYSTATION_KEEPER = TYPES.register("waystation_keeper",
+            id -> EntityType.Builder.of(WaystationKeeper::new, MobCategory.CREATURE)
+                    .sized(0.65F, 1.97F).eyeHeight(1.62F).clientTrackingRange(8).build(id.toString()));
+    public static final DeferredItem<ParasiticBowItem> PARASITIC_BOW = MOB_ITEMS.registerItem("parasitic_bow", ParasiticBowItem::new);
     public static final DeferredItem<MobBucketItem> LOACH_BUCKET = MOB_ITEMS.registerItem("lantern_loach_bucket",
             props -> new MobBucketItem(LANTERN_LOACH.get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH,
                     props.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)));
@@ -56,7 +60,9 @@ public final class ForestMobs {
         MOB_ITEMS.registerItem("tuftail_spawn_egg", props -> new DeferredSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, props));
         MOB_ITEMS.registerItem("parasol_crab_spawn_egg", props -> new DeferredSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, props));
         MOB_ITEMS.registerItem("lantern_loach_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_LOACH, 0x234769, 0xFFCF65, props));
+        MOB_ITEMS.registerItem("waystation_keeper_spawn_egg", props -> new DeferredSpawnEggItem(WAYSTATION_KEEPER, 0x174756, 0xF3B854, props));
         MOB_ITEMS.register(bus);
+        ParasitismEffect.register(bus);
         bus.addListener(ForestMobs::attributes);
         bus.addListener(ForestMobs::placements);
         bus.addListener(ForestMobs::creativeTab);
@@ -74,6 +80,7 @@ public final class ForestMobs {
         event.put(TUFTAIL.get(), Tuftail.createAttributes().build());
         event.put(PARASOL_CRAB.get(), ParasolCrab.createAttributes().build());
         event.put(LANTERN_LOACH.get(), LanternLoach.createAttributes().build());
+        event.put(WAYSTATION_KEEPER.get(), WaystationKeeper.createAttributes().build());
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
@@ -98,6 +105,8 @@ public final class ForestMobs {
             });
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(LOACH_BUCKET.get());
+        } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(PARASITIC_BOW.get());
         }
     }
 }

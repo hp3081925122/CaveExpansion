@@ -24,7 +24,7 @@ import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.ForestTerrain.*;
 
 public final class ForestCavern {
-    private static final int SURFACE_CLEARANCE = 12;
+    static final int SURFACE_CLEARANCE = 12;
     private final ChunkAccess chunk;
     private final NoiseBasedChunkGenerator generator;
     private final RandomState random;
@@ -212,9 +212,14 @@ public final class ForestCavern {
     private void protectFoundations(StructureManager structures) {
         int[] original = floor.clone();
         for (var start : structures.startsForStructure(chunk.getPos(),
-                s -> s instanceof MineshaftStructure || s.terrainAdaptation() != TerrainAdjustment.NONE)) {
+                s -> s instanceof MineshaftStructure || s instanceof LanternWaystation
+                        || s.terrainAdaptation() != TerrainAdjustment.NONE)) {
             boolean mine = start.getStructure() instanceof MineshaftStructure;
             for (var piece : start.getPieces()) {
+                if (piece instanceof LanternWaystation.Piece station) {
+                    reserveWaystation(station);
+                    continue;
+                }
                 if (!piece.isCloseToChunk(chunk.getPos(), mine ? 0 : 11)) continue;
                 var box = piece.getBoundingBox();
                 // 最高树冠位于第十六层。更高的矿井只经过树干，由原版开通走廊，不能抹掉下方整列树冠。
@@ -247,6 +252,33 @@ public final class ForestCavern {
                     }
                 }
             }
+        }
+    }
+
+    // 仅塔脚接地。桥下和悬屋下保留原来的洞底，树木从各段实际屋顶以上开始生长。
+    private void reserveWaystation(LanternWaystation.Piece piece) {
+        var box = piece.getBoundingBox();
+        int margin = 2;
+        for (int z = Math.max(z0,box.minZ()-margin); z <= Math.min(z0+15,box.maxZ()+margin); z++) {
+            for (int x = Math.max(x0,box.minX()-margin); x <= Math.min(x0+15,box.maxX()+margin); x++) {
+                int i = (z-z0)*16+x-x0;
+                if (roof[i]-floor[i] < 5) continue;
+                structureTop[i] = Math.max(structureTop[i],box.maxY()+1);
+            }
+        }
+        if (!piece.isEntry() || !piece.isCloseToChunk(chunk.getPos(), LanternWaystation.BLEND_RADIUS)) return;
+        BlockPos tower = piece.towerBase(), path = piece.pathCenter();
+        for (int i = 0; i < 256; i++) {
+            if (foundation[i] || roof[i]-floor[i] < 5) continue;
+            int x = x0+(i&15), z = z0+(i>>4);
+            int towerEdge = Math.max(Math.abs(x-tower.getX()),Math.abs(z-tower.getZ()))-5;
+            int pathEdge = Math.max(Math.abs(x-path.getX()),Math.abs(z-path.getZ()))-2;
+            int distance = Math.min(towerEdge,pathEdge);
+            if (distance >= LanternWaystation.BLEND_RADIUS) continue;
+            double weight = smooth(1 - distance / (double)LanternWaystation.BLEND_RADIUS);
+            floor[i] = (int)Math.round(mix(floor[i],box.minY(),weight));
+            halfStep[i] = false;
+            foundation[i] = distance < 0;
         }
     }
 

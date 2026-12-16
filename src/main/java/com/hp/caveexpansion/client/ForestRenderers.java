@@ -2,10 +2,12 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.ForestMobs;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
@@ -20,6 +22,19 @@ public final class ForestRenderers {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
     static final ModelLayerLocation LANTERN_LOACH = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
+    static final ModelLayerLocation WAYSTATION_KEEPER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "waystation_keeper"), "main");
+
+    @SubscribeEvent
+    public static void bowProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            var bow = ForestMobs.PARASITIC_BOW.get();
+            ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
+                    user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
+            ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, user, seed) ->
+                    user != null && user.getUseItem() == stack ? user.getTicksUsingItem() / 20.0F : 0);
+        });
+    }
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -27,6 +42,7 @@ public final class ForestRenderers {
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
         event.registerLayerDefinition(LANTERN_LOACH, LanternLoachModel::layer);
+        event.registerLayerDefinition(WAYSTATION_KEEPER, WaystationKeeperModel::layer);
     }
 
     @SubscribeEvent
@@ -35,5 +51,6 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);
         event.registerEntityRenderer(ForestMobs.LANTERN_LOACH.get(), LanternLoachRenderer::new);
+        event.registerEntityRenderer(ForestMobs.WAYSTATION_KEEPER.get(), WaystationKeeperRenderer::new);
     }
 }

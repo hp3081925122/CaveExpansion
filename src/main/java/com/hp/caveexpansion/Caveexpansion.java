@@ -78,6 +78,7 @@ public final class Caveexpansion {
         ITEMS.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
+        LanternWaystation.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.caveexpansion"))
                 .icon(() -> new ItemStack(FRUIT.get()))
