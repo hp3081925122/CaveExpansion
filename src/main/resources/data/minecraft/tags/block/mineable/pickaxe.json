@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:glow_algae_stone"
+    "caveexpansion:glow_algae_stone",
+    "caveexpansion:starvine_silver_ore",
+    "caveexpansion:raw_starvine_silver_block",
+    "caveexpansion:starvine_silver_block",
+    "caveexpansion:starvine_silver_furnace"
   ]
 }

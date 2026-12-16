@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "caveexpansion:item/starvine_silver_sword"
+  }
+}

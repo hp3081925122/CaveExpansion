@@ -85,18 +85,21 @@ public final class Caveexpansion {
         PARTICLES.register(bus);
         ForestMobs.register(bus);
         LanternWaystation.register(bus);
+        StarvineSilver.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.caveexpansion"))
                 .icon(() -> new ItemStack(FRUIT.get()))
                 .displayItems((parameters, output) -> {
                     ITEMS.getEntries().forEach(item -> output.accept(item.get()));
                     ForestMobs.addToTab(output);
+                    StarvineSilver.addToTab(output);
                 }).build());
         TABS.register(bus);
         FEATURES.register("amber_mushroom", AmberMushroomFeature::new);
         FEATURES.register("hollow_log", HollowLogFeature::new);
         FEATURES.register("crystal_spring", CrystalSpringFeature::new);
         FEATURES.register("gloam_stump", GloamStumpFeature::new);
+        FEATURES.register("starvine_silver_ore", StarvineSilverOreFeature::new);
         FEATURES.register(bus);
         bus.addListener(this::creativeTab);
     }

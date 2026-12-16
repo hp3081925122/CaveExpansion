@@ -326,6 +326,10 @@ public final class ForestCavern {
         boolean alongX = h < 0;
         BlockState sideways = log.setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
         if (rooted) radius = 3;
+        // 每棵树固定选一条根须，在根尖与岩顶接合处形成矿脉。相邻区块使用同一树心和角度。
+        double veinAngle = (Math.floorMod(h >>> 44, 5) * Math.PI * 2 - phase) / 5;
+        int veinX = (int)Math.round((radius + 7.0) * Math.cos(veinAngle));
+        int veinZ = (int)Math.round((radius + 7.0) * Math.sin(veinAngle));
         for (int i = 0; i < 7; i++) {
             double angle = phase + i * Math.PI * 2 / 7;
             double dx = Math.cos(angle), dz = Math.sin(angle);
@@ -349,6 +353,11 @@ public final class ForestCavern {
             int start = r <= radius ? base : roof[i] - (int)((radius+1+spur*8-r)*0.8);
             for (int y = Math.max(floor[i]+1,start); y < roof[i]; y++) put(bx,y,bz,log);
             if (structureTop[i] != NO_STRUCTURE) continue;
+            int veinDistance = (dx-veinX)*(dx-veinX) + (dz-veinZ)*(dz-veinZ);
+            if (roof[i] - floor[i] > 18 && (veinDistance <= 1 || veinDistance == 2 && (terrain.hash(bx,bz) & 3) == 0)
+                    && chunk.getBlockState(pos.set(bx,roof[i],bz)).is(Blocks.DEEPSLATE)) {
+                put(bx,roof[i],bz,StarvineSilver.ORE.get().defaultBlockState());
+            }
             if (rooted && Math.max(Math.abs(dx),Math.abs(dz)) <= 4) {
                 spiral(bx,bz,i,dx,dz,base);
                 continue;

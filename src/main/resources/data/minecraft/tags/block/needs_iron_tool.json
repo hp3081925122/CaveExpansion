@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:starvine_silver_ore",
+    "caveexpansion:raw_starvine_silver_block",
+    "caveexpansion:starvine_silver_block"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "c:ingots/starvine_silver"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "S": {
+      "item": "caveexpansion:starfruit"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "FSF",
+    "ICI"
+  ],
+  "result": {
+    "id": "caveexpansion:starvine_silver_furnace",
+    "count": 1
+  }
+}

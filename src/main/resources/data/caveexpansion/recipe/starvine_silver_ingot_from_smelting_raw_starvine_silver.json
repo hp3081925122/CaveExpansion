@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "group": "starvine_silver_ingot",
+  "ingredient": {
+    "item": "caveexpansion:raw_starvine_silver"
+  },
+  "result": {
+    "id": "caveexpansion:starvine_silver_ingot"
+  }
+}
