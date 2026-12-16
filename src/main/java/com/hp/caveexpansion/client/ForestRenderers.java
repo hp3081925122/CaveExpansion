@@ -18,12 +18,15 @@ public final class ForestRenderers {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "tuftail"), "main");
     static final ModelLayerLocation PARASOL_CRAB = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
+    static final ModelLayerLocation LANTERN_LOACH = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(STAR_MOTH, StarMothModel::layer);
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
+        event.registerLayerDefinition(LANTERN_LOACH, LanternLoachModel::layer);
     }
 
     @SubscribeEvent
@@ -31,5 +34,6 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);
+        event.registerEntityRenderer(ForestMobs.LANTERN_LOACH.get(), LanternLoachRenderer::new);
     }
 }

@@ -121,7 +121,14 @@
     "misc": [],
     "monster": [],
     "underground_water_creature": [],
-    "water_ambient": [],
+    "water_ambient": [
+      {
+        "type": "caveexpansion:lantern_loach",
+        "maxCount": 5,
+        "minCount": 2,
+        "weight": 18
+      }
+    ],
     "water_creature": []
   },
   "temperature": 0.5
