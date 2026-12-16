@@ -1,4 +1,10 @@
 {
+  "item.caveexpansion.structure_test_stick": "Structure Test Stick",
+  "item.caveexpansion.structure_test_stick.hint": "Overworld · Seed %s · Right-click to cycle",
+  "item.caveexpansion.structure_test_stick.next": "Next stop [%1$s/%2$s] %3$s",
+  "message.caveexpansion.structure_test_stick.world": "Use this in the Overworld on seed %s",
+  "message.caveexpansion.structure_test_stick.blocked": "No safe landing near %s. Your place in the route was saved.",
+  "message.caveexpansion.structure_test_stick.arrive": "[%1$s/%2$s] %3$s  ·  %4$s  %5$s  %6$s",
   "subtitles.caveexpansion.entity.starsilver_drake.awaken": "Starsilver Drake awakens",
   "subtitles.caveexpansion.entity.starsilver_drake.bite_windup": "Starsilver Drake opens its jaws",
   "subtitles.caveexpansion.entity.starsilver_drake.bite": "Starsilver Drake bites",

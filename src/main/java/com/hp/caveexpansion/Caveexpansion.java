@@ -118,6 +118,7 @@ public final class Caveexpansion {
             ITEMS.registerSimpleBlockItem(block, properties);
         }
         ITEMS.registerItem("life_essence", LifeEssenceItem::new);
+        ITEMS.registerItem("structure_test_stick", StructureTestStick::new);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceItem.COMPONENTS.register(bus);

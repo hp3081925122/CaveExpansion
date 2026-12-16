@@ -1,4 +1,10 @@
 {
+  "item.caveexpansion.structure_test_stick": "结构测试木棍",
+  "item.caveexpansion.structure_test_stick.hint": "主世界 · 种子 %s · 右键循环传送",
+  "item.caveexpansion.structure_test_stick.next": "下一站 [%1$s/%2$s] %3$s",
+  "message.caveexpansion.structure_test_stick.world": "请在种子为 %s 的主世界中使用",
+  "message.caveexpansion.structure_test_stick.blocked": "%s 附近没有可用落点，进度已保留",
+  "message.caveexpansion.structure_test_stick.arrive": "[%1$s/%2$s] %3$s  ·  %4$s  %5$s  %6$s",
   "subtitles.caveexpansion.entity.starsilver_drake.awaken": "星银地龙：苏醒",
   "subtitles.caveexpansion.entity.starsilver_drake.bite_windup": "星银地龙：张颚",
   "subtitles.caveexpansion.entity.starsilver_drake.bite": "星银地龙：撕咬",
