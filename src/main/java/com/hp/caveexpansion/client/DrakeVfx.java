@@ -1,0 +1,230 @@
+package com.hp.caveexpansion.client;
+
+import com.hp.caveexpansion.entity.DrakeSkill;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.hp.hpslib.render.vfx.HpsVfxGeometry;
+
+import static com.hp.caveexpansion.entity.DrakeSkill.*;
+
+final class DrakeVfx {
+    private record Tile(int x, int y, int w, int h) {}
+    private static final Tile SEAL = new Tile(0, 0, 48, 48), SPIKE = new Tile(48, 0, 24, 48),
+            METEOR = new Tile(72, 0, 32, 48), FANG = new Tile(104, 0, 24, 32),
+            CHIP = new Tile(104, 32, 12, 16), SPARK = new Tile(116, 32, 12, 16),
+            EDGE = new Tile(0, 48, 96, 24), BURST = new Tile(96, 48, 32, 32),
+            RAY = new Tile(0, 72, 96, 24), CRACK = new Tile(0, 96, 48, 32),
+            STAR = new Tile(48, 96, 32, 32), ARROW = new Tile(80, 96, 16, 32),
+            BOLT = new Tile(96, 80, 32, 48);
+    private static final Vec3 UP = new Vec3(0, 1, 0);
+    private final PoseStack.Pose pose;
+    private final VertexConsumer vertices;
+    private final Vec3 origin, forward, side;
+
+    DrakeVfx(PoseStack.Pose pose, VertexConsumer vertices, Vec3 origin, Vec3 forward) {
+        this.pose = pose;
+        this.vertices = vertices;
+        this.origin = origin;
+        this.forward = forward;
+        this.side = new Vec3(forward.z, 0, -forward.x);
+    }
+
+    void draw(DrakeSkill move, float t, int mask, float reach, Vec3 mark) {
+        float age = t - move.hit;
+        switch (move) {
+            case BITE -> bite(age);
+            case SWEEP -> sweep(t, age);
+            case SPIRES -> spires(age, mask);
+            case BREATH -> breath(age, reach);
+            case STARFALL -> starfall(age, mask, mark);
+        }
+    }
+
+    private void strip(Tile tile, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float from, float to, float alpha) {
+        if (alpha < 0.04F) return;
+        float left = tile.x + 0.25F, width = tile.w - 0.5F;
+        HpsVfxGeometry.texturedQuad(vertices, pose, a, b, c, d,
+                (left + width * from) / 128, (tile.y + 0.25F) / 128,
+                (left + width * to) / 128, (tile.y + tile.h - 0.25F) / 128,
+                HpsVfxGeometry.argb(0xffffff, alpha), false);
+    }
+
+    private void quad(Tile tile, Vec3 center, Vec3 x, Vec3 y, float alpha) {
+        Vec3 l = center.subtract(x), r = center.add(x);
+        strip(tile, l.add(y), r.add(y), r.subtract(y), l.subtract(y), 0, 1, alpha);
+    }
+
+    private void flash(Tile tile, Vec3 at, double size, float alpha) {
+        if (alpha <= 0 || size <= 0) return;
+        Vec3 rise = UP.scale(size);
+        quad(tile, at, side.scale(size), rise, alpha);
+        quad(tile, at, forward.scale(size), rise, alpha);
+    }
+
+    private void shards(Vec3 at, float age, double size, int count) {
+        if (age < 0 || age > 8) return;
+        float u = age / 8, fade = 1 - u * u;
+        for (int i = 0; i < count; i++) {
+            Vec3 radial = side.yRot(i * 2.4F);
+            Vec3 offset = radial.scale(size * (0.25 + u * (1.35 + i % 3 * 0.38)));
+            double rise = size * (0.2 + u * (3.35 + i % 4 * 0.55) - 3.5 * u * u);
+            Vec3 atChip = at.add(offset).add(0, rise, 0);
+            Vec3 x = side.yRot(i + u * 3).scale(size * fade * 0.17);
+            Vec3 y = radial.scale(u * 0.23).add(0, 0.26 - 0.3 * u, 0).scale(size * fade);
+            quad(i % 3 == 0 ? SPARK : CHIP, atChip, x, y, fade);
+        }
+    }
+
+    private void bite(float age) {
+        Vec3 at = origin.add(forward.scale(3.27)).add(0, 1.06, 0);
+        if (age < 0) {
+            for (int i = -2; i <= 2; i++) {
+                float turn = i * 0.39F;
+                Vec3 dir = forward.yRot(turn);
+                quad(ARROW, origin.add(dir.scale(BITE_REACH - 0.42)), side.yRot(turn).scale(0.27),
+                        dir.scale(0.41), ramp(age, -7, -4));
+            }
+        }
+        float close = ramp(age, -2, 0);
+        float fade = ramp(age, -5, -2) * (1 - ramp(age, 0, 2.2F));
+        Vec3 mouth = at.subtract(forward.scale(0.77 * (1 - close))).add(0, 1.05 * (1 - close), 0);
+        for (int i = -1; i <= 1; i += 2) {
+            Vec3 fang = mouth.add(side.scale(i * (0.53 + 0.12 * close)));
+            Vec3 width = forward.scale(0.24).add(side.scale(-0.16 * i));
+            Vec3 height = UP.scale(0.49).add(side.scale(0.09 * i));
+            double gap = 0.78 - close * 0.64;
+            quad(FANG, fang.add(0, gap, 0), width, height, fade);
+            quad(FANG, fang.add(0, -gap, 0), width, height.scale(-0.82), fade);
+        }
+        if (age < 0) return;
+        flash(BURST, at, 1.05 - age * 0.17, 1 - ramp(age, 0, 4));
+        shards(at, age, 0.72, 9);
+    }
+
+    private void sweep(float t, float age) {
+        if (age < 0) {
+            float a = ramp(t, 0, 5);
+            for (int i = 0; i < 12; i++) {
+                float angle = i * Mth.PI / 6 - t * 0.03F;
+                Vec3 dir = forward.yRot(angle);
+                quad(ARROW, origin.add(dir.scale(TAIL_REACH - 0.58)), side.yRot(angle).scale(0.28),
+                        dir.scale(0.56), a * 0.92F);
+            }
+            return;
+        }
+        float fade = 1 - ramp(age, SPIN_TICKS, SPIN_TICKS + 4);
+        if (fade == 0) return;
+        float end = spin(t) * Mth.DEG_TO_RAD;
+        float sweep = ramp(age, 0, 3) * 4.2F;
+        Vec3 center = origin.add(0, 0.6, 0);
+        for (int i = 0; i < 24; i++) {
+            float u = i / 24F, v = (i + 1) / 24F;
+            Vec3 a = forward.yRot(sweep * (1 - u) - end).scale(-1);
+            Vec3 b = forward.yRot(sweep * (1 - v) - end).scale(-1);
+            Vec3 outerA = center.add(a.scale(TAIL_REACH)), outerB = center.add(b.scale(TAIL_REACH));
+            strip(EDGE, outerA, outerB, center.add(b.scale(2.6)), center.add(a.scale(2.6)), u, v, fade);
+            strip(EDGE, outerA.add(0, 0.44, 0), outerB.add(0, 0.44, 0),
+                    outerB.add(0, -0.56, 0), outerA.add(0, -0.56, 0), u, v, 0.78F * fade);
+        }
+        flash(STAR, center.subtract(forward.yRot(-end).scale(5.25)), 0.86, fade);
+    }
+
+    private void spires(float age, int mask) {
+        for (int row = 0; row < ROWS; row++) {
+            float a = age - 2 * row;
+            if (a > 8) continue;
+            for (int lane = -1; lane <= 1; lane++) {
+                if ((mask & spireBit(row, lane)) == 0) continue;
+                Vec3 axis = spire(forward, row, lane);
+                Vec3 at = origin.add(axis);
+                Vec3 dir = axis.normalize();
+                Vec3 width = side.yRot(28 * lane * Mth.DEG_TO_RAD);
+                if (a < 0) {
+                    quad(CRACK, at, dir.scale(1.14), width.scale(SPIRE_RADIUS), ramp(a, -13, -6));
+                    continue;
+                }
+                float fade = 1 - ramp(a, 4, 8);
+                double height = (2.7 + row * 0.19) * (0.32 + 0.68 * ramp(a, 0, 1.5F)) * fade;
+                Vec3 rise = UP.scale(height / 2).add(dir.scale(height * 0.12));
+                Vec3 center = at.add(rise);
+                quad(SPIKE, center, width.scale(0.93), rise, fade);
+                quad(SPIKE, center, dir.scale(0.64), rise, fade);
+                quad(SPIKE, at.add(width.scale(0.52)).add(rise.scale(0.53)), width.scale(0.54),
+                        rise.scale(0.53).add(width.scale(0.41)), fade);
+                flash(BURST, at.add(0, 0.36, 0), 1.03, 1 - ramp(a, 0, 3));
+                shards(at, a, 0.62, 4);
+            }
+        }
+    }
+
+    private void breath(float age, float reach) {
+        Vec3 muzzle = origin.add(forward.scale(3.02)).add(0, BEAM_HEIGHT - 0.055, 0);
+        if (age < 0) {
+            float power = ramp(age, -15, -2);
+            for (int i = 0; i < 2; i++) {
+                Vec3 edge = origin.add(side.scale((2 * i - 1) * BEAM_RADIUS));
+                int count = Math.max(1, (int) Math.ceil((reach - BEAM_START) / 1.8));
+                double gap = (reach - BEAM_START) / count;
+                for (int j = 0; j < count; j++) {
+                    quad(ARROW, edge.add(forward.scale(BEAM_START + (j + 0.5) * gap)), side.scale(0.32),
+                            forward.scale(gap * 0.46), Math.min(1, power * 2 - j / (float) count));
+                }
+            }
+            flash(STAR, muzzle, 0.22 + power * 0.82, power);
+            for (int i = 0; i < 5; i++) {
+                float angle = i * Mth.PI * 0.4F + age * 0.25F;
+                Vec3 dir = side.scale(Mth.cos(angle)).add(UP.scale(Mth.sin(angle)));
+                quad(CHIP, muzzle.add(dir.scale(1.8 - 1.22 * power)), forward.scale(0.22), dir.scale(0.46), power);
+            }
+            return;
+        }
+        float fade = 1 - ramp(age, 4, 9);
+        if (fade <= 0) return;
+        Vec3 end = origin.add(forward.scale(reach)).add(0, BEAM_HEIGHT - 0.055, 0);
+        Vec3 middle = muzzle.lerp(end, 0.5), half = end.subtract(muzzle).scale(0.5);
+        for (int i = 0; i < 3; i++) {
+            float angle = age * 0.31F + i * Mth.PI / 3;
+            Vec3 radius = side.scale(Mth.sin(angle)).add(UP.scale(Mth.cos(angle)));
+            quad(RAY, middle, half, radius.scale(BEAM_RADIUS * fade), fade);
+        }
+        for (int i = 0; i < 3; i++) {
+            float u = (i + age * 0.39F) % 3 / 3;
+            double radius = (1.25 - u * 0.42) * fade;
+            quad(STAR, muzzle.lerp(end, u), side.scale(radius), UP.scale(radius), fade * 0.85F);
+        }
+        flash(BURST, muzzle, (0.84 + 0.46 * (1 - ramp(age, 0, 2))) * fade, fade);
+        flash(BURST, end, 1.9 * fade, fade);
+        shards(end, age, 1.2, 11);
+    }
+
+    private void starfall(float age, int mask, Vec3 mark) {
+        for (int i = 0; i < 5; i++) {
+            if ((mask & (1 << i)) == 0) continue;
+            float a = age - (i == 0 ? 0 : FALL_DELAY);
+            Vec3 at = origin.add(star(mark, forward, i));
+            double r = starRadius(i);
+            if (a < 0) {
+                float power = ramp(a, -19, -10);
+                float turn = Math.min(a + 5, 0) * 0.065F;
+                quad(SEAL, at, side.yRot(turn).scale(r), forward.yRot(turn).scale(r), power);
+                float fall = ramp(a, -5, 0);
+                Vec3 point = at.add(0, 6 * (1 - fall * fall), 0);
+                Vec3 center = point.add(0, r * 0.75, 0);
+                quad(METEOR, center, side.scale(r * 0.55), UP.scale(r * 0.75), power);
+                quad(METEOR, center, forward.scale(r * 0.55), UP.scale(r * 0.75), power);
+                flash(STAR, point, r * 0.45, power);
+            } else {
+                float fade = 1 - ramp(a, 1, 7);
+                if (fade == 0) continue;
+                Vec3 center = at.add(0, 2.65, 0);
+                quad(BOLT, center, side.scale(r * fade), UP.scale(2.65), fade);
+                quad(BOLT, center, forward.scale(r * fade), UP.scale(2.65), fade);
+                flash(BURST, at.add(0, 0.8, 0), r * (1.35 - a * 0.08), fade);
+                quad(STAR, at, side.scale(r), forward.scale(r), fade);
+                shards(at, a, r * 0.72, 9);
+            }
+        }
+    }
+}

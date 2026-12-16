@@ -108,6 +108,9 @@ public final class ForestMobs {
     public static final DeferredHolder<EntityType<?>, EntityType<StarsilverGuard>> STARSILVER_GUARD = TYPES.register("starsilver_guard",
             id -> EntityType.Builder.of(StarsilverGuard::new, MobCategory.CREATURE)
                     .sized(1.12F, 2.25F).eyeHeight(1.87F).clientTrackingRange(8).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<StarsilverDrake>> STARSILVER_DRAKE = TYPES.register("starsilver_drake",
+            id -> EntityType.Builder.of(StarsilverDrake::new, MobCategory.MONSTER)
+                    .sized(2.75F, 2.3F).eyeHeight(1.9F).clientTrackingRange(10).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<SilkHook>> SILK_HOOK = TYPES.register("silk_hook",
             id -> EntityType.Builder.<SilkHook>of(SilkHook::new, MobCategory.MISC).noSave().noSummon()
                     .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(1).build(id.toString()));
@@ -164,6 +167,7 @@ public final class ForestMobs {
         MOB_ITEMS.registerItem("mosskin_archer_spawn_egg", props -> new DeferredSpawnEggItem(ARCHER, 0x472E53, 0xD6DAEA, props));
         MOB_ITEMS.registerItem("freed_mosskin_archer_spawn_egg", props -> new DeferredSpawnEggItem(FREED_ARCHER, 0x305B51, 0xF5B560, props));
         MOB_ITEMS.registerItem("starsilver_guard_spawn_egg", props -> new DeferredSpawnEggItem(STARSILVER_GUARD, 0x204351, 0xA0F1DB, props));
+        MOB_ITEMS.registerItem("starsilver_drake_spawn_egg", props -> new DeferredSpawnEggItem(STARSILVER_DRAKE, 0x243E58, 0x52EFD4, props));
         MOB_ITEMS.registerItem("angler_spider_spawn_egg", props -> new DeferredSpawnEggItem(ANGLER_SPIDER, 0x422D49, 0xF8AE54, props));
         MOB_ITEMS.registerItem("venom_weaver_spawn_egg", props -> new DeferredSpawnEggItem(VENOM_WEAVER, 0x302342, 0xB1EF49, props));
         MOB_ITEMS.registerItem("gloam_climber_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_CLIMBER, 0x18494B, 0xED8940, props));
@@ -215,6 +219,7 @@ public final class ForestMobs {
         event.put(ARCHER.get(), MosskinArcher.createAttributes().build());
         event.put(FREED_ARCHER.get(), FreedMosskinArcher.createAttributes().build());
         event.put(STARSILVER_GUARD.get(), StarsilverGuard.createAttributes().build());
+        event.put(STARSILVER_DRAKE.get(), StarsilverDrake.createAttributes().build());
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {

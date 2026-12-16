@@ -57,6 +57,8 @@ public final class ForestRenderers {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin_warrior"), "main");
     static final ModelLayerLocation STARSILVER_GUARD = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_guard"), "main");
+    static final ModelLayerLocation STARSILVER_DRAKE = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_drake"), "main");
 
     @SubscribeEvent
     public static void creativeFilters(FMLClientSetupEvent event) {
@@ -107,6 +109,7 @@ public final class ForestRenderers {
         event.registerLayerDefinition(MOSSKIN, MosskinModel::layer);
         event.registerLayerDefinition(ARCHER, MosskinArcherModel::layer);
         event.registerLayerDefinition(STARSILVER_GUARD, StarsilverGuardModel::layer);
+        event.registerLayerDefinition(STARSILVER_DRAKE, StarsilverDrakeModel::layer);
         event.registerLayerDefinition(WARRIOR, MosskinWarriorModel::layer);
     }
 
@@ -136,6 +139,7 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.ARCHER.get(), context -> new MosskinArcherRenderer<>(context, true));
         event.registerEntityRenderer(ForestMobs.FREED_ARCHER.get(), context -> new MosskinArcherRenderer<>(context, false));
         event.registerEntityRenderer(ForestMobs.STARSILVER_GUARD.get(), StarsilverGuardRenderer::new);
+        event.registerEntityRenderer(ForestMobs.STARSILVER_DRAKE.get(), StarsilverDrakeRenderer::new);
         event.registerEntityRenderer(ForestMobs.WARRIOR.get(), MosskinWarriorRenderer::new);
         event.registerEntityRenderer(ForestMobs.WARRIOR_SPEAR.get(), MosskinWarriorRenderer.Flying::new);
     }

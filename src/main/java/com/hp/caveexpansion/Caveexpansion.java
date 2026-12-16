@@ -6,6 +6,7 @@ import com.hp.caveexpansion.entity.WarriorConfig;
 import com.hp.caveexpansion.entity.TreantConfig;
 import com.hp.caveexpansion.entity.VenomWeaverConfig;
 import com.hp.caveexpansion.entity.BroodConfig;
+import com.hp.caveexpansion.entity.StarsilverDrakeConfig;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -102,6 +103,7 @@ public final class Caveexpansion {
         container.registerConfig(ModConfig.Type.SERVER, TreantConfig.SPEC, "caveexpansion-treant.toml");
         container.registerConfig(ModConfig.Type.SERVER, VenomWeaverConfig.SPEC, "caveexpansion-venom-weaver.toml");
         container.registerConfig(ModConfig.Type.SERVER, BroodConfig.SPEC, "caveexpansion-broodmother.toml");
+        container.registerConfig(ModConfig.Type.SERVER, StarsilverDrakeConfig.SPEC, "caveexpansion-starsilver-drake.toml");
         container.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
         for (var block : BLOCKS.getEntries()) {
             var properties = new Item.Properties();
