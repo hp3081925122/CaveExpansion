@@ -1,0 +1,6 @@
+{
+  "parent": "caveexpansion:item/rotwood_mandible",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_mandible_primed"
+  }
+}

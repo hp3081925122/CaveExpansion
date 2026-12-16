@@ -1,0 +1,18 @@
+{
+  "parent": "caveexpansion:item/venom_spear_in_hand",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "caveexpansion:item/venom_spear_in_hand"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "caveexpansion:item/venom_spear_inventory"
+    },
+    "ground": {
+      "parent": "caveexpansion:item/venom_spear_inventory"
+    },
+    "fixed": {
+      "parent": "caveexpansion:item/venom_spear_inventory"
+    }
+  }
+}

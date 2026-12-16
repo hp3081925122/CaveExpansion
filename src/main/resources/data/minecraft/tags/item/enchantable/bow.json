@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["caveexpansion:parasitic_bow"]
+  "values": [
+    "caveexpansion:parasitic_bow",
+    "caveexpansion:aether_bow"
+  ]
 }

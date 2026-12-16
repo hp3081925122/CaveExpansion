@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "caveexpansion:timber_crate",
     "caveexpansion:gloam_log",
     "caveexpansion:decayed_log",
     "caveexpansion:amber_stipe",

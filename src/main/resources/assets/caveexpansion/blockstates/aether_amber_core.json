@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "caveexpansion:block/aether_amber_core"
+    },
+    "lit=true": {
+      "model": "caveexpansion:block/aether_amber_core_on"
+    }
+  }
+}

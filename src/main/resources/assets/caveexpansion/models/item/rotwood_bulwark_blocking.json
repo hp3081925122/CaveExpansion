@@ -1,0 +1,28 @@
+{
+  "parent": "caveexpansion:item/rotwood_bulwark",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_bulwark"
+  },
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [0, -14, 0],
+      "translation": [-4.8, 0.45, -1.6],
+      "scale": [0.84, 0.84, 0.84]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -14, 0],
+      "translation": [-4.8, 0.45, -1.6],
+      "scale": [0.84, 0.84, 0.84]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [48, 155, 0],
+      "translation": [0, 2.6, 1.4],
+      "scale": [1.1, 1.1, 1.1]
+    },
+    "thirdperson_righthand": {
+      "rotation": [48, 155, 0],
+      "translation": [0, 2.6, 1.4],
+      "scale": [1.1, 1.1, 1.1]
+    }
+  }
+}

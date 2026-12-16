@@ -1,0 +1,6 @@
+{
+  "parent": "caveexpansion:item/rotwood_bulwark",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_bulwark_3"
+  }
+}

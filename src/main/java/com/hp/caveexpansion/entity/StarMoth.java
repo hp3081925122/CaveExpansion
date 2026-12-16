@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -10,6 +11,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.level.ClipContext;
+import com.hp.caveexpansion.StarfruitBlock;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -27,6 +37,9 @@ import net.minecraft.world.phys.Vec3;
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 public final class StarMoth extends AmbientCreature {
+    private static final EntityDataAccessor<Boolean> POLLEN = SynchedEntityData.defineId(StarMoth.class, EntityDataSerializers.BOOLEAN);
+    private BlockPos flower;
+    private int forageDelay, flowerTicks, loadedTicks, warningDelay;
     private static final EntityDataAccessor<Byte> ACTIVITY = SynchedEntityData.defineId(StarMoth.class, EntityDataSerializers.BYTE);
     private static final byte FLY = 0, ROOST = 1, SCATTER = 2;
     private BlockPos fruit;
@@ -56,7 +69,7 @@ public final class StarMoth extends AmbientCreature {
         return level.isEmptyBlock(pos) && level.getWorldBorder().isWithinBounds(pos)
                 && level.getBrightness(LightLayer.BLOCK, pos) >= 5 && level.getBiome(pos).is(FOREST)
                 && level.isAreaLoaded(pos, 5)
-                && BlockPos.findClosestMatch(pos, 5, 5, p -> level.getBlockState(p).is(FRUIT.get())).isPresent();
+                && BlockPos.findClosestMatch(pos, 5, 5, p -> StarfruitBlock.isFruit(level.getBlockState(p))).isPresent();
     }
 
     @Override
@@ -68,6 +81,71 @@ public final class StarMoth extends AmbientCreature {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(ACTIVITY, FLY);
+        data.define(POLLEN, false);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.GLASS_BOTTLE) || !entityData.get(POLLEN) || !isAlive()) return super.mobInteract(player, hand);
+        if (!level().isClientSide) {
+            spendPollen();
+            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(ForestMobs.MOTH_DUST.get())));
+            playSound(SoundEvents.BOTTLE_FILL, 0.7F, 1.25F);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    boolean hasPollen() {
+        return entityData.get(POLLEN);
+    }
+
+    void spendPollen() {
+        entityData.set(POLLEN, false);
+        loadedTicks = 0;
+        forageDelay = 600 + random.nextInt(400);
+    }
+
+    private boolean clearPath(Vec3 point) {
+        return level().clip(new ClipContext(getEyePosition(), point, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+    }
+
+    private boolean visitFlower() {
+        if (entityData.get(POLLEN) || forageDelay > 0) return false;
+        if (flower == null) {
+            forageDelay = 120 + random.nextInt(100);
+            if (!level().isAreaLoaded(blockPosition(), 6)) return false;
+            flower = BlockPos.findClosestMatch(blockPosition(), 6, 6, p -> level().getBlockState(p).is(MOONBELL.get())
+                    && level().isEmptyBlock(p.above()) && clearPath(p.getCenter().add(0, 0.65, 0)))
+                    .map(BlockPos::immutable).orElse(null);
+            if (flower == null) return false;
+            forageDelay = 0;
+            flowerTicks = 120;
+        }
+        if (--flowerTicks <= 0 || !level().isLoaded(flower) || !level().getBlockState(flower).is(MOONBELL.get())) {
+            flower = null;
+            forageDelay = 140;
+            return false;
+        }
+        Vec3 point = flower.getCenter().add(0, 0.65, 0);
+        steer(point.subtract(position()), 0.155);
+        if (distanceToSqr(point) < 0.32 && clearPath(point)) {
+            entityData.set(POLLEN, true);
+            loadedTicks = 0;
+            flower = null;
+            playSound(SoundEvents.BEE_POLLINATE, 0.38F, 1.35F);
+        }
+        return true;
+    }
+
+    private void pollinate() {
+        if (!entityData.get(POLLEN) || loadedTicks < 160 || distanceToSqr(fruit.getCenter()) > 4.5
+                || (tickCount + getId()) % 40 != 0 || !clearPath(fruit.getCenter())) return;
+        BlockPos end = StarfruitBlock.growthTip(level(), fruit);
+        if (end == null || !EventHooks.canEntityGrief(level(), this)) return;
+        if (random.nextInt(3) == 0) StarfruitBlock.grow(level(), end);
+        spendPollen();
     }
 
     public boolean scattering() {
@@ -82,6 +160,9 @@ public final class StarMoth extends AmbientCreature {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            if (entityData.get(POLLEN) && tickCount % 5 == 0) {
+                level().addParticle(ParticleTypes.FALLING_NECTAR, getX(), getY(0.5), getZ(), 0, 0, 0);
+            }
             oldFold = fold;
             fold = Mth.clamp(fold + (entityData.get(ACTIVITY) == ROOST ? 0.1F : -0.14F), 0, 1);
         }
@@ -91,6 +172,17 @@ public final class StarMoth extends AmbientCreature {
     protected void customServerAiStep() {
         super.customServerAiStep();
         phase += orbit;
+        if (forageDelay > 0) forageDelay--;
+        if (entityData.get(POLLEN) && ++loadedTicks >= 2400) spendPollen();
+        if (warningDelay > 0) warningDelay--;
+        if (warningDelay == 0 && alarmTicks == 0 && (tickCount + getId()) % 20 == 0) {
+            for (var mimic : level().getEntitiesOfClass(LanternMimic.class, getBoundingBox().inflate(3))) {
+                if (!mimic.isAlive() || !mimic.disguised() || !hasLineOfSight(mimic)) continue;
+                warningDelay = 120;
+                scatterFrom(mimic.position());
+                break;
+            }
+        }
         if (alarmTicks > 0) {
             if (horizontalCollision || verticalCollision) escape = new Vec3(-escape.z, -escape.y, escape.x);
             steer(escape, 0.31);
@@ -112,6 +204,13 @@ public final class StarMoth extends AmbientCreature {
             circle(lure.getEyePosition().add(0, -0.56, 0), 1.33 + radius * 0.56, 0.21, phase);
             return;
         }
+        if (RanchGoal.outsideYard(this, blockPosition())) {
+            leavePerch();
+            fruitCarrier = -1;
+            fruit = flower = null;
+            circle(RanchGoal.anchor(this).getCenter(), 1.3, 0.19, phase);
+            return;
+        }
         if (fruitCarrier != -1) {
             if (level().getEntity(fruitCarrier) instanceof Tuftail beast && beast.isAlive() && beast.carrying()
                     && distanceToSqr(beast) < 64 && (tickCount % 8 != 0 || hasLineOfSight(beast))) {
@@ -126,13 +225,14 @@ public final class StarMoth extends AmbientCreature {
             if (visitPerch()) return;
             leavePerch();
         }
+        if (visitFlower()) return;
         if (fruit != null && (distanceToSqr(fruit.getCenter()) > 225 || !level().isLoaded(fruit)
-                || !level().getBlockState(fruit).is(FRUIT.get()))) fruit = null;
+                || !StarfruitBlock.isFruit(level().getBlockState(fruit)))) fruit = null;
         // 果串只在失去锚点后重找，找不到时降低频率。每只灯蛾的相位、转向和飞行半径不同。
         if (fruit == null && --searchDelay <= 0) {
             searchDelay = 65 + random.nextInt(45);
             if (level().isAreaLoaded(blockPosition(), 6)) {
-                fruit = BlockPos.findClosestMatch(blockPosition(), 6, 6, p -> level().getBlockState(p).is(FRUIT.get()))
+                fruit = BlockPos.findClosestMatch(blockPosition(), 6, 6, p -> StarfruitBlock.isFruit(level().getBlockState(p)))
                         .map(BlockPos::immutable).orElse(null);
             }
         }
@@ -150,6 +250,7 @@ public final class StarMoth extends AmbientCreature {
             }
         }
         if (fruit != null && !horizontalCollision && !verticalCollision) {
+            pollinate();
             circle(fruit.getCenter(), radius, 0.116, phase);
         } else {
             if (destination == null || --flightTicks <= 0 || horizontalCollision || verticalCollision
@@ -164,7 +265,7 @@ public final class StarMoth extends AmbientCreature {
 
     private boolean canFollow(Entity entity) {
         return entity instanceof Player player && player.level() == level() && player.isAlive() && !player.isSpectator()
-                && player.isHolding(FRUIT.get().asItem());
+                && (player.isHolding(FRUIT.get().asItem()) || player.isHolding(ENCHANTED_FRUIT.get().asItem()));
     }
 
     void noticeFruit(Tuftail beast, float angle) {
@@ -247,6 +348,8 @@ public final class StarMoth extends AmbientCreature {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("PollenTicks", entityData.get(POLLEN) ? loadedTicks + 1 : 0);
+        tag.putInt("FlowerDelay", forageDelay);
         if (fruit != null) tag.putLong("Starfruit", fruit.asLong());
         if (perch != null && restTicks > 0) {
             tag.putLong("Leaf", perch.asLong());
@@ -257,6 +360,10 @@ public final class StarMoth extends AmbientCreature {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        int pollen = tag.getInt("PollenTicks");
+        entityData.set(POLLEN, pollen > 0);
+        loadedTicks = Math.max(0, pollen - 1);
+        forageDelay = Mth.clamp(tag.getInt("FlowerDelay"), 0, 1000);
         fruit = tag.contains("Starfruit") ? BlockPos.of(tag.getLong("Starfruit")) : null;
         if (tag.contains("Leaf") && tag.getInt("RestTicks") > 0) {
             perch = BlockPos.of(tag.getLong("Leaf"));

@@ -33,6 +33,13 @@ public final class LanternLoach extends AbstractSchoolingFish {
     private static final EntityDataAccessor<Boolean> GRAZING =
             SynchedEntityData.defineId(LanternLoach.class, EntityDataSerializers.BOOLEAN);
     private float previousGraze, graze;
+    private int feeding;
+
+    void feedAtRanch() {
+        feeding = 36;
+        entityData.set(GRAZING, true);
+        heal(1);
+    }
 
     public LanternLoach(EntityType<? extends LanternLoach> type, Level level) {
         super(type, level);
@@ -103,6 +110,7 @@ public final class LanternLoach extends AbstractSchoolingFish {
     @Override
     public void tick() {
         super.tick();
+        if (feeding > 0 && --feeding == 0) entityData.set(GRAZING, false);
         if (level().isClientSide) {
             previousGraze = graze;
             graze = Mth.clamp(graze + (entityData.get(GRAZING) ? 0.16F : -0.2F), 0, 1);

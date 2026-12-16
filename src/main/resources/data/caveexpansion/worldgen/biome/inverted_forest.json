@@ -73,6 +73,8 @@
       "minecraft:ore_lapis_buried",
       "minecraft:ore_copper",
       "caveexpansion:starvine_silver_ore",
+      "caveexpansion:life_essence_ore",
+      "caveexpansion:aether_amber_ore",
       "minecraft:underwater_magma",
       "minecraft:ore_clay",
       "minecraft:disk_sand",
@@ -90,7 +92,8 @@
       "caveexpansion:gloam_stump"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "caveexpansion:ore_outcrops"
     ]
   ],
   "has_precipitation": true,
@@ -107,6 +110,18 @@
     "axolotls": [],
     "creature": [
       {
+        "type": "caveexpansion:moss_antler_deer",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 12
+      },
+      {
+        "type": "caveexpansion:bough_monkey",
+        "maxCount": 3,
+        "minCount": 1,
+        "weight": 9
+      },
+      {
         "type": "caveexpansion:parasol_crab",
         "maxCount": 2,
         "minCount": 1,
@@ -121,6 +136,24 @@
     ],
     "misc": [],
     "monster": [
+      {
+        "type": "caveexpansion:venom_weaver",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 4
+      },
+      {
+        "type": "caveexpansion:lantern_treant",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 3
+      },
+      {
+        "type": "caveexpansion:rotwood_beetle",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 4
+      },
       {
         "type": "caveexpansion:angler_spider",
         "minCount": 1,
@@ -138,6 +171,12 @@
         "minCount": 1,
         "maxCount": 1,
         "weight": 10
+      },
+      {
+        "type": "caveexpansion:echo_bat",
+        "minCount": 1,
+        "maxCount": 1,
+        "weight": 5
       }
     ],
     "underground_water_creature": [],

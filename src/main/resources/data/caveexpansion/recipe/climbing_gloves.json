@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "item": "caveexpansion:climber_pad"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "T": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "P P",
+    "LTL"
+  ],
+  "result": {
+    "id": "caveexpansion:climbing_gloves",
+    "count": 1
+  }
+}

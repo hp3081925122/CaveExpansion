@@ -61,7 +61,7 @@ public final class AnglerSpider extends Monster {
     private static final EntityDataAccessor<Float> PIN_Y =
             SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.FLOAT);
     private static final byte REEL = 0, FISH = 1, DROP = 2, FEED = 3;
-    private static final int SILK_LENGTH = 36, SEARCH_HEIGHT = 56;
+    private static final int SILK_LENGTH = 56, SEARCH_HEIGHT = 56;
     private BlockPos home;
     private int nextSearch, outOfSight;
     private float line, lastLine, inversion, lastInversion, tension, lastTension;
@@ -175,6 +175,14 @@ public final class AnglerSpider extends Monster {
     }
 
     @Override
+    public boolean shouldRender(double cameraX, double cameraY, double cameraZ) {
+        if (super.shouldRender(cameraX, cameraY, cameraZ)) return true;
+        // 挂点可能在实体视距以外，按镜头到整条丝的最近距离判断，仍遵守玩家的实体距离设置。
+        return anchor() != null && shouldRenderAtSqrDistance(
+                getBoundingBoxForCulling().distanceToSqr(new Vec3(cameraX, cameraY, cameraZ)));
+    }
+
+    @Override
     public AABB getBoundingBoxForCulling() {
         AABB box = super.getBoundingBoxForCulling();
         BlockPos leaf = anchor();
@@ -206,7 +214,8 @@ public final class AnglerSpider extends Monster {
                 || isAlliedTo(victim)) return false;
         if (victim instanceof Player player) return !player.isCreative() && !player.isSpectator();
         return victim instanceof Mob mob && !(mob instanceof AnglerSpider) && !(mob instanceof WaystationKeeper)
-                && !mob.hasCustomName() && !mob.isLeashed() && !mob.isVehicle()
+                && !(mob instanceof ForestBroodmother) && !(mob instanceof Broodling)
+                && !mob.hasCustomName() && !mob.isLeashed() && !mob.isVehicle() && !RanchGoal.livestock(mob)
                 && (!mob.isPassenger() || mob.getVehicle() == this)
                 && !(mob instanceof OwnableEntity owned && owned.getOwnerUUID() != null);
     }
@@ -397,9 +406,13 @@ public final class AnglerSpider extends Monster {
 
         private void watch() {
             if (tickCount < readyAt) return;
-            if (entityData.get(CAST) == 0 || (tickCount + getId()) % 12 == 0) {
+            int previous = entityData.get(CAST);
+            if (previous == 0 || (tickCount + getId()) % 12 == 0) {
                 int room = clearance();
-                if (room > 0 && entityData.get(CAST) == 0) entityData.set(CAST_AT, level().getGameTime());
+                if (room > 0 && previous == 0) {
+                    entityData.set(CAST_AT, level().getGameTime());
+                    LOGGER.debug("Angler spider {} casting from {}: length={}, limit={}", getId(), leaf, room, SILK_LENGTH);
+                }
                 entityData.set(CAST, room);
                 if (room == 0) readyAt = tickCount + 25;
             }

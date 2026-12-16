@@ -26,6 +26,27 @@
         { "type": "minecraft:item", "name": "caveexpansion:moonbell", "weight": 2 },
         { "type": "minecraft:item", "name": "caveexpansion:lantern_gills", "weight": 2 }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.25 }],
+      "entries": [{
+        "type": "minecraft:item",
+        "name": "caveexpansion:angler_spider_silk",
+        "functions": [{
+          "function": "minecraft:set_count",
+          "count": { "type": "minecraft:uniform", "min": 1, "max": 2 }
+        }]
+      }]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:antler_moss"},
+        {"type": "minecraft:item", "name": "caveexpansion:amber_stew"},
+        {"type": "minecraft:item", "name": "caveexpansion:climber_pad"}
+      ]
     }
   ]
 }

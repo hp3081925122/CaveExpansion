@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:starsilver_palace",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 10,
+    "salt": 49121473,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "minecraft:trial_chambers",
+      "chunk_count": 4
+    }
+  }
+}

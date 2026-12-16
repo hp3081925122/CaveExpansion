@@ -221,6 +221,15 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.14}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:antler_moss"},
+        {"type": "minecraft:item", "name": "caveexpansion:amber_fungus"},
+        {"type": "minecraft:item", "name": "caveexpansion:climber_pad"}
+      ]
     }
   ]
 }

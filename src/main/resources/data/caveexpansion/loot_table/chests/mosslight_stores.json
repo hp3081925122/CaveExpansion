@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:starfruit",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 5 } }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 2, "max": 4 },
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:bread", "weight": 4 },
+        { "type": "minecraft:item", "name": "minecraft:brown_mushroom", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:coal", "weight": 3 },
+        { "type": "minecraft:item", "name": "minecraft:amethyst_shard", "weight": 2 },
+        { "type": "minecraft:item", "name": "caveexpansion:lantern_gills", "weight": 2 },
+        { "type": "minecraft:item", "name": "caveexpansion:raw_starvine_silver", "weight": 1 }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.55}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:antler_moss"},
+        {"type": "minecraft:item", "name": "caveexpansion:amber_fungus"},
+        {"type": "minecraft:item", "name": "caveexpansion:moth_dust"},
+        {"type": "minecraft:item", "name": "caveexpansion:amber_stew"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.05}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:enchanted_starfruit"}
+      ]
+    }
+  ]
+}

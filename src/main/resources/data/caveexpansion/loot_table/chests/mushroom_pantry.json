@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/mushroom_pantry",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/mosslight_stores"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:amber_fungus", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:amber_stew"}
+      ]
+    }
+  ]
+}

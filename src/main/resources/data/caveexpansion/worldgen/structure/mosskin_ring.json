@@ -1,0 +1,6 @@
+{
+  "type": "caveexpansion:mosskin_ring",
+  "biomes": "caveexpansion:inverted_forest",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

@@ -48,7 +48,7 @@ public final class StarvineSilver {
             Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK));
     private static final DeferredBlock<Block> BLOCK = BLOCKS.registerSimpleBlock("starvine_silver_block",
             Properties.ofFullCopy(Blocks.IRON_BLOCK));
-    private static final DeferredBlock<TwinFurnaceBlock> FURNACE = BLOCKS.registerBlock(FURNACE_ID,
+    static final DeferredBlock<TwinFurnaceBlock> FURNACE = BLOCKS.registerBlock(FURNACE_ID,
             TwinFurnaceBlock::new, Properties.ofFullCopy(Blocks.FURNACE)
                     .lightLevel(state -> state.getValue(TwinFurnaceBlock.LIT) ? 14 : 0));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TwinFurnaceEntity>> FURNACE_ENTITY =
@@ -56,8 +56,8 @@ public final class StarvineSilver {
     public static final DeferredHolder<MenuType<?>, MenuType<TwinFurnaceMenu>> FURNACE_MENU =
             MENUS.register(FURNACE_ID, () -> new MenuType<>(TwinFurnaceMenu::new, FeatureFlags.VANILLA_SET));
 
-    private static final DeferredItem<Item> RAW = ITEMS.registerSimpleItem("raw_starvine_silver");
-    private static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("starvine_silver_ingot");
+    public static final DeferredItem<Item> RAW = ITEMS.registerSimpleItem("raw_starvine_silver");
+    public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("starvine_silver_ingot");
     private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1080, 8.5F, 2.5F,
             16, () -> Ingredient.of(INGOT.get()));
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> MATERIAL = MATERIALS.register("starvine_silver",
@@ -70,7 +70,7 @@ public final class StarvineSilver {
     private static final DeferredItem<ArmorItem> BOOTS = armor(Type.BOOTS);
     private static final DeferredItem<SwordItem> SWORD = ITEMS.registerItem("starvine_silver_sword",
             p -> new SwordItem(TIER, p.attributes(SwordItem.createAttributes(TIER, 3, -2.4F))));
-    private static final DeferredItem<PickaxeItem> PICKAXE = ITEMS.registerItem("starvine_silver_pickaxe",
+    public static final DeferredItem<PickaxeItem> PICKAXE = ITEMS.registerItem("starvine_silver_pickaxe",
             p -> new PickaxeItem(TIER, p.attributes(PickaxeItem.createAttributes(TIER, 1, -2.8F))));
     private static final DeferredItem<AxeItem> AXE = ITEMS.registerItem("starvine_silver_axe",
             p -> new AxeItem(TIER, p.attributes(AxeItem.createAttributes(TIER, 5, -3.0F))));

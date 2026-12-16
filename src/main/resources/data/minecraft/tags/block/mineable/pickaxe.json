@@ -1,10 +1,14 @@
 {
   "replace": false,
   "values": [
+    "caveexpansion:starlit_masonry",
     "caveexpansion:glow_algae_stone",
     "caveexpansion:starvine_silver_ore",
+    "caveexpansion:life_essence_ore",
     "caveexpansion:raw_starvine_silver_block",
     "caveexpansion:starvine_silver_block",
-    "caveexpansion:starvine_silver_furnace"
+    "caveexpansion:starvine_silver_furnace",
+    "caveexpansion:aether_amber_ore",
+    "caveexpansion:aether_amber_core"
   ]
 }

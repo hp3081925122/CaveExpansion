@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:starvine_silver_sword"
+    "caveexpansion:starvine_silver_sword",
+    "caveexpansion:rotwood_mandible",
+    "caveexpansion:venom_spear"
   ]
 }

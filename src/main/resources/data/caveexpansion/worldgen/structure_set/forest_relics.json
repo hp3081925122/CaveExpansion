@@ -1,0 +1,31 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:broken_arch",
+      "weight": 7
+    },
+    {
+      "structure": "caveexpansion:starsilver_obelisk",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:buried_cemetery",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 8,
+    "separation": 4,
+    "salt": 49121437,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "minecraft:trial_chambers",
+      "chunk_count": 4
+    }
+  }
+}

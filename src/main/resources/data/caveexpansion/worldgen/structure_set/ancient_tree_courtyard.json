@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:ancient_tree_courtyard",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "salt": 49121233,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "minecraft:trial_chambers",
+      "chunk_count": 4
+    }
+  }
+}

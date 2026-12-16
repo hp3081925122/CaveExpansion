@@ -1,0 +1,7 @@
+{
+  "type": "caveexpansion:canopy_site",
+  "kind": "canopy_market",
+  "biomes": "caveexpansion:inverted_forest",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

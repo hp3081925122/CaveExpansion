@@ -75,7 +75,7 @@ final class TuftailModel extends HierarchicalModel<Tuftail> {
     public void setupAnim(Tuftail beast, float stride, float amount, float age, float yaw, float pitch) {
         float time = age + beast.getId() * 1.63F;
         float partial = age - beast.tickCount;
-        float hide = beast.curled(partial);
+        float hide = beast.isInSittingPose() ? 0.82F : beast.curled(partial);
         float dig = beast.sifting(partial);
         float step = stride * 0.92F;
         float run = beast.fleeing() ? 1 : 0;

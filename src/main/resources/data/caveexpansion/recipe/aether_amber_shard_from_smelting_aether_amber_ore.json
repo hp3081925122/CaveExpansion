@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.5,
+  "ingredient": {
+    "item": "caveexpansion:aether_amber_ore"
+  },
+  "result": {
+    "id": "caveexpansion:aether_amber_shard"
+  }
+}

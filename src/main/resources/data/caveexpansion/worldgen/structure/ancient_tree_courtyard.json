@@ -1,0 +1,7 @@
+{
+  "type": "caveexpansion:forest_ruin",
+  "kind": "ancient_tree_courtyard",
+  "biomes": "caveexpansion:inverted_forest",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

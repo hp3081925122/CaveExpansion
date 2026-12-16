@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#c:ores/starvine_silver"
+    "#c:ores/starvine_silver",
+    "#c:ores/aether_amber"
   ]
 }

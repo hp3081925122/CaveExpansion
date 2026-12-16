@@ -1,16 +1,82 @@
 package com.hp.caveexpansion;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+
+import static com.hp.caveexpansion.Caveexpansion.FOREST;
+import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
+
 /** 地形只依赖种子和世界坐标。各层使用不同盐值，避免多个尺度在原点叠出同一个峰。 */
 final class ForestTerrain {
     static final int WATER_LINE = -48;
+    static final int MIN_FLOOR = -54;
+    static final int MIN_HEIGHT = 5;
+    private static final int ROOF_BASE = 36, ROOF_RIDGE = 9, ROOF_DETAIL = 3;
+    static final int MAX_ROOF = ROOF_BASE + ROOF_RIDGE + ROOF_DETAIL;
     private final long seed;
 
     ForestTerrain(long seed) {
         this.seed = seed;
     }
 
+    // 结构选址和雕刻共用同一批气候采样点，四角插值让洞口在区块之间平滑收拢。
+    record Coverage(Holder<Biome> forest, double a, double b, double c, double d) {
+        private static final Coverage EMPTY = new Coverage(null, 0, 0, 0, 0);
+
+        static Coverage sample(BiomeSource source, Climate.Sampler climate, int chunkX, int chunkZ) {
+            int mask = 0;
+            Holder<Biome> forest = null;
+            for (int i = 0; i < 16; i++) {
+                var biome = source.getNoiseBiome((chunkX + (i & 3) - 1) * 4, -3, (chunkZ + (i >> 2) - 1) * 4, climate);
+                if (biome.is(FOREST)) {
+                    forest = biome;
+                    mask |= 1 << i;
+                }
+            }
+            if (mask == 0) return EMPTY;
+            double a = weight(mask), b = weight(mask >> 1), c = weight(mask >> 4), d = weight(mask >> 5);
+            return Math.max(Math.max(a,b), Math.max(c,d)) <= 0.2 ? EMPTY : new Coverage(forest, a, b, c, d);
+        }
+
+        private static double weight(int mask) {
+            return (4 * (mask >> 5 & 1) + 2 * Integer.bitCount(mask & 0x252)
+                    + Integer.bitCount(mask & 0x505)) / 16.0;
+        }
+
+        double width(int x, int z) {
+            double u = (x & 15) / 16.0, v = (z & 15) / 16.0;
+            return widthFor(mix(mix(a,b,u), mix(c,d,u), v));
+        }
+
+        static double widthFor(double coverage) {
+            double width = smooth((coverage - 0.2) / 0.72);
+            return width < 0.06 ? 0 : width;
+        }
+    }
+
     long hash(int x, int z) {
         return hash(x, z, 0);
+    }
+
+    // 树冠建筑和洞室共用树心，不能让两处独立抽取树木的位置或高度。
+    record Tree(int x, int z, long shape) {
+        int base() { return (int)(shape >> 8 & 15) - 10; }
+        boolean rooted() { return (shape >>> 56 & 7) == 0; }
+        double phase() { return (shape >> 12 & 255) * Math.PI / 128; }
+        int tip(int branch) { return base() + (int)(shape >> (35 + branch * 3) & 7); }
+        int leafTop(int branch) { return tip(branch) + 3 + branch % 2; }
+    }
+
+    Tree tree(int gx, int gz) {
+        long shape = hash(gx + 137, gz - 59);
+        return new Tree(gx * 32 + 9 + (int)(shape & 15), gz * 32 + 9 + (int)(shape >> 4 & 15), shape);
     }
 
     private long hash(int x, int z, long salt) {
@@ -46,12 +112,34 @@ final class ForestTerrain {
         double ridge = noise(x+bendX,z+bendZ,67);
         double terrace = smooth((ridge+0.32)/0.75);
         double slope = 9.0*noise(x,z,43) + 4.0*noise(x,z,23) + 1.5*noise(x,z,10);
-        double valley = Math.clamp(-46 + 14*terrace + slope, -54, -22);
+        double valley = Math.clamp(-46 + 14*terrace + slope, MIN_FLOOR, -22);
         return mix(-10, valley, width);
     }
 
+    // 按结构集的真实分布排查候选点，不请求相邻区块。
+    static boolean nearCandidate(Structure.GenerationContext context, String id, int radius) {
+        return nearCandidate(context, ResourceLocation.fromNamespaceAndPath(MOD_ID, id), radius);
+    }
+
+    static boolean nearCandidate(Structure.GenerationContext context, ResourceLocation id, int radius) {
+        return nearCandidate(context, context.chunkPos(), id, radius);
+    }
+
+    static boolean nearCandidate(Structure.GenerationContext context, ChunkPos center, ResourceLocation id, int radius) {
+        var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(id);
+        if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;
+        int step = placement.spacing();
+        for (int x = Math.floorDiv(center.x - radius, step); x <= Math.floorDiv(center.x + radius, step); x++) {
+            for (int z = Math.floorDiv(center.z - radius, step); z <= Math.floorDiv(center.z + radius, step); z++) {
+                if (center.getChessboardDistance(placement.getPotentialStructureChunk(context.seed(), x * step, z * step))
+                        <= radius) return true;
+            }
+        }
+        return false;
+    }
+
     int roof(int x, int z, double width) {
-        double ceiling = 36 + 9*noise(x,z,37) + 3*noise(x,z,9);
+        double ceiling = ROOF_BASE + ROOF_RIDGE*noise(x,z,37) + ROOF_DETAIL*noise(x,z,9);
         return (int)Math.round(mix(-10, ceiling, width));
     }
 }

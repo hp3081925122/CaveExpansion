@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/crypt_reliquary",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/canopy_cache"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.8}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:echo_membrane", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.22}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:echo_detector"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.16}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:aether_amber_shard"}
+      ]
+    }
+  ]
+}

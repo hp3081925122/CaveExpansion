@@ -13,6 +13,7 @@ final class TuftailRenderer extends MobRenderer<Tuftail, TuftailModel> {
 
     TuftailRenderer(EntityRendererProvider.Context context) {
         super(context, new TuftailModel(context.bakeLayer(ForestRenderers.TUFTAIL)), 0.32F);
+        addLayer(new ForagedItemLayer<>(this, context, getModel().root().getChild("chest"), "head", "snack"));
     }
 
     @Override

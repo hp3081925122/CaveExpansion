@@ -79,6 +79,7 @@ final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
 
     @Override
     public void setupAnim(ParasolCrab creature, float stride, float amount, float age, float yaw, float pitch) {
+        umbrella.getChild("button").visible = creature.ripe();
         float partial = age - creature.tickCount;
         float folded = creature.concealment(partial);
         float active = 1 - folded;

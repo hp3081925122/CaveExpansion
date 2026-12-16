@@ -1,0 +1,10 @@
+{
+  "structures": [{ "structure": "caveexpansion:canopy_hamlet", "weight": 1 }],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 13,
+    "separation": 7,
+    "salt": 49120851,
+    "locate_offset": [8, -12, 8]
+  }
+}

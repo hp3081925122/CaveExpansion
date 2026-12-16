@@ -12,6 +12,10 @@ group = project.mod_group_id
 
 repositories {
     mavenLocal()
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
     maven { url = 'https://maven.neoforged.net/releases' }
     maven {
         url = 'https://www.cursemaven.com'
@@ -68,6 +72,9 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    implementation "org.hp.hpslib:hpslib:${hpslib_version}"
     implementation "curse.maven:jei-238222:8792638"
     // Just Enough Characters 为客户端专用模组，runServer 时自动排除以避免专用服务端加载失败
     if (!gradle.startParameter.taskNames.any { it.toLowerCase().contains('server') }) {
@@ -87,6 +94,7 @@ tasks.withType(ProcessResources).configureEach {
             mod_name: project.mod_name,
             mod_license: project.mod_license,
             mod_version: project.mod_version,
+            hpslib_version: project.hpslib_version,
             mod_authors: project.mod_authors,
             mod_description: project.mod_description
     ]

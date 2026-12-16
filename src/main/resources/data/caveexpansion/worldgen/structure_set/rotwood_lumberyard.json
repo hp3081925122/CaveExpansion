@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:rotwood_lumberyard",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 11,
+    "separation": 5,
+    "salt": 49121171,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "minecraft:trial_chambers",
+      "chunk_count": 4
+    }
+  }
+}

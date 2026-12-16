@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -20,10 +21,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.neoforged.neoforge.common.IShearable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-public final class ParasolCrab extends PathfinderMob {
+public final class ParasolCrab extends PathfinderMob implements IShearable {
+    private static final EntityDataAccessor<Boolean> RIPE =
+            SynchedEntityData.defineId(ParasolCrab.class, EntityDataSerializers.BOOLEAN);
+    private int growTicks;
     private static final EntityDataAccessor<Boolean> TUCKED =
             SynchedEntityData.defineId(ParasolCrab.class, EntityDataSerializers.BOOLEAN);
     private static final int SNAP_LENGTH = 11;
@@ -74,6 +81,30 @@ public final class ParasolCrab extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(TUCKED, false);
+        data.define(RIPE, true);
+    }
+
+    public boolean ripe() { return entityData.get(RIPE); }
+
+    @Override
+    public boolean isShearable(Player player, ItemStack tool, Level level, BlockPos pos) {
+        return isAlive() && ripe() && getTarget() == null;
+    }
+
+    @Override
+    public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
+        if (level.isClientSide || !isShearable(player, tool, level, pos)) return List.of();
+        growTicks = 1200;
+        entityData.set(RIPE, false);
+        entityData.set(TUCKED, false);
+        restTicks = 0;
+        awakeTicks = 140;
+        playSound(SoundEvents.MOOSHROOM_SHEAR, 0.7F, 1.35F);
+        if (player != null && !isLeashed() && !isNoAi()) {
+            var away = DefaultRandomPos.getPosAway(this, 7, 3, player.position());
+            if (away != null) getNavigation().moveTo(away.x, away.y, away.z, 1.35);
+        }
+        return List.of(new ItemStack(ForestMobs.AMBER_FUNGUS.get()));
     }
 
     public boolean disguised() {
@@ -134,6 +165,10 @@ public final class ParasolCrab extends PathfinderMob {
         super.customServerAiStep();
         if (angryTicks > 0) angryTicks--;
         if (awakeTicks > 0) awakeTicks--;
+        if (growTicks > 0 && disguised()) {
+            growTicks -= stipe != null && stipe.distSqr(blockPosition()) <= 36 ? 2 : 1;
+            if (growTicks <= 0) entityData.set(RIPE, true);
+        }
         LivingEntity enemy = getTarget();
         if (enemy != null && (angryTicks <= 0 || !validEnemy(enemy))) setTarget(null);
         if (isLeashed()) return;
@@ -159,12 +194,15 @@ public final class ParasolCrab extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         if (stipe != null) tag.putLong("Stipe", stipe.asLong());
         tag.putInt("AwakeTicks", awakeTicks);
+        tag.putInt("FungusGrowth", Math.max(0, growTicks));
         tag.putInt("RestTicks", disguised() ? restTicks : 0);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        growTicks = Mth.clamp(tag.getInt("FungusGrowth"), 0, 1200);
+        entityData.set(RIPE, growTicks == 0);
         stipe = tag.contains("Stipe") ? BlockPos.of(tag.getLong("Stipe")) : null;
         if (tag.contains("AwakeTicks")) awakeTicks = Mth.clamp(tag.getInt("AwakeTicks"), 0, 200);
         restTicks = Mth.clamp(tag.getInt("RestTicks"), 0, 400);

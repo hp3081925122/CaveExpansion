@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "SLS",
+    "ASA"
+  ],
+  "key": {
+    "A": {
+      "item": "caveexpansion:aether_amber_shard"
+    },
+    "S": {
+      "tag": "c:ingots/starvine_silver"
+    },
+    "L": {
+      "type": "neoforge:components",
+      "items": "caveexpansion:life_essence",
+      "components": {
+        "caveexpansion:vitality": 100.0
+      }
+    }
+  },
+  "result": {
+    "id": "caveexpansion:aether_amber_ingot",
+    "count": 1
+  }
+}

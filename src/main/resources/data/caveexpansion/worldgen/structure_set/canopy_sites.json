@@ -1,0 +1,15 @@
+{
+  "structures": [
+    { "structure": "caveexpansion:abandoned_treehouse", "weight": 5 },
+    { "structure": "caveexpansion:giant_bird_nest", "weight": 4 },
+    { "structure": "caveexpansion:starlight_altar", "weight": 3 },
+    { "structure": "caveexpansion:canopy_market", "weight": 2 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 6,
+    "separation": 3,
+    "salt": 49120937,
+    "locate_offset": [8, -12, 8]
+  }
+}

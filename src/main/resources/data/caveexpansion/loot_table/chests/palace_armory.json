@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/palace_armory",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/canopy_cache"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_ingot", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_sword"},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_chestplate"},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_leggings"},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_helmet"},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_boots"}
+      ]
+    }
+  ]
+}

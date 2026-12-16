@@ -1,7 +1,11 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.StarvineSilver;
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.RotwoodBulwarkItem;
+import com.hp.caveexpansion.entity.RotwoodMandibleItem;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -9,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.hp.hpslib.creative.HpsCreativeTabFilters;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
@@ -16,53 +21,122 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 public final class ForestRenderers {
     static final ModelLayerLocation STAR_MOTH = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "star_moth"), "main");
+    static final ModelLayerLocation BOUGH_MONKEY = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "bough_monkey"), "main");
+    static final ModelLayerLocation MOSS_ANTLER_DEER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "moss_antler_deer"), "main");
     static final ModelLayerLocation TUFTAIL = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "tuftail"), "main");
     static final ModelLayerLocation PARASOL_CRAB = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
     static final ModelLayerLocation LANTERN_LOACH = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
+    static final ModelLayerLocation VENOM_WEAVER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "venom_weaver"), "main");
     static final ModelLayerLocation ANGLER_SPIDER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "angler_spider"), "main");
     static final ModelLayerLocation GLOAM_CLIMBER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_climber"), "main");
+    static final ModelLayerLocation ROTWOOD_BEETLE = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "rotwood_beetle"), "main");
+    static final ModelLayerLocation BROODMOTHER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "forest_broodmother"), "main");
     static final ModelLayerLocation LANTERN_MIMIC = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_mimic"), "main");
+    static final ModelLayerLocation ECHO_BAT = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "echo_bat"), "main");
+    static final ModelLayerLocation LANTERN_TREANT = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_treant"), "main");
     static final ModelLayerLocation WAYSTATION_KEEPER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "waystation_keeper"), "main");
+    static final ModelLayerLocation MOSSKIN = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin"), "main");
+    static final ModelLayerLocation ARCHER = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin_archer"), "main");
+    static final ModelLayerLocation WARRIOR = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin_warrior"), "main");
+    static final ModelLayerLocation STARSILVER_GUARD = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_guard"), "main");
 
     @SubscribeEvent
-    public static void bowProperties(FMLClientSetupEvent event) {
+    public static void creativeFilters(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> HpsCreativeTabFilters.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"),
+                HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
+                HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
+                        ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
+                        ForestMobs.BROODMOTHER_SILK_GLOVES.get())));
+    }
+
+    @SubscribeEvent
+    public static void itemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            var bow = ForestMobs.PARASITIC_BOW.get();
-            ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
+            for (var bow : java.util.List.of(ForestMobs.PARASITIC_BOW.get(), com.hp.caveexpansion.AetherAmber.BOW.get())) {
+                ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
+                        user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
+                ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, user, seed) ->
+                        user != null && user.getUseItem() == stack ? user.getTicksUsingItem() / 20.0F : 0);
+            }
+            var shield = ForestMobs.ROTWOOD_BULWARK.get();
+            ItemProperties.register(shield, ResourceLocation.withDefaultNamespace("blocking"), (stack, level, user, seed) ->
                     user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
-            ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, user, seed) ->
-                    user != null && user.getUseItem() == stack ? user.getTicksUsingItem() / 20.0F : 0);
+            ItemProperties.register(shield, ResourceLocation.fromNamespaceAndPath(MOD_ID, "resin"), (stack, level, user, seed) ->
+                    RotwoodBulwarkItem.charge(stack) / 3.0F);
+            ItemProperties.register(ForestMobs.ROTWOOD_MANDIBLE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "primed"),
+                    (stack, level, user, seed) -> user != null && user.getUseItem() == stack
+                            && user.getTicksUsingItem() >= RotwoodMandibleItem.WINDUP ? 1 : 0);
         });
     }
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(STAR_MOTH, StarMothModel::layer);
+        event.registerLayerDefinition(BOUGH_MONKEY, BoughMonkeyModel::layer);
+        event.registerLayerDefinition(MOSS_ANTLER_DEER, MossAntlerDeerModel::layer);
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
         event.registerLayerDefinition(LANTERN_LOACH, LanternLoachModel::layer);
         event.registerLayerDefinition(ANGLER_SPIDER, AnglerSpiderModel::layer);
+        event.registerLayerDefinition(VENOM_WEAVER, VenomWeaverModel::layer);
         event.registerLayerDefinition(GLOAM_CLIMBER, GloamClimberModel::layer);
+        event.registerLayerDefinition(ROTWOOD_BEETLE, RotwoodBeetleModel::layer);
+        event.registerLayerDefinition(BROODMOTHER, ForestBroodmotherModel::layer);
         event.registerLayerDefinition(LANTERN_MIMIC, LanternMimicModel::layer);
+        event.registerLayerDefinition(ECHO_BAT, EchoBatModel::layer);
+        event.registerLayerDefinition(LANTERN_TREANT, LanternTreantModel::layer);
         event.registerLayerDefinition(WAYSTATION_KEEPER, WaystationKeeperModel::layer);
+        event.registerLayerDefinition(MOSSKIN, MosskinModel::layer);
+        event.registerLayerDefinition(ARCHER, MosskinArcherModel::layer);
+        event.registerLayerDefinition(STARSILVER_GUARD, StarsilverGuardModel::layer);
+        event.registerLayerDefinition(WARRIOR, MosskinWarriorModel::layer);
     }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
+        event.registerEntityRenderer(ForestMobs.BOUGH_MONKEY.get(), BoughMonkeyRenderer::new);
+        event.registerEntityRenderer(ForestMobs.MOSS_ANTLER_DEER.get(), MossAntlerDeerRenderer::new);
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);
         event.registerEntityRenderer(ForestMobs.LANTERN_LOACH.get(), LanternLoachRenderer::new);
         event.registerEntityRenderer(ForestMobs.ANGLER_SPIDER.get(), AnglerSpiderRenderer::new);
+        event.registerEntityRenderer(ForestMobs.VENOM_WEAVER.get(), VenomWeaverRenderer::new);
+        event.registerEntityRenderer(ForestMobs.WEAVER_SPIT.get(), VenomWeaverRenderer.Spit::new);
+        event.registerEntityRenderer(ForestMobs.SILK_HOOK.get(), SilkHookRenderer::new);
         event.registerEntityRenderer(ForestMobs.GLOAM_CLIMBER.get(), GloamClimberRenderer::new);
+        event.registerEntityRenderer(ForestMobs.ROTWOOD_BEETLE.get(), RotwoodBeetleRenderer::new);
+        event.registerEntityRenderer(ForestMobs.ROTWOOD_PULSE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ForestMobs.BROODMOTHER.get(), ForestBroodmotherRenderer::new);
+        event.registerEntityRenderer(ForestMobs.BROODLING.get(), ForestBroodmotherRenderer.Young::new);
+        event.registerEntityRenderer(ForestMobs.BROOD_WEB.get(), BroodWebRenderer::new);
         event.registerEntityRenderer(ForestMobs.LANTERN_MIMIC.get(), LanternMimicRenderer::new);
+        event.registerEntityRenderer(ForestMobs.ECHO_BAT.get(), EchoBatRenderer::new);
+        event.registerEntityRenderer(ForestMobs.LANTERN_TREANT.get(), LanternTreantRenderer::new);
         event.registerEntityRenderer(ForestMobs.WAYSTATION_KEEPER.get(), WaystationKeeperRenderer::new);
+        event.registerEntityRenderer(ForestMobs.MOSSKIN.get(), MosskinRenderer::new);
+        event.registerEntityRenderer(ForestMobs.ARCHER.get(), context -> new MosskinArcherRenderer<>(context, true));
+        event.registerEntityRenderer(ForestMobs.FREED_ARCHER.get(), context -> new MosskinArcherRenderer<>(context, false));
+        event.registerEntityRenderer(ForestMobs.STARSILVER_GUARD.get(), StarsilverGuardRenderer::new);
+        event.registerEntityRenderer(ForestMobs.WARRIOR.get(), MosskinWarriorRenderer::new);
+        event.registerEntityRenderer(ForestMobs.WARRIOR_SPEAR.get(), MosskinWarriorRenderer.Flying::new);
     }
 }

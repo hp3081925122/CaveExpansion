@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["PIP", "PCP", " P "],
+  "key": {
+    "P": { "item": "caveexpansion:rotwood_plate" },
+    "I": { "tag": "c:ingots/starvine_silver" },
+    "C": { "item": "caveexpansion:parasitic_core" }
+  },
+  "result": { "id": "caveexpansion:rotwood_bulwark" }
+}

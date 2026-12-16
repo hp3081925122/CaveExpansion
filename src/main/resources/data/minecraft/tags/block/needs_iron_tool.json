@@ -2,7 +2,9 @@
   "replace": false,
   "values": [
     "caveexpansion:starvine_silver_ore",
+    "caveexpansion:life_essence_ore",
     "caveexpansion:raw_starvine_silver_block",
-    "caveexpansion:starvine_silver_block"
+    "caveexpansion:starvine_silver_block",
+    "caveexpansion:aether_amber_core"
   ]
 }

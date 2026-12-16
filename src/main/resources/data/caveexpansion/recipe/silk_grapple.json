@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": { "item": "caveexpansion:starvine_silver_ingot" },
+    "S": { "item": "caveexpansion:angler_spider_silk" }
+  },
+  "pattern": [
+    "II",
+    " S",
+    "SS"
+  ],
+  "result": {
+    "id": "caveexpansion:silk_grapple",
+    "count": 1
+  }
+}

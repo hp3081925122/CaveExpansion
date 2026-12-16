@@ -17,6 +17,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 
@@ -53,50 +54,30 @@ public final class ForestCavern {
     public static void generate(ChunkAccess chunk, NoiseBasedChunkGenerator generator, RandomState random, long seed, StructureManager structures) {
         BiomeSource source = generator.getBiomeSource();
         Climate.Sampler climate = random.sampler();
-        int x = chunk.getPos().getMinBlockX() >> 2, z = chunk.getPos().getMinBlockZ() >> 2;
-        // 四个角共用同一组气候采样点，跨区块平滑收口，不读取邻区块。
-        int mask = 0;
-        Holder<Biome> forest = null;
-        for (int i = 0; i < 16; i++) {
-            var sample = source.getNoiseBiome(x + ((i & 3) - 1) * 4, -3, z + ((i >> 2) - 1) * 4, climate);
-            if (sample.is(FOREST)) {
-                forest = sample;
-                mask |= 1 << i;
-            }
-        }
-        if (forest != null) new ForestCavern(chunk, seed, generator, random).carve(mask, source, climate, structures, forest);
+        var coverage = Coverage.sample(source, climate, chunk.getPos().x, chunk.getPos().z);
+        if (coverage.forest() != null) new ForestCavern(chunk, seed, generator, random).carve(coverage, source, climate, structures);
     }
 
-    private static double weight(int mask) {
-        return (4 * (mask >> 5 & 1) + 2 * Integer.bitCount(mask & 0x252)
-                + Integer.bitCount(mask & 0x505)) / 16.0;
-    }
-
-    private void carve(int mask, BiomeSource source, Climate.Sampler climate,
-                       StructureManager structures, Holder<Biome> forest) {
-        double a = weight(mask), b = weight(mask >> 1), c = weight(mask >> 4), d = weight(mask >> 5);
-        if (Math.max(Math.max(a,b), Math.max(c,d)) <= 0.2) return;
+    private void carve(Coverage coverage, BiomeSource source, Climate.Sampler climate, StructureManager structures) {
         for (int i = 0; i < 256; i++) {
             int x = x0 + (i & 15), z = z0 + (i >> 4);
-            double u = (i & 15) / 16.0, v = (i >> 4) / 16.0;
-            double coverage = mix(mix(a,b,u), mix(c,d,u), v);
-            double width = smooth((coverage - 0.2) / 0.72);
-            if (width < 0.06) continue;
+            double width = coverage.width(x,z);
+            if (width == 0) continue;
             int high = Math.min(terrain.roof(x,z,width), chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z) - SURFACE_CLEARANCE);
             double height = terrain.floorHeight(x,z,width);
             int low = (int)Math.round(height);
             // 沿弯曲的腐殖带保留半格坡度，带外仍有整格地面供植物和生物生成。
             halfStep[i] = height > low && low >= WATER_LINE && width > 0.8
                     && Math.abs(terrain.noise(x,z,29)) < 0.21;
-            if (high - low < 5) continue;
+            if (high - low < MIN_HEIGHT) continue;
             floor[i] = low;
             roof[i] = high;
         }
         if (chunk.hasAnyStructureReferences()) protectFoundations(structures);
-        sealWater(a,b,c,d);
-        matchCavernBiomes(forest,climate);
+        sealWater(coverage.a(),coverage.b(),coverage.c(),coverage.d());
+        matchCavernBiomes(coverage.forest(),climate);
         for (int i = 0; i < 256; i++) {
-            if (roof[i] - floor[i] < 5) {
+            if (roof[i] - floor[i] < MIN_HEIGHT) {
                 floor[i] = roof[i] = 0;
                 continue;
             }
@@ -120,10 +101,10 @@ public final class ForestCavern {
         // 每个候选树的全部随机量仅由树心决定。邻区块重建同一树形，各写自己的一段。
         for (int gx = Math.floorDiv(x0-16,32); gx <= Math.floorDiv(x0+31,32); gx++) {
             for (int gz = Math.floorDiv(z0-16,32); gz <= Math.floorDiv(z0+31,32); gz++) {
-                long h = terrain.hash(gx+137,gz-59);
-                int x = gx*32 + 9 + (int)(h & 15), z = gz*32 + 9 + (int)(h >> 4 & 15);
+                var tree = terrain.tree(gx, gz);
+                int x = tree.x(), z = tree.z();
                 if (x < x0-16 || x > x0+31 || z < z0-16 || z > z0+31) continue;
-                if (source.getNoiseBiome(x >> 2, -3, z >> 2, climate).is(FOREST)) tree(x,z,h);
+                if (source.getNoiseBiome(x >> 2, -3, z >> 2, climate).is(FOREST)) tree(tree);
             }
         }
     }
@@ -154,8 +135,8 @@ public final class ForestCavern {
     }
 
     private int sealBorder(int i, int x, int z, int nx, int nz, double coverage) {
-        double width = smooth((coverage - 0.2) / 0.72);
-        if (width < 0.06) return 0;
+        double width = Coverage.widthFor(coverage);
+        if (width == 0) return 0;
         int high = terrain.roof(nx,nz,width);
         // 仅在补岩会伸出海床时采样对面的原始地形，避免深海出现沿区块边界的石墙。
         // 原版返回首个空位，比区块高度图中的实心表面高一格。
@@ -212,8 +193,51 @@ public final class ForestCavern {
     private void protectFoundations(StructureManager structures) {
         int[] original = floor.clone();
         for (var start : structures.startsForStructure(chunk.getPos(),
-                s -> s instanceof MineshaftStructure || s instanceof LanternWaystation
+                s -> s instanceof MineshaftStructure || s instanceof LanternWaystation || s instanceof MosslightVillage || s instanceof MosskinRing
+                        || s instanceof MosslightMine || s instanceof GiantInsectNest || s instanceof StarrootSkylight || s instanceof ForestRuin
                         || s.terrainAdaptation() != TerrainAdjustment.NONE)) {
+            if (start.getStructure() instanceof StarrootSkylight) {
+                // 树冠支路可能延伸到邻树，井底仍应以第一节井筒为中心。
+                var shaft = start.getPieces().getFirst().getBoundingBox();
+                int bottom = shaft.minY();
+                for (var part : start.getPieces()) {
+                    if (part.getType() == StarrootSkylight.PIECE.get()) bottom = Math.min(bottom, part.getBoundingBox().minY());
+                }
+                reserveSettlement(shaft, bottom - shaft.minY(), 0);
+                continue;
+            }
+            if (start.getStructure() instanceof GiantInsectNest) {
+                reserveNest(start.getBoundingBox(), start.getPieces().getFirst().getRotation().rotate(Direction.SOUTH));
+                continue;
+            }
+            if (start.getStructure() instanceof ForestRuin ruin) {
+                // 结构起点的包围盒包含过渡带。只按模板本体整地，避免把周围的腐叶土也换成凝灰岩。
+                var ruinPiece = start.getPieces().getFirst();
+                var box = ruinPiece.getBoundingBox();
+                for (int i = 0; i < 256; i++) {
+                    if (roof[i] - floor[i] < MIN_HEIGHT || foundation[i]) continue;
+                    double edge = ruin.edge(box, x0 + (i & 15), z0 + (i >> 4));
+                    if (edge >= ForestRuin.BLEND) continue;
+                    int target = ruin.groundY(box, ruinPiece.getRotation(), x0 + (i & 15), z0 + (i >> 4));
+                    floor[i] = (int)Math.round(mix(floor[i], target, smooth(1 - edge / ForestRuin.BLEND)));
+                    halfStep[i] = false;
+                    foundation[i] = edge <= 0 && !ruin.aquatic();
+                    if (edge < 1.5) structureTop[i] = Math.max(structureTop[i], box.maxY() + 1);
+                }
+                continue;
+            }
+            if (start.getStructure() instanceof MosskinRing) {
+                reserveSettlement(start.getBoundingBox(), 0, 1.0);
+                continue;
+            }
+            if (start.getStructure() instanceof MosslightVillage) {
+                reserveSettlement(start.getBoundingBox(), 0, 14.5);
+                continue;
+            }
+            if (start.getStructure() instanceof MosslightMine) {
+                reserveSettlement(start.getBoundingBox(), MosslightMine.FOUNDATION_DEPTH, 9.5);
+                continue;
+            }
             boolean mine = start.getStructure() instanceof MineshaftStructure;
             for (var piece : start.getPieces()) {
                 if (piece instanceof LanternWaystation.Piece station) {
@@ -252,6 +276,44 @@ public final class ForestCavern {
                     }
                 }
             }
+        }
+    }
+
+    // 在模板局部坐标内合并主巢、两侧育幼囊和入口的地基。外沿留给洞底自然过渡。
+    private void reserveNest(BoundingBox box, Direction entrance) {
+        BlockPos center = box.getCenter();
+        for (int i = 0; i < 256; i++) {
+            if (roof[i] - floor[i] < 5 || foundation[i]) continue;
+            double dx = x0 + (i & 15) + 0.5 - center.getX();
+            double dz = z0 + (i >> 4) + 0.5 - center.getZ();
+            double x = Math.abs(dx * entrance.getStepZ() - dz * entrance.getStepX());
+            double z = dx * entrance.getStepX() + dz * entrance.getStepZ();
+            double hall = Math.hypot(x, z + 6) - 17;
+            double galleries = Math.hypot(Math.max(0, x - 15), z - 9) - 9;
+            double gate = Math.hypot(x, Math.max(0, Math.abs(z - 17) - 5)) - 7;
+            double edge = Math.min(hall, Math.min(galleries, gate));
+            if (edge >= GiantInsectNest.BLEND) continue;
+            floor[i] = (int) Math.round(mix(floor[i], box.minY(), smooth(1 - edge / GiantInsectNest.BLEND)));
+            halfStep[i] = false;
+            foundation[i] = edge <= 0;
+            if (edge < 2) structureTop[i] = Math.max(structureTop[i], box.maxY() + 1);
+        }
+    }
+
+    // 地面建筑共用圆角地基，矿井的包围盒从地下起算，整地时要还原井口标高。
+    private void reserveSettlement(BoundingBox box, int depth, double core) {
+        BlockPos center = box.getCenter();
+        for (int i = 0; i < 256; i++) {
+            if (roof[i] - floor[i] < 5 || foundation[i]) continue;
+            double dx = Math.abs(x0 + (i & 15) + 0.5 - center.getX());
+            double dz = Math.abs(z0 + (i >> 4) + 0.5 - center.getZ());
+            double edge = Math.hypot(Math.max(0, dx - core), Math.max(0, dz - core)) - 9;
+            if (edge >= MosslightVillage.BLEND_RADIUS) continue;
+            double weight = smooth(1 - edge / MosslightVillage.BLEND_RADIUS);
+            floor[i] = (int) Math.round(mix(floor[i], box.minY() + depth, weight));
+            halfStep[i] = false;
+            foundation[i] = edge <= 0;
+            if (edge < 1.5) structureTop[i] = Math.max(structureTop[i], box.maxY() + 1);
         }
     }
 
@@ -317,11 +379,12 @@ public final class ForestCavern {
         chunk.setBlockState(pos.set(x,y,z),state,false);
     }
 
-    private void tree(int x, int z, long h) {
-        int base = (int)(h >> 8 & 15) - 10;
-        double phase = (h >> 12 & 255) * Math.PI / 128;
+    private void tree(ForestTerrain.Tree tree) {
+        int x = tree.x(), z = tree.z(), base = tree.base();
+        long h = tree.shape();
+        double phase = tree.phase();
         int radius = 2 + (int)(h >> 20 & 1);
-        boolean rooted = (h >>> 56 & 7) == 0;
+        boolean rooted = tree.rooted();
         boolean fallen = (h >>> 56 & 7) == 7;
         boolean alongX = h < 0;
         BlockState sideways = log.setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
@@ -334,7 +397,7 @@ public final class ForestCavern {
             double angle = phase + i * Math.PI * 2 / 7;
             double dx = Math.cos(angle), dz = Math.sin(angle);
             int length = 6 + (int)(h >> (21 + i*2) & 3);
-            int tip = base + (int)(h >> (35 + i*3) & 7);
+            int tip = tree.tip(i);
             for (int j = 0; j <= length; j++) {
                 int bx = x + (int)Math.round(dx*j), bz = z + (int)Math.round(dz*j);
                 int by = tip + (length-j);

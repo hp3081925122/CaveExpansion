@@ -3,6 +3,10 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.entity.AnglerSpider;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -10,10 +14,18 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-final class AnglerSpiderRenderer extends MobRenderer<AnglerSpider, AnglerSpiderModel> {
+@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+public final class AnglerSpiderRenderer extends MobRenderer<AnglerSpider, AnglerSpiderModel> {
+    private static final Set<AnglerSpider> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/angler_spider.png");
     private static final ResourceLocation EYES = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/angler_spider_glowmask.png");
     private static final ResourceLocation SILK = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/silk_cocoon.png");
@@ -37,6 +49,44 @@ final class AnglerSpiderRenderer extends MobRenderer<AnglerSpider, AnglerSpiderM
     public void render(AnglerSpider spider, float yaw, float partial, PoseStack pose,
                        MultiBufferSource buffers, int light) {
         super.render(spider, yaw, partial, pose, buffers, light);
+        renderSilk(spider, partial, pose, buffers, light);
+    }
+
+    @SubscribeEvent
+    public static void joined(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide && event.getEntity() instanceof AnglerSpider spider) LOADED.add(spider);
+    }
+
+    @SubscribeEvent
+    public static void left(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide && event.getEntity() instanceof AnglerSpider spider) LOADED.remove(spider);
+    }
+
+    // 平视地面时树冠所在的区段可能还未构建，此时原版跳过整个实体，只补画视野内的悬丝。
+    @SubscribeEvent
+    public static void renderUncompiledSilk(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || LOADED.isEmpty()) return;
+        var mc = Minecraft.getInstance();
+        var dispatcher = mc.getEntityRenderDispatcher();
+        var eye = event.getCamera().getPosition();
+        var pose = event.getPoseStack();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        for (var spider : LOADED) {
+            if (spider.level() != mc.level || spider.isRemoved() || spider.anchor() == null) continue;
+            var block = spider.blockPosition();
+            if (spider.level().isOutsideBuildHeight(block) || event.getLevelRenderer().isSectionCompiled(block)) continue;
+            if (!dispatcher.shouldRender(spider, event.getFrustum(), eye.x, eye.y, eye.z)
+                    || !(dispatcher.getRenderer(spider) instanceof AnglerSpiderRenderer renderer)) continue;
+            var pos = spider.getPosition(partial).subtract(eye);
+            pose.pushPose();
+            pose.translate(pos.x, pos.y, pos.z);
+            renderer.renderSilk(spider, partial, pose, mc.renderBuffers().bufferSource(),
+                    dispatcher.getPackedLightCoords(spider, partial));
+            pose.popPose();
+        }
+    }
+
+    private void renderSilk(AnglerSpider spider, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         var anchor = spider.anchor();
         if (anchor == null || spider.isInvisible() || !spider.isAlive()) return;
         var pos = spider.getPosition(partial);

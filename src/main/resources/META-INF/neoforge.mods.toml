@@ -23,5 +23,19 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
+[[dependencies.${mod_id}]]
+modId="hpslib"
+type="required"
+versionRange="[${hpslib_version},)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="curios"
+type="required"
+versionRange="[0.0.1,)"
+ordering="AFTER"
+side="BOTH"
+
 [[mixins]]
 config="caveexpansion.mixins.json"

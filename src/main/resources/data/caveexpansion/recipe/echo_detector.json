@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "E": {
+      "item": "caveexpansion:echo_membrane"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "pattern": [
+    " A ",
+    "ESE",
+    " S "
+  ],
+  "result": {
+    "id": "caveexpansion:echo_detector",
+    "count": 1
+  }
+}

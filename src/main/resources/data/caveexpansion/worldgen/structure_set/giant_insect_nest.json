@@ -1,0 +1,12 @@
+{
+  "structures": [
+    { "structure": "caveexpansion:giant_insect_nest", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 8,
+    "salt": 49120113,
+    "locate_offset": [8, -12, 8]
+  }
+}

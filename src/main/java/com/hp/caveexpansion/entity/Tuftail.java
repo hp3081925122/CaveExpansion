@@ -9,6 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,7 +45,7 @@ import org.slf4j.Logger;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-public final class Tuftail extends PathfinderMob {
+public final class Tuftail extends TamableAnimal {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<Byte> MOOD = SynchedEntityData.defineId(Tuftail.class, EntityDataSerializers.BYTE);
     private static final byte IDLE = 0, SIFTING = 1, CHEWING = 2, RUNNING = 3, HIDING = 4;
@@ -72,12 +78,214 @@ public final class Tuftail extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new ShelterGoal());
-        goalSelector.addGoal(2, new FruitGoal());
-        goalSelector.addGoal(3, new SiftGoal());
-        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85));
-        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 5));
-        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(1, new AvoidOreGoal());
+        goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        goalSelector.addGoal(3, new ShelterGoal());
+        goalSelector.addGoal(4, new RetrieveGoal());
+        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.18, 5, 2) {
+            @Override public boolean canUse() { return command == FOLLOW && super.canUse(); }
+            @Override public boolean canContinueToUse() { return command == FOLLOW && super.canContinueToUse(); }
+        });
+        goalSelector.addGoal(6, new FruitGoal());
+        goalSelector.addGoal(7, new SiftGoal());
+        goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.85));
+        goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 5));
+        goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+    }
+
+    private static final byte FOLLOW = 0, STAY = 1, ROAM = 2;
+    private byte command;
+    private int trust, forageCooldown, warningUntil;
+    private Mosskin guide;
+    private int guideUntil;
+
+    boolean readyToSift() {
+        return !isTame() && !fleeing() && fullTicks == 0 && forageCooldown == 0
+                && getMainHandItem().isEmpty() && tickCount >= guideUntil;
+    }
+
+    void guideToLitter(Mosskin keeper) {
+        guide = keeper;
+        guideUntil = tickCount + 420;
+    }
+
+    private boolean guided() {
+        return guide != null && tickCount < guideUntil && RanchGoal.belongs(guide, this)
+                && distanceToSqr(guide) < 144;
+    }
+    private Vec3 ore;
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+                                        SpawnGroupData group) {
+        return super.finalizeSpawn(level, difficulty, reason, group == null ? new AgeableMobGroupData(false) : group);
+    }
+
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mate) { return null; }
+
+    @Override
+    public boolean isFood(ItemStack stack) { return false; }
+
+    // 保持原有洞穴生成和野生个体的远距离清理规则，驯服后常驻。
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) { return 0; }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) { return !isTame(); }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(FRUIT.get().asItem()) && (!isTame() || isOwnedBy(player) && getHealth() < getMaxHealth())) {
+            if (!level().isClientSide) {
+                held.consume(1, player);
+                playSound(SoundEvents.FOX_EAT, 0.65F, 1.3F);
+                heal(3);
+                if (!isTame()) {
+                    trust = Math.min(3, trust + 1);
+                    if (trust == 3 && !EventHooks.onAnimalTame(this, player)) {
+                        tame(player);
+                        RanchGoal.release(this);
+                        getNavigation().stop();
+                        level().broadcastEntityEvent(this, (byte) 7);
+                    } else level().broadcastEntityEvent(this, (byte) 6);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (held.isEmpty() && isOwnedBy(player)) {
+            if (!level().isClientSide) {
+                if (hasParcel()) deliver(player);
+                else {
+                    command = (byte) ((command + 1) % 3);
+                    setOrderedToSit(command == STAY);
+                    getNavigation().stop();
+                    player.displayClientMessage(Component.translatable("message.caveexpansion.tuftail." +
+                            (command == FOLLOW ? "follow" : command == STAY ? "stay" : "roam")), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    public boolean hasParcel() {
+        return (isTame() || RanchGoal.livestock(this)) && !getMainHandItem().isEmpty() && !carrying();
+    }
+
+    private void deliver(Player owner) {
+        ItemStack stack = getMainHandItem();
+        setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        owner.addItem(stack);
+        if (!stack.isEmpty()) {
+            var item = spawnAtLocation(stack);
+            if (item != null) item.setTarget(owner.getUUID());
+        }
+        playSound(SoundEvents.FOX_SPIT, 0.5F, 1.35F);
+    }
+
+    // 借用矿石原本的吸收周期，避免宠物逐只搜索附近的方块。
+    public void senseOre(Vec3 center) {
+        if (!isTame() || !isAlive() || isNoAi()) return;
+        if (ore == null || tickCount >= warningUntil) playSound(SoundEvents.FOX_AGGRO, 0.6F, 1.55F);
+        if (ore == null || tickCount >= warningUntil || distanceToSqr(center) <= distanceToSqr(ore)) ore = center;
+        warningUntil = tickCount + 50;
+    }
+
+    private boolean nearOre() { return ore != null && tickCount < warningUntil; }
+
+    private final class AvoidOreGoal extends Goal {
+        private int next;
+        AvoidOreGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canUse() { return nearOre() && !isLeashed(); }
+        @Override public void start() {
+            getNavigation().stop();
+            setInSittingPose(false);
+            entityData.set(MOOD, RUNNING);
+            next = 0;
+        }
+        @Override public void tick() {
+            getLookControl().setLookAt(ore);
+            if (tickCount < next || distanceToSqr(ore) >= 49) return;
+            Vec3 away = DefaultRandomPos.getPosAway(Tuftail.this, 8, 3, ore);
+            if (away != null && away.distanceToSqr(ore) > distanceToSqr(ore)) {
+                getNavigation().moveTo(away.x, away.y, away.z, 1.38);
+            }
+            next = tickCount + 15;
+        }
+        @Override public void stop() {
+            getNavigation().stop();
+            entityData.set(MOOD, IDLE);
+        }
+    }
+
+    private final class RetrieveGoal extends Goal {
+        private ItemEntity item;
+        private int searchAt, deadline, repath;
+        RetrieveGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        private boolean wanted(ItemEntity drop) {
+            if (drop == null || !drop.isAlive() || drop.level() != level() || drop.hasPickUpDelay()
+                    || drop.getTarget() != null || drop.getOwner() != getOwner()) return false;
+            ItemStack stack = drop.getItem();
+            return stack.isStackable() && !stack.is(FRUIT.get().asItem())
+                    && ItemStack.isSameItemSameComponents(stack, stack.getItem().getDefaultInstance());
+        }
+
+        private boolean available() {
+            return isTame() && command == FOLLOW && !isLeashed() && getOwner() instanceof Player owner
+                    && owner.isAlive() && !owner.isSpectator() && distanceToSqr(owner) < 144;
+        }
+
+        @Override public boolean canUse() {
+            if (!available() || tickCount < searchAt) return false;
+            if (hasParcel()) return true;
+            if (!getMainHandItem().isEmpty()) return false;
+            searchAt = tickCount + 28;
+            if (!EventHooks.canEntityGrief(level(), Tuftail.this)) return false;
+            item = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), this::wanted)
+                    .stream().min(Comparator.comparingDouble(Tuftail.this::distanceToSqr)).orElse(null);
+            return item != null;
+        }
+
+        @Override public void start() {
+            deadline = tickCount + 140;
+            repath = 0;
+        }
+
+        @Override public boolean canContinueToUse() {
+            return tickCount < deadline && available() && (hasParcel() || getMainHandItem().isEmpty() && wanted(item));
+        }
+
+        @Override public void tick() {
+            if (!(getOwner() instanceof Player owner)) return;
+            Entity target = hasParcel() ? owner : item;
+            if (target == null) return;
+            getLookControl().setLookAt(target, 35, 35);
+            if (distanceToSqr(target) < 2 && hasLineOfSight(target)) {
+                if (hasParcel()) deliver(owner);
+                else if (wanted(item) && getMainHandItem().isEmpty() && EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                    ItemStack stack = item.getItem();
+                    onItemPickup(item);
+                    take(item, stack.getCount());
+                    setItemSlot(EquipmentSlot.MAINHAND, stack.copy());
+                    setGuaranteedDrop(EquipmentSlot.MAINHAND);
+                    item.discard();
+                    item = null;
+                    repath = 0;
+                }
+            } else if (tickCount >= repath) {
+                getNavigation().moveTo(target, 1.22);
+                repath = tickCount + 10;
+            }
+        }
+
+        @Override public void stop() {
+            item = null;
+            searchAt = tickCount + 25;
+            getNavigation().stop();
+        }
     }
 
     public boolean carrying() {
@@ -125,6 +333,8 @@ public final class Tuftail extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (fullTicks > 0) fullTicks--;
+        if (forageCooldown > 0) forageCooldown--;
+        if (guide != null && !guided()) guide = null;
         if (alertTicks > 0) alertTicks--;
         if (!carrying() || mealTicks <= 0) {
             mealTicks = 0;
@@ -162,7 +372,7 @@ public final class Tuftail extends PathfinderMob {
 
     @Override
     public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || mealTicks > 0;
+        return super.requiresCustomPersistence() || isTame() || mealTicks > 0;
     }
 
     @Override
@@ -170,13 +380,22 @@ public final class Tuftail extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putInt("MealTicks", mealTicks);
         tag.putInt("FullTicks", fullTicks);
+        tag.putInt("TuftailTrust", trust);
+        tag.putInt("TuftailCommand", command);
+        tag.putInt("TuftailForage", forageCooldown);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (isTame()) RanchGoal.release(this);
+        else RanchGoal.restoreYard(this);
         mealTicks = Mth.clamp(tag.getInt("MealTicks"), 0, 130);
         fullTicks = Mth.clamp(tag.getInt("FullTicks"), 0, 700);
+        trust = Mth.clamp(tag.getInt("TuftailTrust"), 0, 3);
+        command = (byte) Mth.clamp(tag.getInt("TuftailCommand"), FOLLOW, ROAM);
+        setOrderedToSit(isTame() && command == STAY);
+        forageCooldown = Mth.clamp(tag.getInt("TuftailForage"), 0, 1200);
     }
 
     @Override
@@ -269,7 +488,7 @@ public final class Tuftail extends PathfinderMob {
 
         @Override
         protected int nextStartTick(PathfinderMob mob) {
-            return reducedTickDelay(90 + random.nextInt(110));
+            return reducedTickDelay(guided() ? 24 : 90 + random.nextInt(110));
         }
 
         @Override
@@ -301,7 +520,14 @@ public final class Tuftail extends PathfinderMob {
             }
             if (strokes == 46 && fullTicks == 0 && getMainHandItem().isEmpty()
                     && random.nextInt(4) == 0 && EventHooks.canEntityGrief(level(), Tuftail.this)) {
-                carry(FRUIT.get().asItem().getDefaultInstance());
+                if (forageCooldown == 0 && (isTame() && getOwner() instanceof Player || guided()) && random.nextBoolean()) {
+                    int roll = random.nextInt(10);
+                    ItemStack find = new ItemStack(roll == 0 ? Items.AMETHYST_SHARD
+                            : roll < 4 ? Items.GLOW_BERRIES : Items.BROWN_MUSHROOM);
+                    setItemSlot(EquipmentSlot.MAINHAND, find);
+                    setGuaranteedDrop(EquipmentSlot.MAINHAND);
+                    forageCooldown = 1200;
+                } else carry(FRUIT.get().asItem().getDefaultInstance());
             }
         }
 
