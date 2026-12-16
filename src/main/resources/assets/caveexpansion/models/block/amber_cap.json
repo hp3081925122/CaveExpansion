@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "caveexpansion:block/amber_cap_side",
+    "end": "caveexpansion:block/amber_cap"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "caveexpansion:block/amber_stipe"
+    },
+    "axis=x": {
+      "model": "caveexpansion:block/amber_stipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "caveexpansion:block/amber_stipe",
+      "x": 90
+    }
+  }
+}

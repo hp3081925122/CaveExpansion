@@ -1,0 +1,23 @@
+{
+  "itemGroup.caveexpansion": "Cave Expansion",
+  "biome.caveexpansion.inverted_forest": "Inverted Forest",
+  "entity.caveexpansion.star_moth": "Starlight Moth",
+  "item.caveexpansion.star_moth_spawn_egg": "Starlight Moth Spawn Egg",
+  "entity.caveexpansion.tuftail": "Tuftail",
+  "item.caveexpansion.tuftail_spawn_egg": "Tuftail Spawn Egg",
+  "entity.caveexpansion.parasol_crab": "Parasol Crab",
+  "item.caveexpansion.parasol_crab_spawn_egg": "Parasol Crab Spawn Egg",
+  "block.caveexpansion.gloam_log": "Gloam Log",
+  "block.caveexpansion.gloam_leaves": "Gloam Leaves",
+  "block.caveexpansion.leaf_mould": "Leaf Mould",
+  "block.caveexpansion.starfruit": "Starlight Fruit",
+  "block.caveexpansion.gloam_litter": "Gloam Litter",
+  "block.caveexpansion.decayed_log": "Decayed Gloam Log",
+  "block.caveexpansion.amber_cap": "Amber Mushroom Cap",
+  "block.caveexpansion.amber_stipe": "Amber Mushroom Stem",
+  "block.caveexpansion.lantern_gills": "Lantern Gills",
+  "block.caveexpansion.moonbell": "Moonbell",
+  "block.caveexpansion.ember_fern": "Ember Fern",
+  "block.caveexpansion.leaf_mould_slab": "Leaf Mould Slab",
+  "block.caveexpansion.glow_algae_stone": "Glow Algae Stone"
+}

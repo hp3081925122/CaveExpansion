@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "caveexpansion:block/moonbell",
+        "weight": 3
+      },
+      {
+        "model": "caveexpansion:block/moonbell_cluster",
+        "weight": 2
+      },
+      {
+        "model": "caveexpansion:block/moonbell",
+        "y": 90
+      },
+      {
+        "model": "caveexpansion:block/moonbell_cluster",
+        "y": 90
+      }
+    ]
+  }
+}

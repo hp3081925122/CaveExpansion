@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "caveexpansion:block/glow_algae_stone"
+  }
+}

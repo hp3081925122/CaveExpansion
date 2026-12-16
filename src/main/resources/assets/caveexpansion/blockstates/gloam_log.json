@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "caveexpansion:block/gloam_log"
+    },
+    "axis=x": {
+      "model": "caveexpansion:block/gloam_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "caveexpansion:block/gloam_log",
+      "x": 90
+    }
+  }
+}

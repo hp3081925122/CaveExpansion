@@ -1,0 +1,23 @@
+{
+  "itemGroup.caveexpansion": "洞穴拓展",
+  "biome.caveexpansion.inverted_forest": "倒悬森林",
+  "entity.caveexpansion.star_moth": "星灯蛾",
+  "item.caveexpansion.star_moth_spawn_egg": "星灯蛾刷怪蛋",
+  "entity.caveexpansion.tuftail": "绒尾兽",
+  "item.caveexpansion.tuftail_spawn_egg": "绒尾兽刷怪蛋",
+  "entity.caveexpansion.parasol_crab": "伞菌蟹",
+  "item.caveexpansion.parasol_crab_spawn_egg": "伞菌蟹刷怪蛋",
+  "block.caveexpansion.gloam_log": "暮青原木",
+  "block.caveexpansion.gloam_leaves": "暮青树叶",
+  "block.caveexpansion.leaf_mould": "腐叶土",
+  "block.caveexpansion.starfruit": "星灯果",
+  "block.caveexpansion.gloam_litter": "暮青落叶",
+  "block.caveexpansion.decayed_log": "腐朽暮青原木",
+  "block.caveexpansion.amber_cap": "琥珀菌盖",
+  "block.caveexpansion.amber_stipe": "琥珀菌柄",
+  "block.caveexpansion.lantern_gills": "灯火菌褶",
+  "block.caveexpansion.moonbell": "月光铃兰",
+  "block.caveexpansion.ember_fern": "余烬蕨",
+  "block.caveexpansion.leaf_mould_slab": "腐叶土台阶",
+  "block.caveexpansion.glow_algae_stone": "荧藻岩"
+}

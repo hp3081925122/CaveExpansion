@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "caveexpansion:block/leaf_mould_slab"
+    },
+    "type=double": {
+      "model": "caveexpansion:block/leaf_mould"
+    },
+    "type=top": {
+      "model": "caveexpansion:block/leaf_mould_slab_top"
+    }
+  }
+}

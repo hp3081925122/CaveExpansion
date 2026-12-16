@@ -1,0 +1,129 @@
+package com.hp.caveexpansion.client;
+
+import com.hp.caveexpansion.entity.ParasolCrab;
+import java.util.EnumSet;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+
+import static net.minecraft.util.Mth.DEG_TO_RAD;
+
+final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
+    private static final String[] PAIRS = {"a", "b", "c", "d"};
+    private static final float[] HIP = {-2.45F, -0.8F, 0.95F, 2.7F};
+    private static final float[] FAN = {15, 3, -14, -32};
+    private final ModelPart root, umbrella, stem, crab, leftEye, rightEye, leftPincer, rightPincer;
+    private final ModelPart[] left = new ModelPart[4], right = new ModelPart[4];
+
+    ParasolCrabModel(ModelPart root) {
+        this.root = root;
+        umbrella = root.getChild("umbrella");
+        stem = root.getChild("stem");
+        crab = root.getChild("scuttle");
+        leftEye = crab.getChild("left_eye");
+        rightEye = crab.getChild("right_eye");
+        leftPincer = crab.getChild("left_pincer");
+        rightPincer = crab.getChild("right_pincer");
+        for (int i = 0; i < PAIRS.length; i++) {
+            left[i] = crab.getChild("left_" + PAIRS[i]);
+            right[i] = crab.getChild("right_" + PAIRS[i]);
+        }
+    }
+
+    static LayerDefinition layer() {
+        MeshDefinition mesh = new MeshDefinition();
+        var mask = EnumSet.of(Direction.NORTH);
+        var root = mesh.getRoot();
+        var umbrella = root.addOrReplaceChild("umbrella", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8, -4.5F, -6.65F, 16, 4, 14)
+                .texOffs(0, 19).addBox(-6.5F, -0.85F, -4.75F, 13, 2, 11), PartPose.offset(0, 14.5F, 1));
+        umbrella.addOrReplaceChild("button", CubeListBuilder.create()
+                .texOffs(21, 33).addBox(-1, -2, -1, 2, 2, 2)
+                .texOffs(21, 38).addBox(-2, -3.6F, -2, 4, 2, 4),
+                PartPose.offsetAndRotation(-3.5F, -3.9F, 2, -10 * DEG_TO_RAD, 0, -14 * DEG_TO_RAD));
+        root.addOrReplaceChild("stem", CubeListBuilder.create().texOffs(0, 33)
+                .addBox(-2.5F, -3.2F, -2.5F, 5, 9, 5), PartPose.offset(0, 15, 0.75F));
+        var crab = root.addOrReplaceChild("scuttle", CubeListBuilder.create()
+                .texOffs(0, 48).addBox(-5, -2.5F, -4, 10, 5, 8)
+                .texOffs(54, 26).addBox(-3, -0.25F, -4.2F, 6, 3, 0, mask), PartPose.offset(0, 19.3F, -0.7F));
+        for (int side : new int[]{1, -1}) {
+            String name = side == 1 ? "left_" : "right_";
+            crab.addOrReplaceChild(name + "eye", CubeListBuilder.create().texOffs(49, 19)
+                    .addBox(-1, -2.85F, -1, 2, 3, 2), PartPose.offsetAndRotation(3 * side, -1.6F,
+                    -4.2F, 3 * DEG_TO_RAD, 0, -6 * side * DEG_TO_RAD));
+            crab.addOrReplaceChild(name + "pincer", CubeListBuilder.create()
+                    .texOffs(38, 33).addBox(side == 1 ? -0.3F : -3.7F, -1.35F, -4, 4, 4, 4)
+                    .texOffs(side == 1 ? 38 : 45, 43)
+                    .addBox(side == 1 ? -3.95F : -1.05F, -2.1F, -3.48F, 5, 5, 0, mask),
+                    PartPose.offset(4.1F * side, 0.3F, -3.3F));
+            for (int i = 0; i < PAIRS.length; i++) {
+                crab.addOrReplaceChild(name + PAIRS[i], CubeListBuilder.create()
+                        .texOffs(38, 50).addBox(side == 1 ? 0 : -5, -1, -0.5F, 5, 2, 1)
+                        .texOffs(side == 1 ? 52 : 57, 49)
+                        .addBox(side == 1 ? 3.9F : -7.9F, -1, 0, 4, 6, 0, mask),
+                        PartPose.offset(4 * side, 0.3F, HIP[i] + 0.7F));
+            }
+        }
+        return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    @Override
+    public ModelPart root() {
+        return root;
+    }
+
+    @Override
+    public void setupAnim(ParasolCrab creature, float stride, float amount, float age, float yaw, float pitch) {
+        float partial = age - creature.tickCount;
+        float folded = creature.concealment(partial);
+        float active = 1 - folded;
+        float time = age + creature.getId() * 2.15F;
+        float walk = Mth.clamp(amount * 1.85F, 0, 1) * active;
+        float scuttle = stride * 1.26F;
+        float sway = Mth.sin(time * 0.131F);
+        float attack = creature.snapTime(partial);
+        float windup = attack < 4 ? attack / 4 : Math.max(0, (6 - attack) / 2);
+        float snap = attack < 4 ? 0 : attack < 6 ? (attack - 4) / 2 : Math.max(0, (11 - attack) / 5);
+
+        // 伪装时将蟹身完整收入菌柄，基础层与发光层共用同一可见性。
+        float tuck = Math.min(1, 1.2F * folded);
+        crab.visible = tuck < 0.999F;
+        crab.xScale = 1 - 0.85F * tuck;
+        crab.yScale = 1 - 0.63F * tuck;
+        crab.zScale = 1 - 0.82F * tuck;
+        crab.z = -0.7F + 1.45F * tuck;
+        stem.y = 15 + 3.2F * Math.min(1, 1.5F * folded);
+        umbrella.y = 14.5F + 1.1F * folded * folded - active * (0.08F + sway * 0.08F);
+        umbrella.zRot = (1 + active * (3 + 1.5F * sway) + 4 * walk * Mth.sin(scuttle) - 4 * windup) * DEG_TO_RAD;
+        umbrella.xRot = (active * sway + walk * 2 * Mth.sin(2 * scuttle) - 5 * windup + 7 * snap) * DEG_TO_RAD;
+        leftEye.xRot = (4 + 6 * sway) * DEG_TO_RAD;
+        rightEye.xRot = (4 + 5 * Mth.sin(time * 0.131F - 1.4F)) * DEG_TO_RAD;
+        leftEye.yRot = rightEye.yRot = Mth.clamp(yaw, -28, 28) * DEG_TO_RAD;
+
+        float pinch = (-13 - 26 * windup + 12 * snap + 10 * folded) * DEG_TO_RAD;
+        leftPincer.yRot = pinch;
+        rightPincer.yRot = -pinch;
+        leftPincer.zRot = (-4 - 9 * windup + 2 * snap) * DEG_TO_RAD;
+        rightPincer.zRot = -leftPincer.zRot;
+        float lift = -5 - 19 * windup - 7 * snap - 17 * folded;
+        float drift = 4 * sway + 8 * walk * Mth.sin(scuttle);
+        leftPincer.xRot = (lift - drift) * DEG_TO_RAD;
+        rightPincer.xRot = (lift + drift) * DEG_TO_RAD;
+        leftPincer.z = rightPincer.z = -3.3F + 0.3F * windup - 1.6F * snap;
+        leftPincer.y = rightPincer.y = 0.3F - 0.3F * windup - 0.1F * snap;
+        for (int i = 0; i < PAIRS.length; i++) {
+            float phase = scuttle + 2.1991F * i;
+            float swing = 9 * walk * Mth.sin(phase);
+            float rise = 8 * walk * Mth.cos(phase);
+            left[i].yRot = (FAN[i] - swing) * DEG_TO_RAD;
+            right[i].yRot = (-FAN[i] + swing) * DEG_TO_RAD;
+            left[i].zRot = (-5 - Math.max(0, rise)) * DEG_TO_RAD;
+            right[i].zRot = (5 + Math.max(0, -rise)) * DEG_TO_RAD;
+        }
+    }
+}

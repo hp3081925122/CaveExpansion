@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "top": "caveexpansion:block/gloam_litter",
+    "side": "caveexpansion:block/leaf_mould",
+    "bottom": "caveexpansion:block/leaf_mould"
+  }
+}

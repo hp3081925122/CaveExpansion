@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:gloam_log",
+    "caveexpansion:decayed_log",
+    "caveexpansion:amber_stipe",
+    "caveexpansion:amber_cap"
+  ]
+}

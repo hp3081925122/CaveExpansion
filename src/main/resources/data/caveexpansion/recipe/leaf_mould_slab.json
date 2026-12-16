@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "caveexpansion:leaf_mould"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "caveexpansion:leaf_mould_slab",
+    "count": 6
+  }
+}

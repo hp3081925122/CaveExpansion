@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "caveexpansion:block/ember_fern",
+        "weight": 3
+      },
+      {
+        "model": "caveexpansion:block/ember_fern_small",
+        "weight": 2
+      },
+      {
+        "model": "caveexpansion:block/ember_fern",
+        "y": 90
+      },
+      {
+        "model": "caveexpansion:block/ember_fern_small",
+        "y": 90
+      }
+    ]
+  }
+}

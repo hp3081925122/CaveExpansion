@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "caveexpansion:block/gloam_log",
+    "end": "caveexpansion:block/gloam_log_top"
+  }
+}

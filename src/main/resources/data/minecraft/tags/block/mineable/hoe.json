@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:gloam_leaves",
+    "caveexpansion:gloam_litter",
+    "caveexpansion:lantern_gills",
+    "caveexpansion:moonbell",
+    "caveexpansion:ember_fern"
+  ]
+}
