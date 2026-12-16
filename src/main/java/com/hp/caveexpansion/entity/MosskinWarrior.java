@@ -26,7 +26,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-public final class MosskinWarrior extends AbstractVillager {
+public final class MosskinWarrior extends ForestMerchant {
     public static final int IDLE = 0, SLASH = 1, THROW = 2, BLOCK = 3, PARRY = 4, BOW = 5, THRUST = 6;
     public static final int STRIKE_AT = 7, RELEASE_AT = 11;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.INT);

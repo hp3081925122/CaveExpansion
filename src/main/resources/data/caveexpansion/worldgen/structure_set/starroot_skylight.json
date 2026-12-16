@@ -2,8 +2,8 @@
   "structures": [{ "structure": "caveexpansion:starroot_skylight", "weight": 1 }],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 9,
-    "separation": 5,
+    "spacing": 6,
+    "separation": 4,
     "salt": 49120743,
     "locate_offset": [8, -12, 8]
   }

@@ -39,7 +39,7 @@ import static com.hp.caveexpansion.Caveexpansion.HUMUS;
 
 public final class LanternTreant extends Monster {
     public static final byte IDLE = 0, SLAM = 1, HOOK = 2, ROOT = 3, STAGGER = 4;
-    public static final int IMPACT = 16, CAST = 19, RETRACT = 26;
+    public static final int IMPACT = 12, CAST = 13, RETRACT = 20;
     public static final byte DORMANT = 5, WAKING = 6;
     private static final double REACH = 8.5, SLAM_RANGE = 3.25;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(LanternTreant.class, EntityDataSerializers.BYTE);
@@ -331,14 +331,15 @@ public final class LanternTreant extends Monster {
                     if (time >= 22) finish(6);
                 }
                 case SLAM -> {
-                    if (time == IMPACT - 4) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.57F);
+                    if (time == IMPACT - 3) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.05F, 0.58F);
                     if (time == IMPACT && onGround()) slam();
-                    if (time >= 31) finish(7);
+                    if (time >= 24) finish(7);
                 }
                 case HOOK -> {
                     if (time == CAST) playSound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.15F, 1.3F);
+                    if (time == RETRACT) playSound(SoundEvents.LEASH_KNOT_BREAK, 0.9F, 0.72F);
                     hook(time);
-                    if (time >= 36) finish(6);
+                    if (time >= 28) finish(6);
                 }
                 case ROOT -> {
                     if (!onGround() || isInWaterOrBubble()) {

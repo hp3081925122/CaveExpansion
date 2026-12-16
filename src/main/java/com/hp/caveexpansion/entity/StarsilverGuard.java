@@ -170,7 +170,7 @@ public final class StarsilverGuard extends PathfinderMob {
                     && getAttackBoundingBox().inflate(0.28, 0.15, 0.28).intersects(target.getHitbox())) {
                 // 在重拳挥落过中线的爆发刻结算伤害，保持原版攻击属性与击退抗性。
                 doHurtTarget(target);
-                playSound(SoundEvents.IRON_GOLEM_ATTACK, 0.95F, 0.92F);
+                playSound(ForestSounds.GUARD_PUNCH.get(), 0.95F, 1);
             }
         }
 

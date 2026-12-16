@@ -29,10 +29,20 @@ public enum DrakeSkill {
     }
 
     public static float spin(float t) {
-        if (t < SWEEP.hit) return -35 * ramp(t, 0, 8);
-        if (t < SWEEP.hit + SPIN_TICKS) return -35 + 360 * (t - SWEEP.hit) / SPIN_TICKS;
+        if (t < SWEEP.hit) {
+            float u = ramp(t, 0, 10.2F);
+            float coil = 1 - (1 - u) * (1 - u);
+            return -48 * coil;
+        }
+        if (t < SWEEP.hit + SPIN_TICKS) {
+            float u = (t - SWEEP.hit) / SPIN_TICKS;
+            // 初段高角速度爆发甩出，末段略收以衔接急停回弹。
+            float whip = u * (1.36F - 0.36F * u);
+            return -48 + 382 * whip;
+        }
         float settle = ramp(t, SWEEP.hit + SPIN_TICKS, SWEEP.duration);
-        return 325 + 35 * settle + 24 * Mth.sin(settle * Mth.PI);
+        float easeSettle = settle * settle * (3 - 2 * settle);
+        return 334 + 26 * easeSettle + 18 * Mth.sin(settle * Mth.PI) * (1 - 0.45F * settle);
     }
 
     public static Vec3 spire(Vec3 forward, int row, int lane) {

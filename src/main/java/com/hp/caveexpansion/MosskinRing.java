@@ -61,10 +61,7 @@ final class MosskinRing extends Structure {
                 }
             }
         }
-        if (ForestTerrain.nearCandidate(context, "lantern_waystation", 3)
-                || ForestTerrain.nearCandidate(context, "mosslight_village", 3)
-                || ForestTerrain.nearCandidate(context, "mosslight_mine", 3)
-                || ForestTerrain.nearCandidate(context, "giant_insect_nest", 3)) return Optional.empty();
+        if (ForestLayout.largeSite(context, new BoundingBox(center).inflatedBy(11))) return Optional.empty();
 
         ForestTerrain terrain = new ForestTerrain(context.seed());
         double sum = 0, min = Double.MAX_VALUE, max = -Double.MAX_VALUE;

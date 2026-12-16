@@ -149,6 +149,21 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
         return t * t * (3 - 2 * t);
     }
 
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
+    private static float slamIn(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (2.25F - 1.25F * u);
+    }
+
     @Override
     public void setupAnim(LanternTreant mob, float stride, float amount, float age, float yaw, float pitch) {
         for (ModelPart part : parts) part.resetPose();
@@ -158,54 +173,94 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
         float sleep = action == LanternTreant.DORMANT ? 1 : action == LanternTreant.WAKING ? 1 - ease(t / 22) : 0;
         breath *= 1 - 0.8F * sleep;
         float walk = action == LanternTreant.IDLE ? Mth.sin(stride * 0.55F) * Math.min(1, amount * 1.65F) : 0;
-        float lift = 0, strike = 0, cast = 0, rooted = 0, stun = 0;
+
+        float lift = 0, strike = 0, hookCoil = 0, hookShoot = 0, hookYank = 0, rooted = 0, stun = 0;
         switch (action) {
             case LanternTreant.SLAM -> {
-                float down = ease((t - LanternTreant.IMPACT + 4) / 4);
-                lift = ease(t / 12) * (1 - down);
-                strike = down * (1 - ease((t - 20) / 11));
+                // 9.5 刻拔身蓄势 -> 2.5 刻重力加速轰砸触地 -> 3.5 刻震地顿帧 -> 8.5 刻沉稳撑起。
+                float down = slamIn((t - (LanternTreant.IMPACT - 2.5F)) / 2.5F);
+                lift = quadOut(t / 9.5F) * (1 - down);
+                if (t >= LanternTreant.IMPACT - 2.5F) {
+                    strike = t < LanternTreant.IMPACT ? down
+                            : t < LanternTreant.IMPACT + 3.5F ? 1.0F - 0.06F * ((t - LanternTreant.IMPACT) / 3.5F)
+                            : 0.94F * (1 - ease((t - (LanternTreant.IMPACT + 3.5F)) / 8.5F));
+                }
             }
-            case LanternTreant.HOOK -> cast = ease(t / 17) * (1 - ease((t - 27) / 9));
+            case LanternTreant.HOOK -> {
+                // 11 刻裂胸仰身蓄压 -> 2 刻猛挺胸膛喷射钩藤 -> 回收期后仰拽拉回扯。
+                float burst = snapOut((t - (LanternTreant.CAST - 2.0F)) / 2.0F);
+                hookCoil = quadOut(t / 11.0F) * (1 - burst);
+                if (t >= LanternTreant.CAST - 2.0F && t < LanternTreant.RETRACT + 1.0F) {
+                    hookShoot = burst * (1 - ease((t - (LanternTreant.RETRACT - 1.5F)) / 2.5F));
+                }
+                if (t >= LanternTreant.RETRACT - 1.0F) {
+                    hookYank = Mth.sin(Mth.clamp((t - (LanternTreant.RETRACT - 1.0F)) / 9.0F, 0, 1) * Mth.PI);
+                }
+            }
             case LanternTreant.ROOT -> rooted = ease(t / 13) * (1 - ease((t - 43) / 8));
-            case LanternTreant.STAGGER -> stun = ease(t / 3) * (1 - ease((t - 21) / 9));
+            case LanternTreant.STAGGER -> stun = snapOut(t / 2.5F) * (1 - ease((t - 21) / 9));
         }
-        trunk.xRot = (3 + breath * 1.3F - 12 * lift + 43 * strike + 9 * cast + 9 * rooted + 22 * stun) * DEG;
-        trunk.yRot = 4 * walk * DEG;
-        trunk.zRot = 4 * stun * DEG;
-        trunk.y += 0.34F * breath - 1.3F * strike + 2.5F * rooted + 2 * stun - Math.abs(walk) * 0.65F;
-        trunk.z -= 2.7F * strike;
-        head.xRot = (-4 + breath * 1.6F - 6 * lift - 20 * strike - 10 * cast - 15 * rooted + 14 * stun) * DEG;
+
+        float hipDrop = 0.9F * lift + 2.5F * strike + 1.2F * hookCoil + 1.8F * hookShoot + 1.4F * hookYank
+                + 2.5F * rooted + 2.0F * stun + 2.4F * sleep;
+        float hipZ = 0.8F * lift - 2.4F * strike + 1.1F * hookCoil - 2.3F * hookShoot + 1.5F * hookYank;
+
+        trunk.xRot = (3 + breath * 1.3F - 18 * lift + 48 * strike - 14 * hookCoil + 19 * hookShoot - 11 * hookYank
+                + 9 * rooted + 24 * stun + 10 * sleep) * DEG;
+        trunk.yRot = (4 * walk - 5 * lift + 4 * strike) * DEG;
+        trunk.zRot = (4 * stun - 2.5F * lift + 2.0F * strike) * DEG;
+        // 树干与双腿共用 y=10 髋线，沉胯时一同下移（+Y）以保证根部与双腿严密咬合。
+        trunk.y += 0.34F * breath + hipDrop - Math.abs(walk) * 0.65F;
+        trunk.z += hipZ;
+
+        head.xRot = (-4 + breath * 1.6F + 8 * lift - 24 * strike + 7 * hookCoil - 14 * hookShoot + 6 * hookYank
+                - 15 * rooted + 15 * stun + 21 * sleep) * DEG;
         head.yRot = -trunk.yRot;
-        trunk.xRot += 10 * sleep * DEG;
-        trunk.y += 2.4F * sleep;
-        head.xRot += 21 * sleep * DEG;
         if (action == LanternTreant.IDLE) {
             head.yRot += Mth.clamp(yaw, -27, 27) * DEG;
             head.xRot += Mth.clamp(pitch, -15, 16) * DEG * 0.65F;
         }
+
         float sway = Mth.sin(age * Mth.PI / 14);
-        lantern.xRot = (6 * sway - 26 * strike - 6 * cast + 10 * rooted) * DEG;
-        lantern.zRot = (31 + 5 * sway + 9 * walk) * DEG;
-        beard.xRot = (-9 + 4 * breath - 13 * cast) * DEG;
+        float lanternBounce = strike > 0 && t >= LanternTreant.IMPACT
+                ? Mth.sin((t - LanternTreant.IMPACT) * 1.35F) * 10 * strike : 0;
+        lantern.xRot = (6 * sway + 18 * lift - 38 * strike + lanternBounce + 14 * hookCoil - 24 * hookShoot + 12 * hookYank + 10 * rooted) * DEG;
+        lantern.zRot = (31 + 5 * sway + 9 * walk + 8 * strike) * DEG;
+        beard.xRot = (-9 + 4 * breath + 10 * lift - 18 * strike + 8 * hookCoil - 22 * hookShoot + 10 * hookYank) * DEG;
         beard.zRot = 2 * walk * DEG;
+
+        float chestOpen = hookCoil + hookShoot + 0.45F * hookYank;
         float pulse = Math.max(0, Mth.cos((t - 22) * Mth.PI / 5));
-        knot.xScale = knot.yScale = 1 + 0.17F * rooted * pulse * pulse * pulse;
-        knot.zScale = 1 + 0.5F * rooted;
-        knot.z -= 0.9F * rooted;
+        knot.xScale = knot.yScale = 1 + 0.17F * rooted * pulse * pulse * pulse + 0.14F * hookShoot;
+        knot.zScale = 1 + 0.5F * rooted + 0.42F * chestOpen;
+        knot.z -= 0.9F * rooted + 0.85F * hookShoot;
+
         for (int i = 0; i < 2; i++) {
             int s = i == 0 ? 1 : -1;
-            arms[i].xRot = (4 - s * walk * 26 + 2 * breath - 132 * lift - 73 * strike - 68 * cast - 7 * rooted - 12 * stun) * DEG;
-            arms[i].zRot = s * (-9 - 3 * breath + 34 * lift + 4 * strike + 22 * cast - 11 * rooted + 6 * stun) * DEG;
-            fists[i].xRot = (-15 + 5 * s * walk - 14 * lift + 7 * strike - 15 * cast + 6 * rooted) * DEG;
-            fists[i].zRot = s * (7 + 10 * cast - 10 * rooted) * DEG;
-            legs[i].xRot = (s * walk * 24 - 5 * rooted) * DEG;
-            legs[i].yRot = -s * (5 + 5 * rooted) * DEG;
-            feet[i].xRot = -s * walk * 12 * DEG;
-            legs[i].y -= Math.max(0, s * walk) * 1.9F;
-            plates[i].yRot = s * (3 - 43 * rooted - 18 * cast - 12 * stun) * DEG;
-            plates[i].zRot = -s * (4 + 11 * rooted) * DEG;
-            plates[i].x += s * (2.6F * rooted + 1.6F * cast);
-            plates[i].z -= 0.9F * rooted;
+            // 重砸略带左右先后错位，钩藤蓄力与射出时双臂外张敞开胸腔甲片、回收时后拽。
+            arms[i].xRot = (4 - s * walk * 26 + 2 * breath - (145 - 4 * s) * lift - (84 + 3 * s) * strike
+                    - 42 * hookCoil - 78 * hookShoot - 28 * hookYank - 7 * rooted - 14 * stun) * DEG;
+            arms[i].yRot = s * (-8 * lift + 10 * strike - 22 * hookCoil - 14 * hookShoot - 14 * hookYank) * DEG;
+            arms[i].zRot = s * (-9 - 3 * breath + 36 * lift + 6 * strike - 28 * hookCoil - 14 * hookShoot
+                    - 20 * hookYank - 11 * rooted + 8 * stun) * DEG;
+            fists[i].xRot = (-15 + 5 * s * walk - 22 * lift + 14 * strike - 18 * hookCoil - 12 * hookShoot
+                    - 26 * hookYank + 6 * rooted) * DEG;
+            fists[i].zRot = s * (7 + 12 * hookShoot - 10 * rooted) * DEG;
+
+            // 攻击时双腿一前一后弓步屈膝沉胯，脚掌反向找平紧贴地面。
+            float stepPitch = s * (12 * lift - 20 * strike - 10 * hookCoil + 16 * hookShoot - 14 * hookYank);
+            legs[i].xRot = (s * walk * 24 + stepPitch - 5 * rooted - 8 * stun) * DEG;
+            legs[i].yRot = -s * (5 + 4 * strike + 4 * hookShoot + 5 * rooted) * DEG;
+            legs[i].zRot = -s * (4 * strike + 6 * (hookCoil + hookShoot)) * DEG;
+            feet[i].xRot = (-s * walk * 12 - stepPitch + 5 * rooted + 8 * stun) * DEG;
+            feet[i].zRot = -legs[i].zRot;
+            legs[i].y += hipDrop - Math.max(0, s * walk) * 1.9F;
+            legs[i].z += hipZ - s * (0.9F * lift - 1.6F * strike + 1.2F * hookShoot - 1.1F * hookYank);
+
+            plates[i].yRot = s * (3 - 43 * rooted - 38 * hookCoil - 52 * hookShoot - 20 * hookYank - 12 * stun) * DEG;
+            plates[i].zRot = -s * (4 + 11 * rooted + 8 * chestOpen) * DEG;
+            plates[i].x += s * (2.6F * rooted + 2.8F * chestOpen);
+            plates[i].z -= 0.9F * rooted + 0.8F * hookShoot;
             roots[i].visible = rooted > 0.01F;
             roots[i].xScale = roots[i].yScale = rooted;
         }

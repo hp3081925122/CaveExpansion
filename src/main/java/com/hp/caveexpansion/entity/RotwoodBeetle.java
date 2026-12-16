@@ -331,8 +331,10 @@ public final class RotwoodBeetle extends Monster {
             int elapsed = time - strike;
             if (elapsed < 0 || (move != ROOT && elapsed != 0)
                     || move == ROOT && (elapsed % ROOT_INTERVAL != 0 || elapsed >= rootCount() * ROOT_INTERVAL)) return;
-            if (elapsed == 0) playSound(move == ROOT ? SoundEvents.MACE_SMASH_GROUND
-                    : move == SPIN ? SoundEvents.SHIELD_BLOCK : SoundEvents.EVOKER_FANGS_ATTACK, 1.1F, 0.69F);
+            if (elapsed == 0) {
+                if (move == CLAMP) playSound(ForestSounds.BEETLE_CLAMP.get(), 1.1F, 0.86F);
+                else playSound(move == ROOT ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.SHIELD_BLOCK, 1.1F, 0.69F);
+            }
             playSound(move == ROOT ? SoundEvents.WOOD_BREAK : SoundEvents.BAMBOO_WOOD_BREAK, 0.86F, 0.77F + elapsed * 0.045F);
             Vec3 center = move == ROOT ? position().add(heading.scale((1 + elapsed / ROOT_INTERVAL) * ROOT_GAP)) : position();
             float radius = move == ROOT ? ROOT_RADIUS : move == SPIN ? SPIN_REACH : JAW_REACH;
@@ -393,7 +395,7 @@ public final class RotwoodBeetle extends Monster {
                     && getAttackBoundingBox().inflate(0.24, 0, 0.24).intersects(target.getHitbox())) {
                 // 在前扑钳合猛掀的爆发刻结算伤害，保持原版伤害属性与击退抗性。
                 doHurtTarget(target);
-                playSound(SoundEvents.EVOKER_FANGS_ATTACK, 0.85F, 0.82F);
+                playSound(ForestSounds.BEETLE_CLAMP.get(), 0.85F, 1);
             }
         }
 
@@ -429,7 +431,7 @@ public final class RotwoodBeetle extends Monster {
             lockAim(target);
             begin(BRACE);
             phaseEnd = tickCount + WINDUP;
-            playSound(SoundEvents.RAVAGER_STUNNED, 0.62F, 1.35F);
+            playSound(ForestSounds.BEETLE_BRACE.get(), 0.85F, 1);
         }
 
         @Override
@@ -451,7 +453,7 @@ public final class RotwoodBeetle extends Monster {
                 } else if (tickCount >= phaseEnd) {
                     begin(RUSH);
                     phaseEnd = tickCount + 14;
-                    playSound(SoundEvents.RAVAGER_ATTACK, 0.74F, 1.35F);
+                    playSound(ForestSounds.BEETLE_RUSH.get(), 0.9F, 1);
                 }
             } else if (action() == RUSH && (tickCount >= phaseEnd || isInWaterOrBubble()
                     || !level().isAreaLoaded(blockPosition(), 3) || fallDistance > 0.7F)) {

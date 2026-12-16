@@ -72,34 +72,88 @@ final class VenomWeaverModel extends HierarchicalModel<VenomWeaver> {
 
     @Override public ModelPart root() { return root; }
 
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
+    private static float smooth(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
     @Override
     public void setupAnim(VenomWeaver mob, float stride, float amount, float age, float yaw, float pitch) {
         for (ModelPart part : parts) part.resetPose();
         float partial = age - mob.tickCount;
         float hang = mob.hanging(partial);
+        float flip = 1 - 2 * hang;
         float time = mob.attackTime(partial);
-        float silk = Mth.clamp(1 - (VenomWeaver.SILK_AT - time) / 14, 0, 1);
-        if (time > VenomWeaver.SILK_AT) silk = Math.max(0, 1 - (time - VenomWeaver.SILK_AT) / 5);
-        float venom = Mth.clamp(1 - (VenomWeaver.VENOM_AT - time) / 18, 0, 1);
-        if (time > VenomWeaver.VENOM_AT) venom = Math.max(0, 1 - (time - VenomWeaver.VENOM_AT) / 5);
-        float tension = silk + venom;
         float breath = Mth.sin(age * 0.13F);
+
+        float silkCoil = 0, silkSpit = 0, venomCoil = 0, venomSpit = 0, churn = 0;
+        if (time >= 0) {
+            if (time < 9.2F) {
+                silkCoil = quadOut(time / 9.2F);
+            } else if (time < VenomWeaver.SILK_AT) {
+                silkSpit = snapOut((time - 9.2F) / (VenomWeaver.SILK_AT - 9.2F));
+                silkCoil = 1 - silkSpit;
+            } else if (time < 16.0F) {
+                silkSpit = 1 - smooth((time - VenomWeaver.SILK_AT) / 5.0F);
+            } else if (time < 27.0F) {
+                venomCoil = quadOut((time - 16.0F) / 11.0F);
+                churn = Mth.sin((time - 16.0F) * 2.3F) * venomCoil;
+            } else if (time < VenomWeaver.VENOM_AT) {
+                venomSpit = snapOut((time - 27.0F) / (VenomWeaver.VENOM_AT - 27.0F));
+                venomCoil = 1 - venomSpit;
+            } else {
+                venomSpit = 1 - smooth((time - VenomWeaver.VENOM_AT) / 7.0F);
+            }
+        }
+
+        float coil = silkCoil + 1.35F * venomCoil;
+        float spit = silkSpit + 1.45F * venomSpit;
+
         body.zRot = Mth.PI * hang;
-        head.xRot = (1 - 2 * hang) * (Mth.clamp(pitch, -22, 35) * DEG_TO_RAD - 0.17F * tension);
-        head.yRot = (1 - 2 * hang) * Mth.clamp(yaw, -25, 25) * DEG_TO_RAD;
-        head.z += 0.85F * tension;
-        left.zRot -= 0.58F * tension + 0.045F * breath;
-        right.zRot = -left.zRot;
-        sac.xRot += 0.035F * breath + venom * 0.24F;
-        sac.xScale = sac.yScale = 1 + 0.025F * breath + venom * 0.20F;
+        // 蓄压时后缩压腹，吐射瞬间整躯猛然前扑并带动腹囊急剧收缩挤压。
+        body.xRot += flip * (-10.0F * coil + 13.0F * spit) * DEG_TO_RAD;
+        body.y += flip * (0.9F * coil - 0.6F * spit);
+        body.z += 1.85F * coil - 2.65F * spit;
+
+        head.xRot = flip * (Mth.clamp(pitch, -22, 35) * DEG_TO_RAD + (-15.0F * coil + 18.0F * spit) * DEG_TO_RAD);
+        head.yRot = flip * (Mth.clamp(yaw, -25, 25) * DEG_TO_RAD + 2.5F * churn * DEG_TO_RAD);
+        head.z += 0.9F * coil - 1.35F * spit;
+
+        float jawSpread = (36.0F * silkCoil - 14.0F * silkSpit + 48.0F * venomCoil - 20.0F * venomSpit + 4.0F * churn) * DEG_TO_RAD;
+        left.zRot -= jawSpread + 0.045F * breath;
+        right.zRot += jawSpread + 0.045F * breath;
+        left.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD;
+        right.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD;
+
+        sac.xRot += 0.035F * breath + (14.0F * silkCoil - 10.0F * silkSpit + 24.0F * venomCoil - 22.0F * venomSpit + 3.5F * churn) * DEG_TO_RAD;
+        float sacPulse = 0.025F * breath + 0.11F * silkCoil - 0.10F * silkSpit + 0.25F * venomCoil + 0.04F * churn - 0.16F * venomSpit;
+        sac.xScale = sac.yScale = 1 + sacPulse;
+        sac.zScale = 1 + 0.55F * sacPulse;
+
+        float combatSuppress = Mth.clamp(coil + spit, 0, 1);
         for (int i = 0; i < 8; i++) {
             int side = i % 2 == 0 ? 1 : -1;
-            float beat = stride * 1.5F + (i / 2 + i) % 2 * Mth.PI;
-            float lift = Math.max(0, Mth.sin(beat)) * amount * (1 - hang);
-            float reach = i < 2 ? silk : 0;
-            legs[i].yRot += Mth.cos(beat) * amount * 0.36F * (1 - hang) + side * 0.28F * reach;
-            legs[i].zRot -= side * (lift * 0.34F + 0.22F * reach);
-            shins[i].zRot += side * (0.42F * lift + 0.31F * reach);
+            int pair = i / 2;
+            float beat = stride * 1.5F + (pair + i) % 2 * Mth.PI;
+            float walkAmt = amount * (1 - hang) * (1 - 0.7F * combatSuppress);
+            float lift = Math.max(0, Mth.sin(beat)) * walkAmt;
+
+            // 前两对步足在蓄力时高举张开、吐射时向前猛扑；后两对步足同步屈膝蹬撑缓冲后坐力。
+            float foreWeight = pair == 0 ? 1.0F : pair == 1 ? 0.55F : -0.35F;
+            legs[i].yRot += Mth.cos(beat) * walkAmt * 0.36F
+                    + side * (22.0F * coil * foreWeight - 18.0F * spit * foreWeight) * DEG_TO_RAD;
+            legs[i].zRot -= side * (lift * 0.34F + (24.0F * coil * Math.max(0.2F, foreWeight) - 16.0F * spit * foreWeight) * DEG_TO_RAD);
+            shins[i].zRot += side * (0.42F * lift + (30.0F * coil * Math.max(0.25F, foreWeight) - 22.0F * spit * foreWeight) * DEG_TO_RAD);
         }
     }
 }

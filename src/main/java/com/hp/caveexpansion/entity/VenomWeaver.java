@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 import static com.hp.caveexpansion.Caveexpansion.FOREST;
 
 public final class VenomWeaver extends Monster {
-    public static final int SILK_AT = 14, VENOM_AT = 38;
+    public static final int SILK_AT = 11, VENOM_AT = 29;
     private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR =
             SynchedEntityData.defineId(VenomWeaver.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Long> START =
@@ -255,7 +255,7 @@ public final class VenomWeaver extends Monster {
             level().addFreshEntity(spit);
             playSound(venom ? SoundEvents.SLIME_ATTACK : SoundEvents.LLAMA_SPIT, 1, venom ? 0.75F : 1.35F);
         }
-        if (time >= VENOM_AT + 6) {
+        if (time >= VENOM_AT + 7) {
             entityData.set(START, -1L);
             nextAttack = tickCount + VenomWeaverConfig.RECOVERY.get();
         }

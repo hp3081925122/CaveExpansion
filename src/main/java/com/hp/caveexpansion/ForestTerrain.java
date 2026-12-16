@@ -11,7 +11,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 import static com.hp.caveexpansion.Caveexpansion.FOREST;
-import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 /** 地形只依赖种子和世界坐标。各层使用不同盐值，避免多个尺度在原点叠出同一个峰。 */
 final class ForestTerrain {
@@ -117,14 +116,6 @@ final class ForestTerrain {
     }
 
     // 按结构集的真实分布排查候选点，不请求相邻区块。
-    static boolean nearCandidate(Structure.GenerationContext context, String id, int radius) {
-        return nearCandidate(context, ResourceLocation.fromNamespaceAndPath(MOD_ID, id), radius);
-    }
-
-    static boolean nearCandidate(Structure.GenerationContext context, ResourceLocation id, int radius) {
-        return nearCandidate(context, context.chunkPos(), id, radius);
-    }
-
     static boolean nearCandidate(Structure.GenerationContext context, ChunkPos center, ResourceLocation id, int radius) {
         var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(id);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;

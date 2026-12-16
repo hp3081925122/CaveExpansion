@@ -78,7 +78,7 @@ final class DrakeVfx {
     }
 
     private void bite(float age) {
-        Vec3 at = origin.add(forward.scale(3.27)).add(0, 1.06, 0);
+        Vec3 at = origin.add(forward.scale(3.55)).add(0, 0.96, 0);
         if (age < 0) {
             for (int i = -2; i <= 2; i++) {
                 float turn = i * 0.39F;
@@ -88,8 +88,8 @@ final class DrakeVfx {
             }
         }
         float close = ramp(age, -2, 0);
-        float fade = ramp(age, -5, -2) * (1 - ramp(age, 0, 2.2F));
-        Vec3 mouth = at.subtract(forward.scale(0.77 * (1 - close))).add(0, 1.05 * (1 - close), 0);
+        float fade = ramp(age, -5, -2) * (1 - ramp(age, 0, 2.5F));
+        Vec3 mouth = at.subtract(forward.scale(1.05 * (1 - close))).add(0, 1.15 * (1 - close), 0);
         for (int i = -1; i <= 1; i += 2) {
             Vec3 fang = mouth.add(side.scale(i * (0.53 + 0.12 * close)));
             Vec3 width = forward.scale(0.24).add(side.scale(-0.16 * i));
@@ -160,8 +160,13 @@ final class DrakeVfx {
     }
 
     private void breath(float age, float reach) {
-        Vec3 muzzle = origin.add(forward.scale(3.02)).add(0, BEAM_HEIGHT - 0.055, 0);
         if (age < 0) {
+            // 蓄力阶段聚能核心跟随龙首后仰吸气与前探喷吐同步位移。
+            float pullBack = 1 - (float) Math.pow(1 - ramp(age, -15, -3.5F), 2);
+            float snapFwd = 1 - (float) Math.pow(1 - ramp(age, -2.5F, 0), 3);
+            double muzzleFwd = Mth.lerp(snapFwd, Mth.lerp(pullBack, 3.02, 2.34), 3.36);
+            double muzzleY = Mth.lerp(snapFwd, Mth.lerp(pullBack, BEAM_HEIGHT - 0.055, 1.76), 1.18);
+            Vec3 muzzle = origin.add(forward.scale(muzzleFwd)).add(0, muzzleY, 0);
             float power = ramp(age, -15, -2);
             for (int i = 0; i < 2; i++) {
                 Vec3 edge = origin.add(side.scale((2 * i - 1) * BEAM_RADIUS));
@@ -172,17 +177,19 @@ final class DrakeVfx {
                             forward.scale(gap * 0.46), Math.min(1, power * 2 - j / (float) count));
                 }
             }
-            flash(STAR, muzzle, 0.22 + power * 0.82, power);
+            flash(STAR, muzzle, 0.22 + power * 0.88, power);
             for (int i = 0; i < 5; i++) {
-                float angle = i * Mth.PI * 0.4F + age * 0.25F;
+                float angle = i * Mth.PI * 0.4F + age * 0.28F;
                 Vec3 dir = side.scale(Mth.cos(angle)).add(UP.scale(Mth.sin(angle)));
-                quad(CHIP, muzzle.add(dir.scale(1.8 - 1.22 * power)), forward.scale(0.22), dir.scale(0.46), power);
+                quad(CHIP, muzzle.add(dir.scale(1.85 - 1.28 * power)), forward.scale(0.24), dir.scale(0.48), power);
             }
             return;
         }
         float fade = 1 - ramp(age, 4, 9);
         if (fade <= 0) return;
-        Vec3 end = origin.add(forward.scale(reach)).add(0, BEAM_HEIGHT - 0.055, 0);
+        float kick = (1 - (float) Math.pow(1 - ramp(age, 0, 1.4F), 3)) * (1 - ramp(age, 2.2F, 7.0F));
+        Vec3 muzzle = origin.add(forward.scale(3.36 - 0.24 * kick)).add(0, 1.18 + 0.05 * kick, 0);
+        Vec3 end = origin.add(forward.scale(reach)).add(0, 1.18, 0);
         Vec3 middle = muzzle.lerp(end, 0.5), half = end.subtract(muzzle).scale(0.5);
         for (int i = 0; i < 3; i++) {
             float angle = age * 0.31F + i * Mth.PI / 3;

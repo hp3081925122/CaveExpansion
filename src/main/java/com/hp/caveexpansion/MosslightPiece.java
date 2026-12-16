@@ -79,7 +79,8 @@ final class MosslightPiece extends TemplateStructurePiece {
                     : ForestMobs.PARASOL_CRAB.get().create(level.getLevel());
             if (resident == null) return;
             resident.setPersistenceRequired();
-        } else if ("rotwood_beetle".equals(name) || "lantern_treant".equals(name) || "lantern_mimic".equals(name)) {
+        } else if ("rotwood_beetle".equals(name) || "lantern_treant".equals(name)
+                || "starsilver_drake".equals(name) || "lantern_mimic".equals(name)) {
             level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             if (level.getDifficulty() == Difficulty.PEACEFUL) return;
             if ("rotwood_beetle".equals(name)) {
@@ -90,6 +91,10 @@ final class MosslightPiece extends TemplateStructurePiece {
                 var tree = ForestMobs.LANTERN_TREANT.get().create(level.getLevel());
                 if (tree == null || !tree.guardCourtyard(pos)) return;
                 resident = tree;
+            } else if ("starsilver_drake".equals(name)) {
+                var drake = ForestMobs.STARSILVER_DRAKE.get().create(level.getLevel());
+                if (drake == null || !drake.guardPalace(pos)) return;
+                resident = drake;
             } else {
                 resident = ForestMobs.LANTERN_MIMIC.get().create(level.getLevel());
                 if (resident == null) return;

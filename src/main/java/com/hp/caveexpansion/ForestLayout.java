@@ -60,14 +60,20 @@ final class ForestLayout {
         }
     }
 
-    // 大型地基按村庄、虫巢、矿井的顺序让位。
+    // 古殿优先。只为通过坡度、水位和群系边角检查的候选留地，不递归生成结构。
+    static boolean palace(GenerationContext context, BoundingBox area) {
+        return any(context, SiteGroup.PALACE.id, area.inflatedBy(SiteGroup.PALACE.radius),
+                p -> Foundation.VILLAGE.fits(context, p));
+    }
+
     static boolean clearOfStation(GenerationContext context, ChunkPos pos) {
-        return !station(context, square(pos, BASE_RADIUS + BASE_GAP));
+        var area = square(pos, BASE_RADIUS + BASE_GAP);
+        return !palace(context, area) && !station(context, area);
     }
 
     static boolean nest(GenerationContext context, ChunkPos pos) {
         return clearOfStation(context, pos) && !any(context, "mosslight_village", square(pos, BASE_RADIUS * 2 + BASE_GAP),
-                p -> clearOfStation(context, p));
+                p -> Foundation.VILLAGE.fits(context, p) && clearOfStation(context, p));
     }
 
     static boolean mine(GenerationContext context, ChunkPos pos) {
@@ -76,19 +82,19 @@ final class ForestLayout {
     }
 
     private static boolean settlement(GenerationContext context, BoundingBox limit) {
-        return any(context, "mosslight_village", limit, p -> clearOfStation(context, p) && Foundation.VILLAGE.fits(context, p))
-                || any(context, "giant_insect_nest", limit, p -> nest(context, p) && Foundation.NEST.fits(context, p));
+        return any(context, "mosslight_village", limit, p -> Foundation.VILLAGE.fits(context, p) && clearOfStation(context, p))
+                || any(context, "giant_insect_nest", limit, p -> Foundation.NEST.fits(context, p) && nest(context, p));
     }
 
     // 按结构集预留最大半径，不递归试生成相邻建筑。同组由原版按权重选一座。
     enum SiteGroup {
         YARD("rotwood_lumberyard", 12),
         COURT("ancient_tree_courtyard", 14),
-        PALACE("starsilver_palace", 22),
         LAKE("lake_sites", 15),
         HOMES("forest_homes", 11),
         RELICS("forest_relics", 13),
-        REMAINS("forest_remains", 7);
+        REMAINS("forest_remains", 7),
+        PALACE("starsilver_palace", 22);
 
         final String id;
         final int radius;
@@ -102,10 +108,11 @@ final class ForestLayout {
     private static final SiteGroup[] GROUPS = SiteGroup.values();
 
     static boolean ruin(GenerationContext context, ChunkPos pos, SiteGroup group, int radius) {
+        if (group == SiteGroup.PALACE) return true;
         var area = square(pos, radius + BASE_GAP);
         if (ground(context, area) || nearRuin(context, area, group)) return false;
         // 洞底新增建筑单向避让。不要让一处未通过水位检查的小地物否决整座树冠聚落。
-        if (any(context, "canopy_hamlet", area.inflatedBy(50), p -> true)
+        if (nearHamlet(context, area)
                 || any(context, "starroot_skylight", area.inflatedBy(BRANCH_RADIUS), p -> shaft(context, p)
                 && (canConnect(context, p) || area.inflatedBy(11).intersects(p.getMiddleBlockX(), p.getMiddleBlockZ(),
                         p.getMiddleBlockX(), p.getMiddleBlockZ())))) return false;
@@ -113,7 +120,9 @@ final class ForestLayout {
         return !any(context, "canopy_sites", area.inflatedBy(38), p -> {
             var tree = new ForestTerrain(context.seed()).tree(Math.floorDiv(p.getMiddleBlockX(), 32),
                     Math.floorDiv(p.getMiddleBlockZ(), 32));
-            return !tree.rooted() && area.intersects(tree.x() - 21, tree.z() - 21, tree.x() + 21, tree.z() + 21);
+            // 四个朝向的平台中心均距树心九格。共同占地已被阻挡时，整棵树都无需预留。
+            return !tree.rooted() && area.intersects(tree.x() - 21, tree.z() - 21, tree.x() + 21, tree.z() + 21)
+                    && canopy(context, new BoundingBox(new BlockPos(tree.x(), -12, tree.z())).inflatedBy(9));
         });
     }
 
@@ -121,6 +130,9 @@ final class ForestLayout {
         for (var group : GROUPS) {
             if (group == stop) break;
             if (any(context, group.id, area.inflatedBy(group.radius + 2), p -> {
+                if (group == SiteGroup.YARD || group == SiteGroup.COURT) {
+                    return Foundation.RUIN.height(new ForestTerrain(context.seed()), p.getMiddleBlockPosition(-12)) != Integer.MIN_VALUE;
+                }
                 if (group != SiteGroup.LAKE) return true;
                 return new ForestTerrain(context.seed()).floorHeight(p.getMiddleBlockX(), p.getMiddleBlockZ(), 1)
                         <= ForestTerrain.WATER_LINE + 1;
@@ -131,11 +143,9 @@ final class ForestLayout {
 
     static boolean shaft(GenerationContext context, ChunkPos pos) {
         var area = square(pos, 11);
-        var limit = area.inflatedBy(BASE_RADIUS);
-        return !station(context, area) && !any(context, "mosskin_ring", area.inflatedBy(8), p -> true)
-                && !settlement(context, limit)
-                && !any(context, "mosslight_mine", limit, p -> Foundation.MINE.fits(context, p) && mine(context, p))
-                && !ForestTerrain.nearCandidate(context, pos, ResourceLocation.withDefaultNamespace("villages"), 5);
+        return !ForestTerrain.nearCandidate(context, pos, ResourceLocation.withDefaultNamespace("villages"), 5)
+                && StarrootSkylight.possibleLanding(new ForestTerrain(context.seed()), pos.getMiddleBlockPosition(-12))
+                && !ground(context, area);
     }
 
     // 井筒始终留在中心区块。支桥能延伸到第三个区块，另外检查它经过的整段空间。
@@ -149,8 +159,11 @@ final class ForestLayout {
 
     static boolean canopy(GenerationContext context, BlockPos middle) {
         // 相对平台中心，集市升降井最远伸出十二格，额外留出树枝和通行空间。
-        var area = new BoundingBox(middle).inflatedBy(18);
-        if (ground(context, area) || any(context, "canopy_hamlet", area.inflatedBy(HAMLET_RADIUS), p -> true)) return false;
+        return canopy(context, new BoundingBox(middle).inflatedBy(18));
+    }
+
+    private static boolean canopy(GenerationContext context, BoundingBox area) {
+        if (ground(context, area) || nearHamlet(context, area)) return false;
         return !any(context, "starroot_skylight", area.inflatedBy(BRANCH_RADIUS), p -> {
             if (!shaft(context, p)) return false;
             return area.intersects(p.getMiddleBlockX() - 7, p.getMiddleBlockZ() - 7,
@@ -158,27 +171,30 @@ final class ForestLayout {
         });
     }
 
+    private static boolean nearHamlet(GenerationContext context, BoundingBox area) {
+        // 两栋树屋、支桥及升降井的总占地最远距起点五十一格。
+        return any(context, "canopy_hamlet", area.inflatedBy(51), p -> CanopyHamlet.reserves(context, p, area));
+    }
+
     static boolean canConnect(GenerationContext context, ChunkPos pos) {
         return !any(context, "canopy_hamlet", square(pos, 48), p -> true);
     }
 
     private static boolean ground(GenerationContext context, BoundingBox area) {
-        if (station(context, area) || any(context, "mosskin_ring", area.inflatedBy(8), p -> true)) return true;
-        // 林冠会反复尝试多个朝向，按地基最大范围留空，避免为每个朝向重复采样坡度。
+        return any(context, "mosskin_ring", area.inflatedBy(8), p -> true) || largeSite(context, area);
+    }
+
+    static boolean largeSite(GenerationContext context, BoundingBox area) {
+        if (palace(context, area) || station(context, area)) return true;
         var limit = area.inflatedBy(BASE_RADIUS);
-        return any(context, "mosslight_village", limit, p -> clearOfStation(context, p))
-                || any(context, "giant_insect_nest", limit, p -> nest(context, p))
-                || any(context, "mosslight_mine", limit, p -> clearOfStation(context, p));
+        return settlement(context, limit)
+                || any(context, "mosslight_mine", limit, p -> Foundation.MINE.fits(context, p) && mine(context, p));
     }
 
     private static boolean station(GenerationContext context, BoundingBox area) {
         // 塔楼入口向外延伸十格，工坊在距塔心三十二格处，吊桥只沿四个正方向延伸。
-        var arms = area.inflatedBy(39);
-        return any(context, "lantern_waystation", arms, p -> {
-            int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
-            return area.intersects(x - 39, z - 7, x + 39, z + 7)
-                    || area.intersects(x - 7, z - 39, x + 7, z + 39);
-        });
+        return any(context, "lantern_waystation", area.inflatedBy(39),
+                p -> LanternWaystation.reserves(new ForestTerrain(context.seed()), p.getMiddleBlockPosition(-12), area));
     }
 
     private static BoundingBox square(ChunkPos pos, int radius) {
@@ -194,7 +210,9 @@ final class ForestLayout {
             for (int j = Math.floorDiv(area.minZ(), step * 16); j <= Math.floorDiv(area.maxZ(), step * 16); j++) {
                 var p = placement.getPotentialStructureChunk(context.seed(), i * step, j * step);
                 int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
-                if (area.intersects(x, z, x, z) && reserved.test(p)) return true;
+                // 与实际生成共用频率抽取，未通过的候选不占用邻近建筑的空间。
+                if (area.intersects(x, z, x, z) && placement.applyAdditionalChunkRestrictions(p.x, p.z, context.seed())
+                        && reserved.test(p)) return true;
             }
         }
         return false;

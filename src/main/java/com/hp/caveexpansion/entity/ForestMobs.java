@@ -155,6 +155,7 @@ public final class ForestMobs {
     private ForestMobs() {}
 
     public static void register(IEventBus bus) {
+        ForestSounds.EVENTS.register(bus);
         TYPES.register(bus);
         MOB_ITEMS.registerItem("bough_monkey_spawn_egg", props -> new DeferredSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, props));
         MOB_ITEMS.registerItem("moss_antler_deer_spawn_egg", props -> new DeferredSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, props));
@@ -172,6 +173,7 @@ public final class ForestMobs {
         MOB_ITEMS.registerItem("venom_weaver_spawn_egg", props -> new DeferredSpawnEggItem(VENOM_WEAVER, 0x302342, 0xB1EF49, props));
         MOB_ITEMS.registerItem("gloam_climber_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_CLIMBER, 0x18494B, 0xED8940, props));
         MOB_ITEMS.registerItem("rotwood_beetle_spawn_egg", props -> new DeferredSpawnEggItem(ROTWOOD_BEETLE, 0x493240, 0x9ABA55, props));
+        MOB_ITEMS.registerItem("forest_broodmother_spawn_egg", props -> new DeferredSpawnEggItem(BROODMOTHER, 0x2A1A38, 0xFF9D43, props));
         MOB_ITEMS.registerItem("lantern_mimic_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_MIMIC, 0x1D665D, 0x92F4D5, props));
         MOB_ITEMS.registerItem("echo_bat_spawn_egg", props -> new DeferredSpawnEggItem(ECHO_BAT, 0x413351, 0xE98D52, props));
         MOB_ITEMS.registerItem("lantern_treant_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_TREANT, 0x30474A, 0x58DFC1, props));

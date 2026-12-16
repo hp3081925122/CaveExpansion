@@ -60,7 +60,7 @@ final class CanopyHamlet extends Structure {
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         if (!forest(context, center.getX(), center.getZ())) return Optional.empty();
         for (Rotation facing : Rotation.getShuffled(context.random())) {
-            Site site = choose(context, center, facing, Junction.NONE);
+            Site site = choose(context, center, facing, Junction.NONE, null);
             if (site != null) return Optional.of(new GenerationStub(center, builder -> site.build(context, builder)));
         }
         return Optional.empty();
@@ -75,7 +75,7 @@ final class CanopyHamlet extends Structure {
             if (deck < -8) break;
             if (deck > 14) continue;
             Rotation facing = entrance.getRotated(Rotation.values()[(i + 2) % 4]);
-            Site site = choose(context, top.atY(deck), facing, i == lower ? Junction.BALCONY : Junction.LANDING);
+            Site site = choose(context, top.atY(deck), facing, i == lower ? Junction.BALCONY : Junction.LANDING, null);
             if (site != null) {
                 site.build(context, builder);
                 return;
@@ -91,7 +91,16 @@ final class CanopyHamlet extends Structure {
     private record Crown(int x, int z, int base) {}
     private enum Junction { NONE, BALCONY, LANDING }
 
-    private static Site choose(GenerationContext context, BlockPos origin, Rotation facing, Junction junction) {
+    // 在相邻地块选址时只预留有成对树冠和干燥井脚的聚落。复用同一套几何检查，不读取高度图或消耗生成随机数。
+    static boolean reserves(GenerationContext context, ChunkPos pos, BoundingBox probe) {
+        var center = pos.getMiddleBlockPosition(-12);
+        for (Rotation facing : Rotation.values()) {
+            if (choose(context, center, facing, Junction.NONE, probe) != null) return true;
+        }
+        return false;
+    }
+
+    private static Site choose(GenerationContext context, BlockPos origin, Rotation facing, Junction junction, BoundingBox probe) {
         ForestTerrain terrain = new ForestTerrain(context.seed());
         boolean linked = junction != Junction.NONE;
         var left = new ArrayList<Crown>();
@@ -123,10 +132,12 @@ final class CanopyHamlet extends Structure {
             // 屋身、吊桥、井底和连接天井的支路一起预留，旋转后再检查水平占地。
             var area = BoundingBox.encapsulatingPositions(linked ? List.of(first, second, lift, home)
                     : List.of(first, second, lift)).orElseThrow();
-            if (!ForestLayout.hamlet(context, area.inflatedBy(15), linked)) continue;
+            var plot = area.inflatedBy(15);
+            if (probe != null && !probe.intersects(plot.minX(), plot.minZ(), plot.maxX(), plot.maxZ())) continue;
             int floor = (int)Math.round(terrain.floorHeight(lift.getX(), lift.getZ(), 1));
             if (floor < ForestTerrain.WATER_LINE + 3 || !dryLanding(terrain, lift, floor)) continue;
-            if (!clear(context, terrain, first, second, lift, deck)) continue;
+            if (!ForestLayout.hamlet(context, plot, linked)) continue;
+            if (probe == null && !clear(context, terrain, first, second, lift, deck)) continue;
             return new Site(home, facing, a, b, bridge, floor, junction);
         }
         return null;

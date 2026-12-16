@@ -1,0 +1,139 @@
+{
+  "entity.starsilver_drake.awaken": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.awaken",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/awaken"
+    ]
+  },
+  "entity.starsilver_drake.bite_windup": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.bite_windup",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/bite_windup1",
+      "caveexpansion:entity/starsilver_drake/bite_windup2"
+    ]
+  },
+  "entity.starsilver_drake.bite": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.bite",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/bite1",
+      "caveexpansion:entity/starsilver_drake/bite2",
+      "caveexpansion:entity/starsilver_drake/bite3"
+    ]
+  },
+  "entity.starsilver_drake.spires": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.spires",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/spires"
+    ]
+  },
+  "entity.starsilver_drake.charge": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.charge",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/charge"
+    ]
+  },
+  "entity.starsilver_drake.breath": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.breath",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/breath"
+    ]
+  },
+  "entity.starsilver_drake.starfall": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.starfall",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/starfall"
+    ]
+  },
+  "entity.starsilver_drake.hurt": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.hurt",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/hurt1",
+      "caveexpansion:entity/starsilver_drake/hurt2",
+      "caveexpansion:entity/starsilver_drake/hurt3"
+    ]
+  },
+  "entity.starsilver_drake.death": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.death",
+    "sounds": [
+      "caveexpansion:entity/starsilver_drake/death"
+    ]
+  },
+  "entity.forest_broodmother.emerge": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_broodmother.emerge",
+    "sounds": [
+      "caveexpansion:entity/forest_broodmother/emerge"
+    ]
+  },
+  "entity.forest_broodmother.molt": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_broodmother.molt",
+    "sounds": [
+      "caveexpansion:entity/forest_broodmother/molt"
+    ]
+  },
+  "entity.forest_broodmother.call": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_broodmother.call",
+    "sounds": [
+      "caveexpansion:entity/forest_broodmother/call"
+    ]
+  },
+  "entity.forest_broodmother.quake": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_broodmother.quake",
+    "sounds": [
+      "caveexpansion:entity/forest_broodmother/quake"
+    ]
+  },
+  "entity.forest_broodmother.sweep": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_broodmother.sweep",
+    "sounds": [
+      "caveexpansion:entity/forest_broodmother/sweep1",
+      "caveexpansion:entity/forest_broodmother/sweep2"
+    ]
+  },
+  "entity.rotwood_beetle.clamp": {
+    "subtitle": "subtitles.caveexpansion.entity.rotwood_beetle.clamp",
+    "sounds": [
+      "caveexpansion:entity/rotwood_beetle/clamp1",
+      "caveexpansion:entity/rotwood_beetle/clamp2",
+      "caveexpansion:entity/rotwood_beetle/clamp3"
+    ]
+  },
+  "entity.rotwood_beetle.brace": {
+    "subtitle": "subtitles.caveexpansion.entity.rotwood_beetle.brace",
+    "sounds": [
+      "caveexpansion:entity/rotwood_beetle/brace"
+    ]
+  },
+  "entity.rotwood_beetle.rush": {
+    "subtitle": "subtitles.caveexpansion.entity.rotwood_beetle.rush",
+    "sounds": [
+      "caveexpansion:entity/rotwood_beetle/rush1",
+      "caveexpansion:entity/rotwood_beetle/rush2"
+    ]
+  },
+  "entity.starsilver_guard.punch": {
+    "subtitle": "subtitles.caveexpansion.entity.starsilver_guard.punch",
+    "sounds": [
+      "caveexpansion:entity/starsilver_guard/punch1",
+      "caveexpansion:entity/starsilver_guard/punch2",
+      "caveexpansion:entity/starsilver_guard/punch3"
+    ]
+  },
+  "entity.forest_merchant.accept": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_merchant.accept",
+    "sounds": [
+      "caveexpansion:entity/forest_merchant/accept"
+    ]
+  },
+  "entity.forest_merchant.decline": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_merchant.decline",
+    "sounds": [
+      "caveexpansion:entity/forest_merchant/decline"
+    ]
+  },
+  "entity.forest_merchant.celebrate": {
+    "subtitle": "subtitles.caveexpansion.entity.forest_merchant.celebrate",
+    "sounds": [
+      "caveexpansion:entity/forest_merchant/celebrate"
+    ]
+  }
+}

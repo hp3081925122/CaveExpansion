@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,7 +35,11 @@ import static com.hp.caveexpansion.entity.DrakeSkill.*;
 
 public final class StarsilverDrake extends Monster {
     private static final String CONFIGURED = "caveexpansion:starsilver_drake_configured";
+    private static final byte ALERT = 0, DORMANT = 1, WAKING = 2;
+    public static final int WAKE_TICKS = 16;
+    private static final int PALACE_RADIUS = 18;
 
+    private static final EntityDataAccessor<Byte> REST = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SKILL = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> AIM = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.FLOAT);
@@ -89,12 +94,42 @@ public final class StarsilverDrake extends Monster {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
+        data.define(REST, ALERT);
         data.define(SKILL, (byte) 0);
         data.define(START, 0L);
         data.define(AIM, 0F);
         data.define(REACH, 0F);
         data.define(MASK, 0);
         data.define(MARK, new Vector3f());
+    }
+
+    public boolean guardPalace(BlockPos post) {
+        if (!StarsilverDrakeConfig.PALACE.get()) return false;
+        restrictTo(post.immutable(), PALACE_RADIUS);
+        entityData.set(REST, DORMANT);
+        return true;
+    }
+
+    public boolean dormant() {
+        return entityData.get(REST) == DORMANT;
+    }
+
+    public boolean waking() {
+        return entityData.get(REST) == WAKING;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (hasRestriction()) tag.putLong("PalacePost", getRestrictCenter().asLong());
+        if (dormant()) tag.putBoolean("PalaceDormant", true);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("PalacePost")) restrictTo(BlockPos.of(tag.getLong("PalacePost")), PALACE_RADIUS);
+        entityData.set(REST, tag.getBoolean("PalaceDormant") ? DORMANT : ALERT);
     }
 
     public DrakeSkill skill() {
@@ -132,7 +167,10 @@ public final class StarsilverDrake extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 4, true, false, null));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 4, true, false,
+                target -> isWithinRestriction(target.blockPosition())) {
+            @Override public boolean canUse() { return entityData.get(REST) == ALERT && isWithinRestriction() && super.canUse(); }
+        });
     }
 
     private boolean enemy(LivingEntity target) {
@@ -140,16 +178,57 @@ public final class StarsilverDrake extends Monster {
                 && !player.isCreative() && !player.isSpectator() && canAttack(player) && !isAlliedTo(player);
     }
 
+    private void awaken(Player player) {
+        entityData.set(START, level().getGameTime());
+        entityData.set(REST, WAKING);
+        if (isWithinRestriction(player.blockPosition())) setTarget(player);
+        playSound(ForestSounds.DRAKE_AWAKEN.get(), 1.25F, 1);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && isAlive() && !level().isClientSide && dormant()
+                && source.getEntity() instanceof Player player && enemy(player)) awaken(player);
+        return hit;
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !dormant() && super.canBeSeenAsEnemy();
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (dormant()) {
+            if (tickCount % 5 == 0) {
+                int range = StarsilverDrakeConfig.WAKE_RANGE.get();
+                Player visitor = level().getNearestPlayer(getX(), getY(), getZ(), range,
+                        other -> other instanceof Player player && distanceToSqr(player) < range * range
+                                && enemy(player) && hasLineOfSight(player));
+                if (visitor != null) awaken(visitor);
+            }
+            return;
+        }
+        if (waking()) {
+            if (elapsed(0) < WAKE_TICKS) return;
+            entityData.set(REST, ALERT);
+        }
         if (skill() != IDLE) {
             advance(skill(), (int) elapsed(0));
             return;
         }
         LivingEntity target = getTarget();
-        if (!enemy(target)) {
-            if (target != null) setTarget(null);
+        if (!enemy(target) || !isWithinRestriction(target.blockPosition()) || !isWithinRestriction()) {
+            if (target != null) {
+                setTarget(null);
+                getNavigation().stop();
+            }
+            if (hasRestriction() && tickCount % 20 == 0 && !getRestrictCenter().closerToCenterThan(position(), 2)) {
+                BlockPos post = getRestrictCenter();
+                getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1);
+            }
             return;
         }
         Vec3 delta = target.position().subtract(position());
@@ -179,12 +258,12 @@ public final class StarsilverDrake extends Monster {
                 entityData.set(MARK, center.subtract(position()).toVector3f());
                 entityData.set(MASK, sites);
                 nextStar = tickCount + StarsilverDrakeConfig.STAR_DELAY.get();
-                return begin(STARFALL, yaw, SoundEvents.ENDER_DRAGON_GROWL);
+                return begin(STARFALL, yaw, ForestSounds.DRAKE_STARFALL.get());
             }
         }
         double dy = target.getY() - getY();
         if (dy > 2.0 || dy < -1.25) return false;
-        if (range <= 3.9 && previous != BITE && previous != SWEEP) return begin(BITE, yaw, SoundEvents.RAVAGER_HURT);
+        if (range <= 3.9 && previous != BITE && previous != SWEEP) return begin(BITE, yaw, ForestSounds.DRAKE_BITE_WINDUP.get());
         if (range <= TAIL_REACH && dy < 0.78 && tickCount >= nextSweep) {
             nextSweep = tickCount + 68;
             return begin(SWEEP, yaw, SoundEvents.TRIDENT_RETURN);
@@ -201,7 +280,7 @@ public final class StarsilverDrake extends Monster {
             if ((sites & spireBit(targetRow, 0)) != 0) {
                 entityData.set(MASK, sites);
                 nextSpires = tickCount + 78;
-                return begin(SPIRES, yaw, SoundEvents.IRON_GOLEM_ATTACK);
+                return begin(SPIRES, yaw, ForestSounds.DRAKE_SPIRES.get());
             }
         }
         if (range >= 4 && tickCount >= nextBeam) {
@@ -212,10 +291,10 @@ public final class StarsilverDrake extends Monster {
             if (length > 3.2 && length >= range) {
                 entityData.set(REACH, length);
                 nextBeam = tickCount + 72;
-                return begin(BREATH, yaw, SoundEvents.WARDEN_SONIC_CHARGE);
+                return begin(BREATH, yaw, ForestSounds.DRAKE_CHARGE.get());
             }
         }
-        return range <= BITE_REACH && begin(BITE, yaw, SoundEvents.RAVAGER_HURT);
+        return range <= BITE_REACH && begin(BITE, yaw, ForestSounds.DRAKE_BITE_WINDUP.get());
     }
 
     private boolean clearFloor(Vec3 from, Vec3 to) {
@@ -232,13 +311,18 @@ public final class StarsilverDrake extends Monster {
         entityData.set(START, level().getGameTime());
         entityData.set(SKILL, (byte) move.ordinal());
         previous = move;
-        playSound(sound, 1.15F, move == BITE ? 1.22F : 0.88F);
+        playSound(sound, 1.15F, move == SWEEP ? 0.88F : 1);
         return true;
     }
 
     @Override
     public void travel(Vec3 input) {
-        if (isEffectiveAi() && skill() != IDLE) {
+        if (isEffectiveAi() && entityData.get(REST) != ALERT) {
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+            setDeltaMovement(0, getDeltaMovement().y, 0);
+            super.travel(Vec3.ZERO);
+        } else if (isEffectiveAi() && skill() != IDLE) {
             setYRot(aim());
             setYBodyRot(aim());
             setYHeadRot(aim());
@@ -258,11 +342,11 @@ public final class StarsilverDrake extends Monster {
         if (!move.active(time)) return;
         if (time == move.hit) {
             playSound(switch (move) {
-                case BITE -> SoundEvents.RAVAGER_ATTACK;
+                case BITE -> ForestSounds.DRAKE_BITE.get();
                 case SWEEP -> SoundEvents.PLAYER_ATTACK_SWEEP;
-                case BREATH -> SoundEvents.WARDEN_SONIC_BOOM;
+                case BREATH -> ForestSounds.DRAKE_BREATH.get();
                 default -> SoundEvents.MACE_SMASH_GROUND_HEAVY;
-            }, 1.55F, move == BITE ? 1.32F : 0.85F);
+            }, 1.55F, move == BITE || move == BREATH ? 1 : 0.85F);
             playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.1F, 0.75F);
         }
         if (move == SPIRES || move == STARFALL) {
@@ -307,7 +391,7 @@ public final class StarsilverDrake extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || !isAlive()) return;
+        if (level().isClientSide || !isAlive() || dormant()) return;
         if (isNoAi() && skill() != IDLE) entityData.set(SKILL, (byte) 0);
         bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
         if (tickCount % 5 != 1) return;
@@ -335,11 +419,11 @@ public final class StarsilverDrake extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.RAVAGER_HURT;
+        return ForestSounds.DRAKE_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return ForestSounds.DRAKE_DEATH.get();
     }
 }

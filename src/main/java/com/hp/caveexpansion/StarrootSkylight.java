@@ -112,6 +112,17 @@ final class StarrootSkylight extends Structure {
         return Optional.empty();
     }
 
+    // 井脚高度取决于地表和整跑台阶，但与中心地面相差至多半跑。先排除必然积水或过陡的候选。
+    static boolean possibleLanding(ForestTerrain terrain, BlockPos center) {
+        double middle = terrain.floorHeight(center.getX(), center.getZ(), 1);
+        if (middle + RISE * 0.5 < ForestTerrain.WATER_LINE + 3) return false;
+        for (int dx = -7; dx <= 7; dx += 7) for (int dz = -7; dz <= 7; dz += 7) {
+            double ground = terrain.floorHeight(center.getX() + dx, center.getZ() + dz, 1);
+            if (ground <= ForestTerrain.WATER_LINE || Math.abs(ground - middle) > 4 + RISE * 0.5) return false;
+        }
+        return true;
+    }
+
     private static int surface(GenerationContext context, int x, int z) {
         return context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG,
                 context.heightAccessor(), context.randomState());

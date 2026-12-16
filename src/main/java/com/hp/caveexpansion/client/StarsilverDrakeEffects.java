@@ -64,12 +64,17 @@ public final class StarsilverDrakeEffects {
             if (t >= move.hit && t < move.hit + 2 && entry.getValue() != cast) {
                 entry.setValue(cast);
                 switch (move) {
-                    case BITE -> HpsCameraShake.shakeAt(origin, 9, 0.26F, 4);
-                    case SWEEP -> HpsCameraShake.shakeAt(origin, 12, 0.34F, 5);
-                    case SPIRES -> HpsCameraShake.shakeAt(origin, 17, 0.67F, 7);
-                    case BREATH -> HpsCameraShake.shakeAt(origin, 17, 0.46F, 5);
-                    case STARFALL -> HpsCameraShake.shakeAt(origin.add(boss.mark()), 16, 0.75F, 8);
+                    case BITE -> HpsCameraShake.shakeAt(origin, 9, 0.34F, 5);
+                    case SWEEP -> HpsCameraShake.shakeAt(origin, 12, 0.42F, 6);
+                    case SPIRES -> HpsCameraShake.shakeAt(origin, 17, 0.72F, 8);
+                    case BREATH -> HpsCameraShake.shakeAt(origin, 17, 0.54F, 6);
+                    case STARFALL -> HpsCameraShake.shakeAt(origin.add(boss.mark()), 16, 0.78F, 8);
                 }
+            } else if (move == DrakeSkill.STARFALL
+                    && t >= move.hit + DrakeSkill.FALL_DELAY && t < move.hit + DrakeSkill.FALL_DELAY + 2
+                    && entry.getValue() != cast + 1) {
+                entry.setValue(cast + 1);
+                HpsCameraShake.shakeAt(origin.add(boss.mark()), 18, 0.58F, 7);
             }
             new DrakeVfx(event.getPoseStack().last(), buffers.getBuffer(SILVER),
                     origin.subtract(eye).add(0, 0.055, 0), boss.forward())

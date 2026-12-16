@@ -7,6 +7,10 @@ public final class StarsilverDrakeConfig {
     static final double DEFAULT_ATTACK = 9.0;
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    static final ModConfigSpec.BooleanValue PALACE = BUILDER.comment("是否在新生成的星银古殿中庭放置沉睡的星银地龙。")
+            .define("spawnInPalace", true);
+    static final ModConfigSpec.IntValue WAKE_RANGE = BUILDER.comment("可见的生存或冒险模式玩家唤醒地龙的距离，单位为格。")
+            .defineInRange("wakeRange", 10, 3, 16);
     static final ModConfigSpec.DoubleValue HEALTH = BUILDER.comment("星银地龙首次加入世界时的最大生命。")
             .defineInRange("maxHealth", DEFAULT_HEALTH, 1.0, 1024.0);
     static final ModConfigSpec.DoubleValue ATTACK = BUILDER.comment("星银地龙首次加入世界时的基础攻击力。")

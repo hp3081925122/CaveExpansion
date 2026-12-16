@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.entity;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -33,8 +34,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import org.slf4j.Logger;
 
 public final class ForestBroodmother extends Monster {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int BAR_RANGE = 32;
     public static final byte IDLE = 0, EMERGE = 1, SWEEP = 2, WEAVE = 3, CALL = 4, MOLT = 5;
     public static final byte QUAKE = 6, RAZOR = 7, FALL = 8;
     public static final int INTRO = 72, STRIKE = 9, SPIN = 13;
@@ -53,6 +57,9 @@ public final class ForestBroodmother extends Monster {
             SynchedEntityData.defineId(ForestBroodmother.class, EntityDataSerializers.BLOCK_POS);
     private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+    // 血条观众可以包含创造、旁观玩家，伤害与救援奖励只使用参战名单。
+    private final Set<ServerPlayer> tracking = new HashSet<>();
+    private final List<ServerPlayer> participants = new ArrayList<>();
     private final List<Broodling> swarm = new ArrayList<>();
     private final List<MosskinArcher> archers = new ArrayList<>();
     private final List<BroodWeb> webs = new ArrayList<>();
@@ -215,6 +222,37 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        tracking.add(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        tracking.remove(player);
+        participants.remove(player);
+        bar.removePlayer(player);
+    }
+
+    private void updateBossBar() {
+        bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
+        bar.setColor(phase() == 3 ? BossEvent.BossBarColor.RED
+                : phase() == 2 ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
+        if (tickCount % 5 != 1) return;
+        bar.setName(getDisplayName());
+        for (var viewer : tracking) {
+            boolean visible = viewer.level() == level() && viewer.isAlive()
+                    && (distanceToSqr(viewer) <= BAR_RANGE * BAR_RANGE || participants.contains(viewer));
+            if (visible == bar.getPlayers().contains(viewer)) continue;
+            if (visible) bar.addPlayer(viewer);
+            else bar.removePlayer(viewer);
+            LOGGER.debug("Broodmother {} boss bar visible={} player={} creative={} spectator={} noAI={}",
+                    getId(), visible, viewer.getUUID(), viewer.isCreative(), viewer.isSpectator(), isNoAi());
+        }
+    }
+
+    @Override
     public void tick() {
         if (!level().isClientSide && (rejected || !BroodConfig.ENABLED.get())) {
             discard();
@@ -225,7 +263,7 @@ public final class ForestBroodmother extends Monster {
         if (action() == EMERGE) {
             int time = (int) elapsed(0);
             if (time == 15) playSound(SoundEvents.WOOL_BREAK, 1.5F, 0.63F);
-            if (time == 34) playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 1.22F);
+            if (time == 34) playSound(ForestSounds.BROODMOTHER_EMERGE.get(), 1.2F, 1);
             if (time >= INTRO) {
                 begin(IDLE);
                 nextWeb = tickCount + 12;
@@ -235,18 +273,13 @@ public final class ForestBroodmother extends Monster {
         }
         if (isNoAi()) {
             clearBattle();
-            return;
-        }
-        if (tickCount % 5 == 1) {
-            bar.setName(getDisplayName());
-            for (var viewer : List.copyOf(bar.getPlayers())) {
-                if (!opponent(viewer)) bar.removePlayer(viewer);
-            }
+        } else if (tickCount % 5 == 1) {
+            participants.clear();
             ServerPlayer nearest = null;
             double best = Double.MAX_VALUE;
             for (var player : server.getEntitiesOfClass(ServerPlayer.class, new AABB(home).inflate(16, 6, 16))) {
                 if (!opponent(player)) continue;
-                bar.addPlayer(player);
+                participants.add(player);
                 double distance = distanceToSqr(player) + (hasLineOfSight(player) ? 0 : 1024);
                 if (distance < best) {
                     best = distance;
@@ -256,9 +289,7 @@ public final class ForestBroodmother extends Monster {
             if (getTarget() != nearest) setTarget(nearest);
             if (nearest == null) clearBattle();
         }
-        bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
-        bar.setColor(phase() == 3 ? BossEvent.BossBarColor.RED
-                : phase() == 2 ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
+        updateBossBar();
     }
 
     @Override
@@ -289,12 +320,12 @@ public final class ForestBroodmother extends Monster {
             entityData.set(PHASE, (byte) (phase() + 1));
             rotation = phase() - 1;
             begin(MOLT);
-            playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.87F);
+            playSound(ForestSounds.BROODMOTHER_MOLT.get(), 1.2F, 1);
             return;
         }
         if (phase() > 1 && tickCount >= nextCall && swarm.size() < BroodConfig.LIMIT.get()) {
             begin(CALL);
-            playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 0.95F, 0.82F);
+            playSound(ForestSounds.BROODMOTHER_CALL.get(), 0.95F, 1);
             return;
         }
         boolean visible = hasLineOfSight(target);
@@ -311,8 +342,8 @@ public final class ForestBroodmother extends Monster {
             }
             begin(skill);
             nextSpecial = tickCount + BroodConfig.SPECIAL_DELAY.get();
-            playSound(skill == QUAKE ? SoundEvents.IRON_GOLEM_ATTACK : skill == RAZOR
-                    ? SoundEvents.TRIDENT_RETURN : SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.25F, 0.72F);
+            if (skill == QUAKE) playSound(ForestSounds.BROODMOTHER_QUAKE.get(), 1.25F, 1);
+            else playSound(skill == RAZOR ? SoundEvents.TRIDENT_RETURN : SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.25F, 0.72F);
         } else if (visible && tickCount >= nextWeb && webs.size() < 4) {
             face(target);
             begin(WEAVE);
@@ -339,10 +370,10 @@ public final class ForestBroodmother extends Monster {
             case SWEEP -> {
                 if (time == STRIKE - 2) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.3F, 0.72F);
                 if (time == STRIKE) {
-                    playSound(SoundEvents.RAVAGER_ATTACK, 1.15F, 1.28F);
+                    playSound(ForestSounds.BROODMOTHER_SWEEP.get(), 1.15F, 1);
                     playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.1F, 0.78F);
                     Vec3 front = Vec3.directionFromRotation(0, aim);
-                    for (var player : bar.getPlayers()) {
+                    for (var player : participants) {
                         Vec3 delta = player.position().subtract(position());
                         if (opponent(player) && distanceToSqr(player) <= REACH * REACH && hasLineOfSight(player)
                                 && front.dot(delta.with(Direction.Axis.Y, 0).normalize()) >= Mth.cos(SWEEP_ANGLE * Mth.DEG_TO_RAD)) {
@@ -401,7 +432,7 @@ public final class ForestBroodmother extends Monster {
             playSound(skill == QUAKE ? SoundEvents.BONE_BLOCK_BREAK : SoundEvents.AMETHYST_CLUSTER_BREAK, 1.45F, 0.75F);
         }
         if (time >= hit && time <= end) {
-            for (var player : bar.getPlayers()) {
+            for (var player : participants) {
                 if (struck.contains(player.getUUID()) || !opponent(player)
                         || !inSpecial(player.position(), skill, time) || !hasLineOfSight(player)) continue;
                 struck.add(player.getUUID());
@@ -508,7 +539,7 @@ public final class ForestBroodmother extends Monster {
         }
         // 按本场仍在巢内的参战者发放，救下两名弓手也只送一次。
         if (rescued) {
-            for (var player : bar.getPlayers()) {
+            for (var player : participants) {
                 if (player.level() == server && eligible(player, home, 16)) MosskinQuiverItem.giveTo(player);
             }
         }
@@ -516,7 +547,7 @@ public final class ForestBroodmother extends Monster {
 
     private void clearBattle() {
         if (action() != IDLE && action() != EMERGE) begin(IDLE);
-        bar.removeAllPlayers();
+        participants.clear();
         for (var child : swarm) child.discard();
         for (var archer : archers) if (!archer.isRemoved()) archer.discard();
         for (var web : webs) web.discard();
@@ -531,12 +562,15 @@ public final class ForestBroodmother extends Monster {
         if (!dead || !(level() instanceof ServerLevel server)) return;
         if (bound) BroodNests.get(server).finish(home, getUUID(), true);
         freeArchers(server);
+        bar.removeAllPlayers();
         clearBattle();
     }
 
     @Override
     public void onRemovedFromLevel() {
         if (level() instanceof ServerLevel server) {
+            bar.removeAllPlayers();
+            tracking.clear();
             clearBattle();
             if (bound && getRemovalReason() != null && getRemovalReason().shouldDestroy()) {
                 BroodNests.get(server).finish(home, getUUID(), dead);

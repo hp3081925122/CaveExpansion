@@ -2,6 +2,7 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,26 +90,42 @@ final class LanternWaystation extends Structure {
         // 结构起点早于雕刻。沿用洞室的四乘四气候采样，全部命中时洞宽恰为一。
         if (!forestStrip(context, center, Rotation.NONE, -24, 24)) return Optional.empty();
         ForestTerrain terrain = new ForestTerrain(context.seed());
-        int base = (int)Math.round(terrain.floorHeight(center.getX(), center.getZ(), 1)) + 1;
-        if (base < ForestTerrain.WATER_LINE + 3 || base > -27) return Optional.empty();
+        int base = towerBase(terrain, center);
+        if (base == Integer.MIN_VALUE) return Optional.empty();
         int turns = base <= -39 ? 3 : 2;
         int deck = base + turns * TURN_HEIGHT;
         if (!clearAbove(context, center, deck + 14)) return Optional.empty();
 
         for (Rotation rotation : Rotation.getShuffled(context.random())) {
             if (!forestStrip(context, center, rotation, 40, 56)) continue;
-            BlockPos path = center.offset(PATH_OFFSET.rotate(rotation));
-            double approach = terrain.floorHeight(path.getX(), path.getZ(), 1);
-            if (approach < ForestTerrain.WATER_LINE || Math.abs(approach - (base - 1)) > 4) continue;
+            if (!fitsArm(terrain, center, rotation, base, deck)) continue;
+            if (ForestLayout.palace(context, footprint(center, rotation).inflatedBy(3))) continue;
             BlockPos lamp = center.offset(new BlockPos(16, 0, 0).rotate(rotation));
-            if (terrain.floorHeight(lamp.getX(), lamp.getZ(), 1) > deck - 15) continue;
             BlockPos workshop = center.offset(new BlockPos(32, 0, 0).rotate(rotation));
-            if (!fitsSlope(terrain, center, workshop, base, deck)) continue;
             if (!clearAbove(context, lamp, deck + 6) || !clearAbove(context, workshop, deck + 16)) continue;
             return Optional.of(new GenerationStub(center, builder -> assemble(
                     context.structureTemplateManager(), builder, center.atY(base), rotation, turns)));
         }
         return Optional.empty();
+    }
+
+    private static BoundingBox footprint(BlockPos center, Rotation rotation) {
+        BlockPos workshop = center.offset(new BlockPos(32, 0, 0).rotate(rotation));
+        BlockPos entry = center.offset(new BlockPos(0, 0, 3).rotate(rotation));
+        return BoundingBox.encapsulatingPositions(List.of(center, workshop, entry)).orElseThrow().inflatedBy(7);
+    }
+
+    // 每个朝向单独检查工坊和入口的坡度，不让一个驿站同时占住四座吊桥的空间。
+    static boolean reserves(ForestTerrain terrain, BlockPos center, BoundingBox area) {
+        int base = towerBase(terrain, center);
+        if (base == Integer.MIN_VALUE) return false;
+        int deck = base + (base <= -39 ? 3 : 2) * TURN_HEIGHT;
+        for (Rotation rotation : Rotation.values()) {
+            var box = footprint(center, rotation);
+            if (area.intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ())
+                    && fitsArm(terrain, center, rotation, base, deck)) return true;
+        }
+        return false;
     }
 
     private static boolean forestAt(GenerationContext context, BlockPos pos) {
@@ -131,11 +148,27 @@ final class LanternWaystation extends Structure {
         return surface - ForestCavern.SURFACE_CLEARANCE > top;
     }
 
-    private static boolean fitsSlope(ForestTerrain terrain, BlockPos center, BlockPos workshop, int base, int deck) {
+    private static int towerBase(ForestTerrain terrain, BlockPos center) {
+        int base = (int)Math.round(terrain.floorHeight(center.getX(), center.getZ(), 1)) + 1;
+        if (base < ForestTerrain.WATER_LINE + 3 || base > -27) return Integer.MIN_VALUE;
         for (int dx = -6; dx <= 6; dx += 3) {
             for (int dz = -6; dz <= 6; dz += 3) {
                 double ground = terrain.floorHeight(center.getX() + dx, center.getZ() + dz, 1);
-                if (ground < ForestTerrain.WATER_LINE || Math.abs(ground - (base - 1)) > 4) return false;
+                if (ground < ForestTerrain.WATER_LINE || Math.abs(ground - (base - 1)) > 4) return Integer.MIN_VALUE;
+            }
+        }
+        return base;
+    }
+
+    private static boolean fitsArm(ForestTerrain terrain, BlockPos center, Rotation rotation, int base, int deck) {
+        BlockPos path = center.offset(PATH_OFFSET.rotate(rotation));
+        double approach = terrain.floorHeight(path.getX(), path.getZ(), 1);
+        if (approach < ForestTerrain.WATER_LINE || Math.abs(approach - (base - 1)) > 4) return false;
+        BlockPos lamp = center.offset(new BlockPos(16, 0, 0).rotate(rotation));
+        if (terrain.floorHeight(lamp.getX(), lamp.getZ(), 1) > deck - 15) return false;
+        BlockPos workshop = center.offset(new BlockPos(32, 0, 0).rotate(rotation));
+        for (int dx = -6; dx <= 6; dx += 3) {
+            for (int dz = -6; dz <= 6; dz += 3) {
                 if (terrain.floorHeight(workshop.getX() + dx, workshop.getZ() + dz, 1) > deck - 13) return false;
             }
         }

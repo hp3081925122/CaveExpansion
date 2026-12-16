@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -43,7 +42,7 @@ import static com.hp.caveexpansion.Caveexpansion.ENCHANTED_FRUIT;
 import static com.hp.caveexpansion.Caveexpansion.FRUIT;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-public final class WaystationKeeper extends AbstractVillager implements RangedAttackMob {
+public final class WaystationKeeper extends ForestMerchant implements RangedAttackMob {
     private static final TagKey<Structure> VILLAGE_MAPS = TagKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_mosslight_village_maps"));
     private static final String VILLAGE_MARKER = MOD_ID + ":mosslight_village";

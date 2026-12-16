@@ -17,8 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class EchoDetectorItem extends Item {
-    static final int RANGE = 24;
-    static final int DURATION = 80;
+    static final int RANGE = 64;
+    static final int DURATION = 200;
     private static final int COOLDOWN = 300;
 
     EchoDetectorItem(Properties properties) {
