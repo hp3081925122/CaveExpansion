@@ -2,12 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "caveexpansion:item/starfruit"
-  },
-  "display": {
-    "firstperson_righthand": {
-      "rotation": [0, -64, 16],
-      "translation": [1.4, 3.4, -1.85],
-      "scale": [0.42, 0.42, 0.42]
-    }
   }
 }

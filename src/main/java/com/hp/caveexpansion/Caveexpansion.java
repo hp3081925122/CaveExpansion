@@ -7,8 +7,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
@@ -73,7 +75,11 @@ public final class Caveexpansion {
     }
 
     public Caveexpansion(IEventBus bus) {
-        BLOCKS.getEntries().forEach(block -> ITEMS.registerSimpleBlockItem(block));
+        for (var block : BLOCKS.getEntries()) {
+            var properties = new Item.Properties();
+            if (block == FRUIT) properties.food(Foods.GLOW_BERRIES);
+            ITEMS.registerSimpleBlockItem(block, properties);
+        }
         BLOCKS.register(bus);
         ITEMS.register(bus);
         PARTICLES.register(bus);
@@ -97,7 +103,11 @@ public final class Caveexpansion {
 
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
-            ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+            for (var block : BLOCKS.getEntries()) {
+                if (block != FRUIT) event.accept(block.get());
+            }
+        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(FRUIT.get());
         }
     }
 }
