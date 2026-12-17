@@ -50,7 +50,6 @@ final class StructureTestStick extends Item {
             new Stop("ancient_tree_courtyard", -911, -38, 856, -90),
             new Stop("broken_lift", -637, -40, 1384, -90),
             new Stop("logging_camp", -2344, -41, 1362, 0),
-            new Stop("starsilver_obelisk", 611, -25, -472, -90),
             new Stop("forest_watchtower", 596, -44, 759, -76),
             new Stop("starroot_skylight", 602, 69, 879, 164),
             new Stop("mosslight_mine", 637, -33, 924, 129),

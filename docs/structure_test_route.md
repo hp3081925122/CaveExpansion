@@ -6,9 +6,11 @@
 /give @s caveexpansion:structure_test_stick
 ```
 
-手持木棍右键空气或方块，每次前进一站，冷却半秒。第 29 站之后回到第 1 站。进度保存在物品上，悬停查看下一站，换一根新木棍即可从头开始。右键方块会优先传送，要开箱请先切换物品。
+手持木棍右键空气或方块，每次前进一站，冷却半秒。第 28 站之后回到第 1 站。进度保存在物品上，悬停查看下一站，换一根新木棍即可从头开始。右键方块会优先传送，要开箱请先切换物品。
 
 下表按巡游顺序列出每种结构的一处落脚点。传送到方块水平中心，朝向建筑。星银古殿的落点距离地龙约 12 格。旧版已生成的区块、修改世界生成的数据包或其他模组可能改变地形和结构位置。木棍会优先检查原落点，受阻时在附近找可站立的位置，失败时保留进度。
+
+遗迹生成组调整后，新区块的第 11 站和第 24 站可能与表中不同。可用 `/locate structure caveexpansion:broken_arch` 和 `/locate structure caveexpansion:buried_cemetery` 分别定位残破石拱门和地下墓园。
 
 | 站次 | 结构 | 结构 ID | 传送指令 |
 | ---: | --- | --- | --- |
@@ -28,16 +30,15 @@
 | 14 | 古树庭院 | `caveexpansion:ancient_tree_courtyard` | `/tp @s -910.5 -38 856.5 -90 0` |
 | 15 | 废弃升降机 | `caveexpansion:broken_lift` | `/tp @s -636.5 -40 1384.5 -90 0` |
 | 16 | 伐木营地 | `caveexpansion:logging_camp` | `/tp @s -2343.5 -41 1362.5 0 0` |
-| 17 | 星银方尖碑 | `caveexpansion:starsilver_obelisk` | `/tp @s 611.5 -25 -471.5 -90 0` |
-| 18 | 林间哨塔 | `caveexpansion:forest_watchtower` | `/tp @s 596.5 -44 759.5 -76 0` |
-| 19 | 星根天井 | `caveexpansion:starroot_skylight` | `/tp @s 602.5 69 879.5 164 0` |
-| 20 | 苔灯矿井 | `caveexpansion:mosslight_mine` | `/tp @s 637.5 -33 924.5 129 0` |
-| 21 | 被侵蚀的村舍 | `caveexpansion:infested_cottage` | `/tp @s 984.5 -45 786.5 0 0` |
-| 22 | 腐木伐木场 | `caveexpansion:rotwood_lumberyard` | `/tp @s 1137.5 -39 696.5 -90 0` |
-| 23 | 废弃探险营地 | `caveexpansion:abandoned_camp` | `/tp @s 1416.5 -39 483.5 0 0` |
-| 24 | 荧湖渔屋 | `caveexpansion:glowlake_fishery` | `/tp @s 1304.5 -46 1037.5 180 0` |
-| 25 | 地下墓园 | `caveexpansion:buried_cemetery` | `/tp @s 705.5 -32 2344.5 -90 0` |
-| 26 | 独立牧场 | `caveexpansion:mosskin_ranch` | `/tp @s 1713.5 -42 2935.5 -82 0` |
-| 27 | 沉没神殿 | `caveexpansion:sunken_temple` | `/tp @s 1712.5 -42 3000.5 90 0` |
-| 28 | 荧湖沉船 | `caveexpansion:glowlake_wreck` | `/tp @s 2364.5 -46 -1656.5 76 0` |
-| 29 | 巨型虫巢 | `caveexpansion:giant_insect_nest` | `/tp @s 1972.5 -35 -1335.5 90 0` |
+| 17 | 林间哨塔 | `caveexpansion:forest_watchtower` | `/tp @s 596.5 -44 759.5 -76 0` |
+| 18 | 星根天井 | `caveexpansion:starroot_skylight` | `/tp @s 602.5 69 879.5 164 0` |
+| 19 | 苔灯矿井 | `caveexpansion:mosslight_mine` | `/tp @s 637.5 -33 924.5 129 0` |
+| 20 | 被侵蚀的村舍 | `caveexpansion:infested_cottage` | `/tp @s 984.5 -45 786.5 0 0` |
+| 21 | 腐木伐木场 | `caveexpansion:rotwood_lumberyard` | `/tp @s 1137.5 -39 696.5 -90 0` |
+| 22 | 废弃探险营地 | `caveexpansion:abandoned_camp` | `/tp @s 1416.5 -39 483.5 0 0` |
+| 23 | 荧湖渔屋 | `caveexpansion:glowlake_fishery` | `/tp @s 1304.5 -46 1037.5 180 0` |
+| 24 | 地下墓园 | `caveexpansion:buried_cemetery` | `/tp @s 705.5 -32 2344.5 -90 0` |
+| 25 | 独立牧场 | `caveexpansion:mosskin_ranch` | `/tp @s 1713.5 -42 2935.5 -82 0` |
+| 26 | 沉没神殿 | `caveexpansion:sunken_temple` | `/tp @s 1712.5 -42 3000.5 90 0` |
+| 27 | 荧湖沉船 | `caveexpansion:glowlake_wreck` | `/tp @s 2364.5 -46 -1656.5 76 0` |
+| 28 | 巨型虫巢 | `caveexpansion:giant_insect_nest` | `/tp @s 1972.5 -35 -1335.5 90 0` |
