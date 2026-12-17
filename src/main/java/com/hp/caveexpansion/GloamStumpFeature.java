@@ -11,6 +11,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
@@ -45,6 +46,8 @@ final class GloamStumpFeature extends FloorFeature {
         }
         Frame frame = new Frame(ground.atY(deck),front,front.getClockWise());
         Plan plan = new Plan();
+        BlockState bark = LOG.get().defaultBlockState();
+        BlockState rotten = DECAYED.get().defaultBlockState();
         double phase = random.nextDouble()*Math.PI*2;
         for (int x = -7; x <= 7; x++) {
             for (int z = -7; z <= 7; z++) {
@@ -66,11 +69,15 @@ final class GloamStumpFeature extends FloorFeature {
                     top = (int)Math.floor(3.5*Math.cos(6*angle) - (radius-5.5));
                 }
                 if (entry && z >= 6) continue;
+                BlockState grain = null;
                 for (int y = base.getY()-deck+1; y <= top; y++) {
                     if (entry && y > 0 && y <= 4) continue;
                     if (y == 0 && inside && x*x+z*z <= 2) plan.add(col,Blocks.MOSS_BLOCK);
                     else if (y == 0 && entry) plan.add(col,GLOAM_PLANKS.get());
-                    else plan.add(col.above(y),random.nextInt(4)==0 ? LOG.get() : DECAYED.get());
+                    else {
+                        grain = nextLog(random, grain, bark, rotten);
+                        plan.add(col.above(y),grain);
+                    }
                 }
                 if (wall && !inside && !entry && random.nextInt(3)==0) plan.add(col.above(top+1),Blocks.MOSS_CARPET);
                 if (inside) {

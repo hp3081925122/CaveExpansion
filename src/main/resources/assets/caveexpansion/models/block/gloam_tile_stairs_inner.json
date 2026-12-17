@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "caveexpansion:block/gloam_tiles",
+    "side": "caveexpansion:block/gloam_tiles",
+    "top": "caveexpansion:block/gloam_tiles"
+  }
+}

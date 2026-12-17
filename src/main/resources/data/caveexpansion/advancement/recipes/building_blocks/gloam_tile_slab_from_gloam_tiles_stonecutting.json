@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gloam_tiles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:gloam_tiles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "caveexpansion:gloam_tile_slab_from_gloam_tiles_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gloam_tiles"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "caveexpansion:gloam_tile_slab_from_gloam_tiles_stonecutting"
+    ]
+  }
+}

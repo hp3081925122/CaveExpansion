@@ -115,6 +115,12 @@ public final class Caveexpansion {
             StarfruitGarlandBlock::new, () -> Properties.of().noCollision().noOcclusion().strength(0.3F).sound(SoundType.CAVE_VINES).lightLevel(state -> 12));
     public static final DeferredBlock<LanternBlock> STARFRUIT_LANTERN = BLOCKS.registerBlock("starfruit_lantern",
             LanternBlock::new, () -> Properties.ofFullCopy(Blocks.LANTERN).lightLevel(state -> 15));
+    public static final DeferredBlock<Block> GLOAM_TILES = BLOCKS.registerBlock("gloam_tiles",
+            Block::new, () -> Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS));
+    public static final DeferredBlock<StairBlock> GLOAM_TILE_STAIRS = BLOCKS.registerBlock("gloam_tile_stairs",
+            p -> new StairBlock(GLOAM_TILES.get().defaultBlockState(), p), () -> Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_STAIRS));
+    public static final DeferredBlock<SlabBlock> GLOAM_TILE_SLAB = BLOCKS.registerBlock("gloam_tile_slab",
+            SlabBlock::new, () -> Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_SLAB));
     public static final DeferredBlock<Block> STARSILVER_BRICKS = BLOCKS.registerBlock("starsilver_bricks",
             Block::new, () -> Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS));
     public static final DeferredBlock<StairBlock> STARSILVER_BRICK_STAIRS = BLOCKS.registerBlock("starsilver_brick_stairs",
@@ -134,6 +140,7 @@ public final class Caveexpansion {
     public static final DeferredBlock<Block> SILK_COCOON = BLOCKS.registerBlock("silk_cocoon",
             Block::new, () -> Properties.ofFullCopy(Blocks.WHITE_WOOL));
     private static final java.util.List<DeferredBlock<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
+            GLOAM_TILES, GLOAM_TILE_STAIRS, GLOAM_TILE_SLAB,
             STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
             CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
             INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);

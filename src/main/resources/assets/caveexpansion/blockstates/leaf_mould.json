@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "caveexpansion:block/leaf_mould"
-    }
+    "": [
+      {"model": "caveexpansion:block/leaf_mould"},
+      {"model": "caveexpansion:block/leaf_mould", "y": 90},
+      {"model": "caveexpansion:block/leaf_mould", "y": 180},
+      {"model": "caveexpansion:block/leaf_mould", "y": 270}
+    ]
   }
 }
