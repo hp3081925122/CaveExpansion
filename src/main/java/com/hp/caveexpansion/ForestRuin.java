@@ -39,7 +39,6 @@ final class ForestRuin extends Structure {
         GLOWLAKE_WRECK("glowlake_wreck", 8, 4, 13, SiteGroup.LAKE),
         BROKEN_LIFT("broken_lift", 5, 5, 19, SiteGroup.REMAINS),
         BROKEN_ARCH("broken_arch", 3, 6, 10, SiteGroup.RELICS),
-        STARSILVER_OBELISK("starsilver_obelisk", 4, 4, 16, SiteGroup.RELICS),
         SUNKEN_TEMPLE("sunken_temple", 15, 15, 18, SiteGroup.LAKE),
         BURIED_CEMETERY("buried_cemetery", 12, 13, 10, SiteGroup.RELICS),
         STARSILVER_PALACE("starsilver_palace", 22, 22, 22, SiteGroup.PALACE);

@@ -14,8 +14,11 @@ final class BoughMonkeyRenderer extends MobRenderer<BoughMonkey, BoughMonkeyMode
     private static final Identifier BODY = Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/bough_monkey.png");
     private static final Identifier GLOW = Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/bough_monkey_glowmask.png");
 
+    private static final float SIZE_MULTIPLIER = 1.125F;
+    private static final float MODEL_SCALE = 0.8F * SIZE_MULTIPLIER;
+
     BoughMonkeyRenderer(EntityRendererProvider.Context context) {
-        super(context, new BoughMonkeyModel(context.bakeLayer(ForestRenderers.BOUGH_MONKEY)), 0.28F);
+        super(context, new BoughMonkeyModel(context.bakeLayer(ForestRenderers.BOUGH_MONKEY)), 0.28F * SIZE_MULTIPLIER);
         addLayer(new CanopyGlowLayer<>(this, GLOW));
         addLayer(new ForagedItemLayer<>(this, getModel().root().getChild("body"), 0.0F, 0.0F, 0.58F, "snack"));
     }
@@ -44,6 +47,8 @@ final class BoughMonkeyRenderer extends MobRenderer<BoughMonkey, BoughMonkeyMode
 
     @Override
     protected void scale(BoughMonkeyModel.State state, PoseStack pose) {
-        pose.scale(0.8F, 0.8F, 0.8F);
+        // 倒挂时以碰撞箱上沿为支点，随翻身进度下移模型，保持脚底贴住枝叶。
+        pose.translate(0, 0.94F * (SIZE_MULTIPLIER - 1.0F) * state.hanging, 0);
+        pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
     }
 }

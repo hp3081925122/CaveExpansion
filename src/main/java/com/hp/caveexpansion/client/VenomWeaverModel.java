@@ -44,12 +44,13 @@ final class VenomWeaverModel extends EntityModel<VenomWeaverModel.State> {
     static LayerDefinition layer() {
         MeshDefinition mesh = new MeshDefinition();
         var root = mesh.getRoot();
+        // 胸甲与毒囊略微下移，避免与下颌、腹甲的底面重叠闪烁。
         var body = root.addOrReplaceChild("body", CubeListBuilder.create()
-                .texOffs(56, 0).addBox(-5, -4, -5, 10, 8, 10), PartPose.offset(0, 14.4F, 0));
+                .texOffs(56, 0).addBox(-5, -3.875F, -5, 10, 8, 10), PartPose.offset(0, 14.4F, 0));
         body.addOrReplaceChild("sac", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-7, -6, -1, 14, 12, 14)
                 .texOffs(78, 27).addBox(-5, -7.2F, 1, 10, 3, 10)
-                .texOffs(92, 44).addBox(-3, 1, 10.5F, 6, 5, 5), PartPose.offsetAndRotation(0, -1.3F, 4, 9 * DEG_TO_RAD, 0, 0));
+                .texOffs(92, 44).addBox(-3, 1.25F, 10.5F, 6, 5, 5), PartPose.offsetAndRotation(0, -1.3F, 4, 9 * DEG_TO_RAD, 0, 0));
         var head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 27).addBox(-6, -4, -7, 12, 8, 8)
                 .texOffs(42, 28).addBox(-5, -5.5F, -7.35F, 10, 3, 7), PartPose.offset(0, 0, -4));
