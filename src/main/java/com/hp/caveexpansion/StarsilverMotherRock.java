@@ -1,6 +1,5 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.material.Fluids;
 import static com.hp.caveexpansion.StarvineSilver.*;
 
 final class StarsilverMotherRock extends AmethystBlock {
-    private static final MapCodec<StarsilverMotherRock> CODEC = simpleCodec(StarsilverMotherRock::new);
     private static final Direction[] SIDES = Direction.values();
 
     StarsilverMotherRock(Properties properties) {
@@ -22,12 +20,7 @@ final class StarsilverMotherRock extends AmethystBlock {
     }
 
     @Override
-    public MapCodec<StarsilverMotherRock> codec() {
-        return CODEC;
-    }
-
-    @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(BuddingAmethystBlock.GROWTH_CHANCE) != 0) return;
         Direction side = SIDES[random.nextInt(SIDES.length)];
         BlockPos target = pos.relative(side);

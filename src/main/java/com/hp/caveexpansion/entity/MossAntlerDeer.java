@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -41,11 +44,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.IShearable;
+import net.minecraftforge.common.IForgeShearable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-public final class MossAntlerDeer extends Animal implements IShearable {
+public final class MossAntlerDeer extends Animal implements IForgeShearable {
     private static final EntityDataAccessor<Integer> BROWSES_LEFT =
             SynchedEntityData.defineId(MossAntlerDeer.class, EntityDataSerializers.INT);
     private static final byte CALM = 0, GRAZE = 1, ALERT = 2, FLEE = 3;
@@ -58,11 +61,12 @@ public final class MossAntlerDeer extends Animal implements IShearable {
 
     public MossAntlerDeer(EntityType<? extends MossAntlerDeer> type, Level level) {
         super(type, level);
+        setMaxUpStep(1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 22).add(Attributes.MOVEMENT_SPEED, 0.255)
-                .add(Attributes.FOLLOW_RANGE, 20).add(Attributes.STEP_HEIGHT, 1);
+                .add(Attributes.FOLLOW_RANGE, 20);
     }
 
     private static boolean pasture(BlockState state) {
@@ -72,15 +76,15 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     public static boolean canSpawn(EntityType<MossAntlerDeer> type, LevelAccessor level, MobSpawnType reason,
                                    BlockPos pos, RandomSource random) {
         if (!level.getBiome(pos).is(FOREST) || !pasture(level.getBlockState(pos.below()))) return false;
-        var box = type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        var box = type.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         return level.noCollision(box.inflate(0.18, 0, 0.18).expandTowards(0, 0.65, 0))
                 && !level.containsAnyLiquid(box);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                         SpawnGroupData data) {
-        return super.finalizeSpawn(level, difficulty, reason, data == null ? new AgeableMobGroupData(0.25F) : data);
+                                         SpawnGroupData data, CompoundTag tag) {
+        return super.finalizeSpawn(level, difficulty, reason, data == null ? new AgeableMobGroupData(0.25F) : data, tag);
     }
 
     @Override
@@ -103,7 +107,7 @@ public final class MossAntlerDeer extends Animal implements IShearable {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new EscapeGoal());
         goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(3, new TemptGoal(this, 1.05, this::isFood, false));
+        goalSelector.addGoal(3, new TemptGoal(this, 1.05, Ingredient.of(FRUIT.get()), false));
         goalSelector.addGoal(4, new FollowParentGoal(this, 1.16));
         goalSelector.addGoal(5, new RegroupGoal());
         goalSelector.addGoal(6, new BrowseGoal());
@@ -113,10 +117,10 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(POSTURE, CALM);
-        data.define(BROWSES_LEFT, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(POSTURE, CALM);
+        this.entityData.define(BROWSES_LEFT, 0);
     }
 
     public boolean mossy() {
@@ -124,13 +128,13 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     }
 
     @Override
-    public boolean isShearable(Player player, ItemStack tool, Level level, BlockPos pos) {
+    public boolean isShearable(ItemStack tool, Level level, BlockPos pos) {
         return isAlive() && mossy();
     }
 
     @Override
-    public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
-        if (level.isClientSide || !isShearable(player, tool, level, pos)) return List.of();
+    public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos, int fortune) {
+        if (level.isClientSide || !isShearable(tool, level, pos)) return List.of();
         entityData.set(BROWSES_LEFT, 3);
         playSound(SoundEvents.MOOSHROOM_SHEAR, 0.7F, 1.15F);
         return List.of(new ItemStack(ForestMobs.ANTLER_MOSS.get(), 1 + random.nextInt(3)));
@@ -335,4 +339,9 @@ public final class MossAntlerDeer extends Animal implements IShearable {
 
     @Override
     protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return isBaby() ? 1.51F * 0.5F : 1.51F;
+    }
 }

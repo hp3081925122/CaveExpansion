@@ -6,17 +6,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.CustomSpawner;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.event.level.ModifyCustomSpawnersEvent;
+import net.minecraftforge.event.TickEvent;
 import org.slf4j.Logger;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class ForestFloorSpawner implements CustomSpawner {
+final class ForestFloorSpawner {
     private static final Logger LOGGER = LogUtils.getLogger();
     // 树冠与洞底有高度差，刚补出的动物可能已在原版 32 格保留范围外。
     static final int KEEP_DISTANCE_SQUARED = 64 * 64;
@@ -25,15 +25,16 @@ final class ForestFloorSpawner implements CustomSpawner {
     private static final int MONKEY_LIMIT = 7;
     private static final int DEER_LIMIT = 4;
 
-    static void attach(ModifyCustomSpawnersEvent event) {
-        if (event.getLevel().dimension() == Level.OVERWORLD) event.addCustomSpawner(new ForestFloorSpawner());
+    static void onLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
+        if (level.dimension() != Level.OVERWORLD) return;
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+        if (!level.getServer().isSpawningAnimals()) return;
+        tick(level);
     }
 
     // 地表动物经常已经占满原版名额。树冠与洞底共用已加载的列，分别补充。
-    // 游戏规则由区块管理器在调用自定义生成器前检查，组内选点、权重、碰撞和事件仍走原版流程。
-    @Override
-    public int tick(ServerLevel level, boolean hostile, boolean friendly) {
-        if (!friendly) return 0;
+    private static int tick(ServerLevel level) {
         long now = level.getGameTime();
         if (now % 10 != 0) return 0;
         int total = 0;
@@ -45,7 +46,7 @@ final class ForestFloorSpawner implements CustomSpawner {
         return total;
     }
 
-    private int populate(ServerLevel level, ServerPlayer player) {
+    private static int populate(ServerLevel level, ServerPlayer player) {
         var nearby = player.getBoundingBox().inflate(72);
         int tuftails = TUFTAIL_LIMIT - level.getEntitiesOfClass(Tuftail.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
         int crabs = CRAB_LIMIT - level.getEntitiesOfClass(ParasolCrab.class, nearby, mob -> !RanchGoal.livestock(mob)).size();

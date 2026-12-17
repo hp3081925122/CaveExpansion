@@ -1,14 +1,13 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.Tuftail;
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,16 +22,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.LifeEssenceItem.*;
 
 public final class LifeEssenceOre extends BaseEntityBlock {
-    private static final MapCodec<LifeEssenceOre> CODEC = simpleCodec(LifeEssenceOre::new);
-    static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
-    private static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Core>> CORE =
+    static final DeferredRegister<BlockEntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
+    private static final RegistryObject<BlockEntityType<Core>> CORE =
             ENTITIES.register("life_essence_ore", () -> BlockEntityType.Builder.of(Core::new, LIFE_ORE.get()).build(null));
     private static final int RADIUS = 16;
     public static final int WARNING_RADIUS = RADIUS + 2;
@@ -43,8 +43,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
         super(properties);
     }
 
-    @Override protected MapCodec<LifeEssenceOre> codec() { return CODEC; }
-    @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new Core(pos, state); }
 
     @Override
@@ -70,15 +69,30 @@ public final class LifeEssenceOre extends BaseEntityBlock {
 
     private static final class Core extends BlockEntity {
         private int sectionCursor;
+        private float vitality;
 
         Core(BlockPos pos, BlockState state) {
             super(CORE.get(), pos, state);
         }
 
+        @Override
+        protected void saveAdditional(CompoundTag tag) {
+            super.saveAdditional(tag);
+            if (vitality > 0F) {
+                tag.putFloat(VITALITY_TAG, vitality >= FULL - 0.0001F ? (float) FULL : vitality);
+            }
+        }
+
+        @Override
+        public void load(CompoundTag tag) {
+            super.load(tag);
+            vitality = Mth.clamp(tag.getFloat(VITALITY_TAG), 0F, FULL);
+        }
+
         static void tick(Level level, BlockPos pos, BlockState state, Core core) {
             // 按坐标错开矿石检查，封在根部岩层里也会吸取生机。
             if ((level.getGameTime() + pos.hashCode()) % INTERVAL != 0 || !(level instanceof ServerLevel server)) return;
-            float progress = core.components().getOrDefault(VITALITY.get(), 0F);
+            float progress = core.vitality;
             if (progress >= FULL) {
                 core.checkFracture(server, progress);
                 return;
@@ -95,8 +109,8 @@ public final class LifeEssenceOre extends BaseEntityBlock {
             if (total < FULL && core.witherLog(server, pos)) total = Math.min(FULL, total + 1);
             core.checkFracture(server, total);
             if (total <= progress || core.isRemoved()) return;
-            // 方块实体保存组件，采矿掉落表只把生机进度复制给精华。
-            core.setComponents(DataComponentMap.builder().addAll(core.components()).set(VITALITY.get(), total).build());
+            // 方块实体保存生机进度 NBT，采矿掉落表通过 copy_nbt 复制给生命精华。
+            core.vitality = total >= FULL - 0.0001F ? (float) FULL : total;
             core.setChanged();
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y, center.z, 4, 0.42, 0.42, 0.42, 0);
         }

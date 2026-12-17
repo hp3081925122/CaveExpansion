@@ -5,9 +5,7 @@ import com.hp.caveexpansion.entity.Mosskin;
 import com.hp.caveexpansion.entity.RanchGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -25,7 +23,7 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
@@ -39,7 +37,7 @@ final class MosslightPiece extends TemplateStructurePiece {
                         : new BlockPos((i % 3 - 1) * 16, 0, (i / 3 - 1) * 16).rotate(rotation);
                 BlockPos corner = StructureTemplate.getZeroPositionWithTransform(origin.offset(offset),
                         Mirror.NONE, rotation, 16, 16);
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MOD_ID, folder + "/" + sections[i]);
+                ResourceLocation id = new ResourceLocation(MOD_ID, folder + "/" + sections[i]);
                 builder.addPiece(new MosslightPiece(type, context.structureTemplateManager(), id, corner, rotation));
             }
         });
@@ -55,7 +53,7 @@ final class MosslightPiece extends TemplateStructurePiece {
 
     private static StructurePlaceSettings settings(Rotation rotation) {
         return new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+                .setKeepLiquids(false);
     }
 
     @Override
@@ -81,8 +79,7 @@ final class MosslightPiece extends TemplateStructurePiece {
                 level.setBlock(pos, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (level.getBlockEntity(pos) instanceof BrushableBlockEntity dust) {
                     String table = lit ? "archaeology/grave_seal" : "archaeology/grave_offering";
-                    dust.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
-                            ResourceLocation.fromNamespaceAndPath(MOD_ID, table)), seed ^ pos.asLong());
+                    dust.setLootTable(new ResourceLocation(MOD_ID, table), seed ^ pos.asLong());
                 }
             }
             return;
@@ -168,7 +165,7 @@ final class MosslightPiece extends TemplateStructurePiece {
         Block space = "ranch_loach".equals(name) || "lake_loach".equals(name) ? Blocks.WATER : Blocks.CAVE_AIR;
         level.setBlock(pos, space.defaultBlockState(), Block.UPDATE_CLIENTS);
         resident.moveTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
-        EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        ForgeEventFactory.onFinalizeSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, null);
         level.addFreshEntityWithPassengers(resident);
     }
 

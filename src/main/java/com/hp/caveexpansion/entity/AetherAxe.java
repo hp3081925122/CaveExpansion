@@ -2,6 +2,7 @@ package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
+import com.hp.caveexpansion.CaveNetwork;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,11 +17,11 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class AetherAxe extends ThrowableItemProjectile {
     static final int SLOW_TICKS = 40;
@@ -42,9 +43,9 @@ public final class AetherAxe extends ThrowableItemProjectile {
     }
 
     @Override protected Item getDefaultItem() { return AetherAmber.MANDIBLE.get(); }
-    @Override public ItemStack getWeaponItem() { return getItem(); }
-    @Override protected double getDefaultGravity() { return 0; }
-    @Override public boolean canUsePortal(boolean forced) { return false; }
+    public ItemStack getWeaponItem() { return getItem(); }
+    @Override protected float getGravity() { return 0; }
+    @Override public boolean canChangeDimensions() { return false; }
 
     @Override
     protected boolean canHitEntity(Entity entity) {
@@ -66,11 +67,20 @@ public final class AetherAxe extends ThrowableItemProjectile {
             var box = target.getBoundingBox();
             point = box.clip(position(), position().add(getDeltaMovement())).orElse(box.getCenter());
             var source = damageSources().thrown(this, owner);
-            float power = EnchantmentHelper.modifyDamage(server, getItem(), target, source, damage);
+            float power = damage + EnchantmentHelper.getDamageBonus(getItem(), target.getMobType());
             if (target.hurt(source, power)) {
                 bite = true;
                 owner.setLastHurtMob(target);
-                EnchantmentHelper.doPostAttackEffectsWithItemSource(server, target, source, getItem());
+                EnchantmentHelper.doPostHurtEffects(target, owner);
+                EnchantmentHelper.doPostDamageEffects(owner, target);
+                int fire = EnchantmentHelper.getTagEnchantmentLevel(Enchantments.FIRE_ASPECT, getItem());
+                if (fire > 0 && target.isAlive()) target.setSecondsOnFire(fire * 4);
+                int knockback = EnchantmentHelper.getTagEnchantmentLevel(Enchantments.KNOCKBACK, getItem());
+                if (knockback > 0 && target.isAlive()) {
+                    Vec3 dir = getDeltaMovement();
+                    double len = dir.horizontalDistance();
+                    if (len > 1.0E-4) target.knockback(knockback * 0.5, -dir.x / len, -dir.z / len);
+                }
                 if (target.isAlive()) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS), owner);
                 }
@@ -79,7 +89,7 @@ public final class AetherAxe extends ThrowableItemProjectile {
         server.playSound(null, point.x, point.y, point.z, bite ? ForestSounds.BEETLE_CLAMP.get() : SoundEvents.WOOD_HIT,
                 SoundSource.PLAYERS, 0.9F, bite ? 1.22F : 0.85F);
         // 即使命中发生在生成的第一刻，附近玩家也能独立收到落点和表现类型。
-        PacketDistributor.sendToPlayersNear(server, null, point.x, point.y, point.z, 64,
+        CaveNetwork.sendToNear(server, point.x, point.y, point.z, 64,
                 new AmberMotion.AxeImpact(point.x, point.y, point.z, bite));
         discard();
     }

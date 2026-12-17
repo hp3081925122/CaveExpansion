@@ -13,8 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class WaystationKeeperRenderer extends HumanoidMobRenderer<WaystationKeeper, WaystationKeeperModel> {
-    private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/waystation_keeper.png");
-    private static final ResourceLocation LIGHTS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/waystation_keeper_glowmask.png");
+    private static final ResourceLocation SKIN = new ResourceLocation(MOD_ID, "textures/entity/waystation_keeper.png");
+    private static final ResourceLocation LIGHTS = new ResourceLocation(MOD_ID, "textures/entity/waystation_keeper_glowmask.png");
 
     WaystationKeeperRenderer(EntityRendererProvider.Context context) {
         super(context, new WaystationKeeperModel(context.bakeLayer(ForestRenderers.WAYSTATION_KEEPER)), 0.42F);
@@ -36,7 +36,7 @@ final class WaystationKeeperRenderer extends HumanoidMobRenderer<WaystationKeepe
                            float stride, float amount, float partialTick, float age, float yaw, float pitch) {
             if (keeper.isInvisible()) return;
             getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(LIGHTS)),
-                    LightTexture.FULL_BRIGHT, getOverlayCoords(keeper, 0));
+                    LightTexture.FULL_BRIGHT, getOverlayCoords(keeper, 0), 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

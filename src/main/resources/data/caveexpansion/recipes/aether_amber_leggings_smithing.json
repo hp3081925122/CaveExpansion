@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "caveexpansion:aether_amber_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "caveexpansion:starvine_silver_leggings"
+  },
+  "addition": {
+    "item": "caveexpansion:aether_amber_ingot"
+  },
+  "result": {
+    "item": "caveexpansion:aether_amber_leggings",
+    "count": 1
+  }
+}

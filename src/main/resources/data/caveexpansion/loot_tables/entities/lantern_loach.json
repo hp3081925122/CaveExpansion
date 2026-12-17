@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "caveexpansion:entities/lantern_loach",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_ink_sac"
+        }
+      ]
+    }
+  ]
+}

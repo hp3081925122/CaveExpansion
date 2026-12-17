@@ -101,7 +101,7 @@ public final class TwinFurnaceMenu extends AbstractContainerMenu {
             if (result) slot.onQuickCraft(stack, original);
         } else if (canSmelt(level, stack)) {
             // 优先补充同种材料，再用另一个空膛，给第二种材料保留位置。
-            boolean matchRight = ItemStack.isSameItemSameComponents(furnace.getItem(INPUT_B), stack);
+            boolean matchRight = ItemStack.isSameItemSameTags(furnace.getItem(INPUT_B), stack);
             int first = matchRight ? INPUT_B : INPUT_A;
             int second = matchRight ? INPUT_A : INPUT_B;
             moveItemStackTo(stack, first, first + 1, false);

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class BroodCameraMixin {
     @Shadow private boolean detached;
     @Shadow protected abstract void setPosition(Vec3 position);
-    @Shadow protected abstract void setRotation(float yaw, float pitch, float roll);
+    @Shadow protected abstract void setRotation(float yaw, float pitch);
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void caveexpansion$intro(BlockGetter level, Entity entity, boolean thirdPerson, boolean mirror,
@@ -24,6 +24,6 @@ abstract class BroodCameraMixin {
         if (shot == null) return;
         detached = true;
         setPosition(shot.position());
-        setRotation(shot.yaw(), shot.pitch(), shot.roll());
+        setRotation(shot.yaw(), shot.pitch());
     }
 }

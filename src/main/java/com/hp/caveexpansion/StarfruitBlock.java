@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -65,22 +65,23 @@ public final class StarfruitBlock extends Block {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof MothDust)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    public InteractionResult use(BlockState state, Level level, BlockPos pos,
+                                 Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof MothDust)) return super.use(state, level, pos, player, hand, hit);
         BlockPos tip = growthTip(level, pos);
         if (tip == null || !level.mayInteract(player, tip) || !player.mayUseItemAt(tip, Direction.DOWN, stack)) {
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         if (!level.isClientSide) {
-            if (!grow(level, tip)) return ItemInteractionResult.FAIL;
-            stack.consume(1, player);
+            if (!grow(level, tip)) return InteractionResult.FAIL;
+            if (!player.getAbilities().instabuild) stack.shrink(1);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos above = pos.above();
         BlockState support = level.getBlockState(above);
         return isFruit(support) || support.is(Caveexpansion.LEAVES.get())
@@ -88,19 +89,19 @@ public final class StarfruitBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor,
-                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    public BlockState updateShape(BlockState state, Direction side, BlockState neighbor,
+                                  LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         return side == Direction.UP && !canSurvive(state, level, pos)
                 ? Blocks.AIR.defaultBlockState() : state;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return OUTLINE;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, BlockGetter context, List<Component> lines, TooltipFlag flag) {
         if (this == Caveexpansion.ENCHANTED_FRUIT.get()) {
             lines.add(Component.translatable("block.caveexpansion.enchanted_starfruit.source").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("block.caveexpansion.enchanted_starfruit.chance", ENCHANTED_PERCENT).withStyle(ChatFormatting.GOLD));
@@ -116,7 +117,7 @@ public final class StarfruitBlock extends Block {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.caveexpansion.moth_dust.source").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("item.caveexpansion.moth_dust.collect").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("item.caveexpansion.moth_dust.use").withStyle(ChatFormatting.AQUA));

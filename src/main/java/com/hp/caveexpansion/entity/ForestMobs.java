@@ -2,202 +2,225 @@ package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.FallingCrown;
 import com.hp.caveexpansion.StarfruitBlock;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
-import static net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE;
+import static net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE;
 
 public final class ForestMobs {
-    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
-    private static final DeferredRegister.Items MOB_ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    private static final DeferredRegister<Item> MOB_ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<StarMoth>> STAR_MOTH = TYPES.register("star_moth",
-            id -> EntityType.Builder.of(StarMoth::new, MobCategory.AMBIENT)
-                    .sized(0.48F, 0.37F).eyeHeight(0.19F).clientTrackingRange(6).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<BoughMonkey>> BOUGH_MONKEY = TYPES.register("bough_monkey",
-            id -> EntityType.Builder.of(BoughMonkey::new, MobCategory.CREATURE)
-                    .sized(0.62F, 0.94F).eyeHeight(0.76F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<MossAntlerDeer>> MOSS_ANTLER_DEER = TYPES.register("moss_antler_deer",
-            id -> EntityType.Builder.of(MossAntlerDeer::new, MobCategory.CREATURE)
-                    .sized(1.02F, 1.71F).eyeHeight(1.51F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<Tuftail>> TUFTAIL = TYPES.register("tuftail",
-            id -> EntityType.Builder.of(Tuftail::new, MobCategory.CREATURE)
-                    .sized(0.64F, 0.67F).eyeHeight(0.415F).clientTrackingRange(7).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<ParasolCrab>> PARASOL_CRAB = TYPES.register("parasol_crab",
-            id -> EntityType.Builder.of(ParasolCrab::new, MobCategory.CREATURE)
-                    .sized(0.94F, 0.76F).eyeHeight(0.43F).clientTrackingRange(7).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<LanternLoach>> LANTERN_LOACH = TYPES.register("lantern_loach",
-            id -> EntityType.Builder.of(LanternLoach::new, MobCategory.WATER_AMBIENT)
-                    .sized(0.55F, 0.32F).eyeHeight(0.17F).clientTrackingRange(6).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<VenomWeaver>> VENOM_WEAVER = TYPES.register("venom_weaver",
-            id -> EntityType.Builder.of(VenomWeaver::new, MobCategory.MONSTER)
-                    .sized(1.65F, 1.2F).eyeHeight(0.6F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<WeaverSpit>> WEAVER_SPIT = TYPES.register("weaver_spit",
-            id -> EntityType.Builder.<WeaverSpit>of(WeaverSpit::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.32F, 0.32F).clientTrackingRange(8).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<AnglerSpider>> ANGLER_SPIDER = TYPES.register("angler_spider",
-            id -> EntityType.Builder.of(AnglerSpider::new, MobCategory.MONSTER)
-                    .sized(0.94F, 0.72F).eyeHeight(0.36F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<GloamClimber>> GLOAM_CLIMBER = TYPES.register("gloam_climber",
-            id -> EntityType.Builder.of(GloamClimber::new, MobCategory.MONSTER)
-                    .sized(0.84F, 0.58F).eyeHeight(0.32F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<LanternTreant>> LANTERN_TREANT = TYPES.register("lantern_treant",
-            id -> EntityType.Builder.of(LanternTreant::new, MobCategory.MONSTER)
-                    .sized(1.85F, 3.45F).eyeHeight(2.72F).clientTrackingRange(10).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<RotwoodBeetle>> ROTWOOD_BEETLE = TYPES.register("rotwood_beetle",
-            id -> EntityType.Builder.of(RotwoodBeetle::new, MobCategory.MONSTER)
-                    .sized(1.75F, 1.15F).eyeHeight(0.69F).clientTrackingRange(9).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<ForestBroodmother>> BROODMOTHER = TYPES.register("forest_broodmother",
-            id -> EntityType.Builder.of(ForestBroodmother::new, MobCategory.MONSTER)
-                    .sized(2.85F, 2.55F).eyeHeight(1.45F).clientTrackingRange(10).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<Broodling>> BROODLING = TYPES.register("broodling",
-            id -> EntityType.Builder.of(Broodling::new, MobCategory.MONSTER).noSave().noSummon()
-                    .sized(0.77F, 0.5F).eyeHeight(0.36F).clientTrackingRange(7).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<BroodWeb>> BROOD_WEB = TYPES.register("brood_web",
-            id -> EntityType.Builder.<BroodWeb>of(BroodWeb::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(3.6F, 0.55F).clientTrackingRange(7).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<LanternMimic>> LANTERN_MIMIC = TYPES.register("lantern_mimic",
-            id -> EntityType.Builder.of(LanternMimic::new, MobCategory.MONSTER)
-                    .sized(0.55F, 0.8F).eyeHeight(0.28F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<EchoBat>> ECHO_BAT = TYPES.register("echo_bat",
-            id -> EntityType.Builder.of(EchoBat::new, MobCategory.MONSTER)
-                    .sized(0.82F, 0.62F).eyeHeight(0.37F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<WaystationKeeper>> WAYSTATION_KEEPER = TYPES.register("waystation_keeper",
-            id -> EntityType.Builder.of(WaystationKeeper::new, MobCategory.CREATURE)
-                    .sized(0.65F, 1.97F).eyeHeight(1.62F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<MosskinWarrior>> WARRIOR = TYPES.register("mosskin_warrior",
-            id -> EntityType.Builder.of(MosskinWarrior::new, MobCategory.CREATURE)
-                    .sized(0.77F, 1.79F).eyeHeight(1.36F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<MosskinArcher>> ARCHER = TYPES.register("mosskin_archer",
-            id -> EntityType.Builder.of(MosskinArcher::new, MobCategory.MONSTER)
-                    .sized(0.65F, 1.65F).eyeHeight(1.26F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<FreedMosskinArcher>> FREED_ARCHER = TYPES.register("freed_mosskin_archer",
-            id -> EntityType.Builder.of(FreedMosskinArcher::new, MobCategory.CREATURE)
-                    .sized(0.65F, 1.65F).eyeHeight(1.26F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<WarriorSpear>> WARRIOR_SPEAR = TYPES.register("warrior_spear",
-            id -> EntityType.Builder.<WarriorSpear>of(WarriorSpear::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.24F, 0.24F).clientTrackingRange(8).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<Mosskin>> MOSSKIN = TYPES.register("mosskin",
-            id -> EntityType.Builder.of(Mosskin::new, MobCategory.CREATURE)
-                    .sized(0.65F, 1.65F).eyeHeight(1.26F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<StarsilverGuard>> STARSILVER_GUARD = TYPES.register("starsilver_guard",
-            id -> EntityType.Builder.of(StarsilverGuard::new, MobCategory.CREATURE)
-                    .sized(1.12F, 2.25F).eyeHeight(1.87F).clientTrackingRange(8).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<StarsilverDrake>> STARSILVER_DRAKE = TYPES.register("starsilver_drake",
-            id -> EntityType.Builder.of(StarsilverDrake::new, MobCategory.MONSTER)
-                    .sized(2.75F, 2.3F).eyeHeight(1.9F).clientTrackingRange(10).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<SilkHook>> SILK_HOOK = TYPES.register("silk_hook",
-            id -> EntityType.Builder.<SilkHook>of(SilkHook::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<RotwoodPulse>> ROTWOOD_PULSE = TYPES.register("rotwood_pulse",
-            id -> EntityType.Builder.<RotwoodPulse>of(RotwoodPulse::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.1F, 0.1F).clientTrackingRange(6).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<AetherAxe>> AETHER_AXE = TYPES.register("aether_axe",
-            id -> EntityType.Builder.<AetherAxe>of(AetherAxe::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.45F, 0.45F).clientTrackingRange(6).updateInterval(1).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<FallingCrown>> FALLING_CROWN = TYPES.register("falling_crown",
-            id -> EntityType.Builder.<FallingCrown>of(FallingCrown::new, MobCategory.MISC).noSummon()
-                    .sized(1, 1).clientTrackingRange(8).updateInterval(1).build(id.toString()));
-    public static final DeferredItem<Item> ANTLER_MOSS = MOB_ITEMS.registerSimpleItem("antler_moss");
-    public static final DeferredItem<Item> AMBER_FUNGUS = MOB_ITEMS.registerSimpleItem("amber_fungus");
-    public static final DeferredItem<Item> MOTH_DUST = MOB_ITEMS.registerItem("moth_dust", StarfruitBlock.MothDust::new);
-    public static final DeferredItem<Item> AMBER_STEW = MOB_ITEMS.registerItem("amber_stew",
-            props -> new Item(props.stacksTo(16).food(net.minecraft.world.food.Foods.RABBIT_STEW)));
-    public static final DeferredItem<Item> ECHO_MEMBRANE = MOB_ITEMS.registerSimpleItem("echo_membrane");
-    public static final DeferredItem<Item> CLIMBER_PAD = MOB_ITEMS.registerSimpleItem("climber_pad");
-    public static final DeferredItem<EchoDetectorItem> ECHO_DETECTOR = MOB_ITEMS.registerItem("echo_detector", EchoDetectorItem::new);
-    public static final DeferredItem<ClimbingGlovesItem> CLIMBING_GLOVES =
-            MOB_ITEMS.registerItem("climbing_gloves", props -> new ClimbingGlovesItem(props, 1));
-    public static final DeferredItem<ClimbingGlovesItem> BROODMOTHER_SILK_GLOVES =
-            MOB_ITEMS.registerItem("broodmother_silk_gloves", props -> new ClimbingGlovesItem(props.rarity(Rarity.RARE), 2));
-    public static final DeferredItem<MosskinQuiverItem> QUIVER = MOB_ITEMS.registerItem("mosskin_quiver", MosskinQuiverItem::new);
-    public static final DeferredItem<Item> TREANT_HEART =
-            MOB_ITEMS.registerSimpleItem("treant_heart", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<AetherweaveKnotItem> AETHERWEAVE_KNOT =
-            MOB_ITEMS.registerItem("aetherweave_knot", AetherweaveKnotItem::new);
-    public static final DeferredItem<Item> ROTWOOD_PLATE = MOB_ITEMS.registerSimpleItem("rotwood_plate");
-    public static final DeferredItem<Item> BROKEN_MANDIBLE = MOB_ITEMS.registerSimpleItem("broken_mandible");
-    public static final DeferredItem<Item> VENOM_WEAVER_FANG = MOB_ITEMS.registerSimpleItem("venom_weaver_fang");
-    public static final DeferredItem<VenomSpearItem> VENOM_SPEAR = MOB_ITEMS.registerItem("venom_spear", VenomSpearItem::new);
-    public static final DeferredItem<Item> PARASITIC_CORE = MOB_ITEMS.registerSimpleItem("parasitic_core");
-    public static final DeferredItem<RotwoodMandibleItem> ROTWOOD_MANDIBLE =
-            MOB_ITEMS.registerItem("rotwood_mandible", RotwoodMandibleItem::new);
-    public static final DeferredItem<RotwoodBulwarkItem> ROTWOOD_BULWARK =
-            MOB_ITEMS.registerItem("rotwood_bulwark", RotwoodBulwarkItem::new);
-    public static final DeferredItem<Item> ANGLER_SPIDER_SILK = MOB_ITEMS.registerSimpleItem("angler_spider_silk");
-    public static final DeferredItem<Item> BROODMOTHER_SILK =
-            MOB_ITEMS.registerSimpleItem("broodmother_silk", new Item.Properties().rarity(Rarity.RARE));
-    public static final DeferredItem<SilkGrappleItem> SILK_GRAPPLE = MOB_ITEMS.registerItem("silk_grapple", SilkGrappleItem::new);
-    public static final DeferredItem<ParasiticBowItem> PARASITIC_BOW = MOB_ITEMS.registerItem("parasitic_bow", ParasiticBowItem::new);
-    public static final DeferredItem<MobBucketItem> LOACH_BUCKET = MOB_ITEMS.registerItem("lantern_loach_bucket",
-            props -> new MobBucketItem(LANTERN_LOACH.get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH,
-                    props.stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)));
+    public static final RegistryObject<EntityType<StarMoth>> STAR_MOTH = TYPES.register("star_moth",
+            () -> EntityType.Builder.of(StarMoth::new, MobCategory.AMBIENT)
+                    .sized(0.48F, 0.37F).clientTrackingRange(6).updateInterval(2).build(MOD_ID + ":star_moth"));
+    public static final RegistryObject<EntityType<BoughMonkey>> BOUGH_MONKEY = TYPES.register("bough_monkey",
+            () -> EntityType.Builder.of(BoughMonkey::new, MobCategory.CREATURE)
+                    .sized(0.62F, 0.94F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":bough_monkey"));
+    public static final RegistryObject<EntityType<MossAntlerDeer>> MOSS_ANTLER_DEER = TYPES.register("moss_antler_deer",
+            () -> EntityType.Builder.of(MossAntlerDeer::new, MobCategory.CREATURE)
+                    .sized(1.02F, 1.71F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":moss_antler_deer"));
+    public static final RegistryObject<EntityType<Tuftail>> TUFTAIL = TYPES.register("tuftail",
+            () -> EntityType.Builder.of(Tuftail::new, MobCategory.CREATURE)
+                    .sized(0.64F, 0.67F).clientTrackingRange(7).build(MOD_ID + ":tuftail"));
+    public static final RegistryObject<EntityType<ParasolCrab>> PARASOL_CRAB = TYPES.register("parasol_crab",
+            () -> EntityType.Builder.of(ParasolCrab::new, MobCategory.CREATURE)
+                    .sized(0.94F, 0.76F).clientTrackingRange(7).build(MOD_ID + ":parasol_crab"));
+    public static final RegistryObject<EntityType<LanternLoach>> LANTERN_LOACH = TYPES.register("lantern_loach",
+            () -> EntityType.Builder.of(LanternLoach::new, MobCategory.WATER_AMBIENT)
+                    .sized(0.55F, 0.32F).clientTrackingRange(6).build(MOD_ID + ":lantern_loach"));
+    public static final RegistryObject<EntityType<VenomWeaver>> VENOM_WEAVER = TYPES.register("venom_weaver",
+            () -> EntityType.Builder.of(VenomWeaver::new, MobCategory.MONSTER)
+                    .sized(1.65F, 1.2F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":venom_weaver"));
+    public static final RegistryObject<EntityType<WeaverSpit>> WEAVER_SPIT = TYPES.register("weaver_spit",
+            () -> EntityType.Builder.<WeaverSpit>of(WeaverSpit::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.32F, 0.32F).clientTrackingRange(8).updateInterval(1).build(MOD_ID + ":weaver_spit"));
+    public static final RegistryObject<EntityType<AnglerSpider>> ANGLER_SPIDER = TYPES.register("angler_spider",
+            () -> EntityType.Builder.of(AnglerSpider::new, MobCategory.MONSTER)
+                    .sized(0.94F, 0.72F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":angler_spider"));
+    public static final RegistryObject<EntityType<GloamClimber>> GLOAM_CLIMBER = TYPES.register("gloam_climber",
+            () -> EntityType.Builder.of(GloamClimber::new, MobCategory.MONSTER)
+                    .sized(0.84F, 0.58F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":gloam_climber"));
+    public static final RegistryObject<EntityType<LanternTreant>> LANTERN_TREANT = TYPES.register("lantern_treant",
+            () -> EntityType.Builder.of(LanternTreant::new, MobCategory.MONSTER)
+                    .sized(1.85F, 3.45F).clientTrackingRange(10).updateInterval(2).build(MOD_ID + ":lantern_treant"));
+    public static final RegistryObject<EntityType<RotwoodBeetle>> ROTWOOD_BEETLE = TYPES.register("rotwood_beetle",
+            () -> EntityType.Builder.of(RotwoodBeetle::new, MobCategory.MONSTER)
+                    .sized(1.75F, 1.15F).clientTrackingRange(9).updateInterval(1).build(MOD_ID + ":rotwood_beetle"));
+    public static final RegistryObject<EntityType<ForestBroodmother>> BROODMOTHER = TYPES.register("forest_broodmother",
+            () -> EntityType.Builder.of(ForestBroodmother::new, MobCategory.MONSTER)
+                    .sized(2.85F, 2.55F).clientTrackingRange(10).updateInterval(1).build(MOD_ID + ":forest_broodmother"));
+    public static final RegistryObject<EntityType<Broodling>> BROODLING = TYPES.register("broodling",
+            () -> EntityType.Builder.of(Broodling::new, MobCategory.MONSTER).noSave().noSummon()
+                    .sized(0.77F, 0.5F).clientTrackingRange(7).build(MOD_ID + ":broodling"));
+    public static final RegistryObject<EntityType<BroodWeb>> BROOD_WEB = TYPES.register("brood_web",
+            () -> EntityType.Builder.<BroodWeb>of(BroodWeb::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(3.6F, 0.55F).clientTrackingRange(7).build(MOD_ID + ":brood_web"));
+    public static final RegistryObject<EntityType<LanternMimic>> LANTERN_MIMIC = TYPES.register("lantern_mimic",
+            () -> EntityType.Builder.of(LanternMimic::new, MobCategory.MONSTER)
+                    .sized(0.55F, 0.8F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":lantern_mimic"));
+    public static final RegistryObject<EntityType<EchoBat>> ECHO_BAT = TYPES.register("echo_bat",
+            () -> EntityType.Builder.of(EchoBat::new, MobCategory.MONSTER)
+                    .sized(0.902F, 0.682F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":echo_bat"));
+    public static final RegistryObject<EntityType<WaystationKeeper>> WAYSTATION_KEEPER = TYPES.register("waystation_keeper",
+            () -> EntityType.Builder.of(WaystationKeeper::new, MobCategory.CREATURE)
+                    .sized(0.65F, 1.97F).clientTrackingRange(8).build(MOD_ID + ":waystation_keeper"));
+    public static final RegistryObject<EntityType<MosskinWarrior>> WARRIOR = TYPES.register("mosskin_warrior",
+            () -> EntityType.Builder.of(MosskinWarrior::new, MobCategory.CREATURE)
+                    .sized(0.77F, 1.79F).clientTrackingRange(8).build(MOD_ID + ":mosskin_warrior"));
+    public static final RegistryObject<EntityType<MosskinArcher>> ARCHER = TYPES.register("mosskin_archer",
+            () -> EntityType.Builder.of(MosskinArcher::new, MobCategory.MONSTER)
+                    .sized(0.65F, 1.65F).clientTrackingRange(8).build(MOD_ID + ":mosskin_archer"));
+    public static final RegistryObject<EntityType<FreedMosskinArcher>> FREED_ARCHER = TYPES.register("freed_mosskin_archer",
+            () -> EntityType.Builder.of(FreedMosskinArcher::new, MobCategory.CREATURE)
+                    .sized(0.65F, 1.65F).clientTrackingRange(8).build(MOD_ID + ":freed_mosskin_archer"));
+    public static final RegistryObject<EntityType<WarriorSpear>> WARRIOR_SPEAR = TYPES.register("warrior_spear",
+            () -> EntityType.Builder.<WarriorSpear>of(WarriorSpear::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.24F, 0.24F).clientTrackingRange(8).updateInterval(1).build(MOD_ID + ":warrior_spear"));
+    public static final RegistryObject<EntityType<Mosskin>> MOSSKIN = TYPES.register("mosskin",
+            () -> EntityType.Builder.of(Mosskin::new, MobCategory.CREATURE)
+                    .sized(0.65F, 1.65F).clientTrackingRange(8).build(MOD_ID + ":mosskin"));
+    public static final RegistryObject<EntityType<StarsilverGuard>> STARSILVER_GUARD = TYPES.register("starsilver_guard",
+            () -> EntityType.Builder.of(StarsilverGuard::new, MobCategory.CREATURE)
+                    .sized(1.12F, 2.25F).clientTrackingRange(8).build(MOD_ID + ":starsilver_guard"));
+    public static final RegistryObject<EntityType<StarsilverDrake>> STARSILVER_DRAKE = TYPES.register("starsilver_drake",
+            () -> EntityType.Builder.of(StarsilverDrake::new, MobCategory.MONSTER)
+                    .sized(2.75F, 2.3F).clientTrackingRange(10).build(MOD_ID + ":starsilver_drake"));
+    public static final RegistryObject<EntityType<SilkHook>> SILK_HOOK = TYPES.register("silk_hook",
+            () -> EntityType.Builder.<SilkHook>of(SilkHook::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(1).build(MOD_ID + ":silk_hook"));
+    public static final RegistryObject<EntityType<RotwoodPulse>> ROTWOOD_PULSE = TYPES.register("rotwood_pulse",
+            () -> EntityType.Builder.<RotwoodPulse>of(RotwoodPulse::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.1F, 0.1F).clientTrackingRange(6).build(MOD_ID + ":rotwood_pulse"));
+    public static final RegistryObject<EntityType<AetherAxe>> AETHER_AXE = TYPES.register("aether_axe",
+            () -> EntityType.Builder.<AetherAxe>of(AetherAxe::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.45F, 0.45F).clientTrackingRange(6).updateInterval(1).build(MOD_ID + ":aether_axe"));
+    public static final RegistryObject<EntityType<FallingCrown>> FALLING_CROWN = TYPES.register("falling_crown",
+            () -> EntityType.Builder.<FallingCrown>of(FallingCrown::new, MobCategory.MISC).noSummon()
+                    .sized(1, 1).clientTrackingRange(8).updateInterval(1).build(MOD_ID + ":falling_crown"));
 
-    public static final DeferredItem<DeferredSpawnEggItem> STAR_MOTH_EGG = MOB_ITEMS.registerItem("star_moth_spawn_egg",
-            props -> new DeferredSpawnEggItem(STAR_MOTH, 0x24687A, 0x9DFFDD, props));
+    public static final RegistryObject<Item> ANTLER_MOSS = MOB_ITEMS.register("antler_moss", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> AMBER_FUNGUS = MOB_ITEMS.register("amber_fungus", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MOTH_DUST = MOB_ITEMS.register("moth_dust", () -> new StarfruitBlock.MothDust(new Item.Properties()));
+    // 1.20.1 堆叠 16 的碗装食物需在 finishUsingItem 单独返还空碗，避免覆盖整组堆叠。
+    public static final RegistryObject<Item> AMBER_STEW = MOB_ITEMS.register("amber_stew",
+            () -> new Item(new Item.Properties().stacksTo(16).food(Foods.RABBIT_STEW)) {
+                @Override
+                public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+                    ItemStack remaining = super.finishUsingItem(stack, level, entity);
+                    if (entity instanceof Player player && !player.getAbilities().instabuild) {
+                        ItemStack bowl = new ItemStack(Items.BOWL);
+                        if (remaining.isEmpty()) return bowl;
+                        if (!player.getInventory().add(bowl)) player.drop(bowl, false);
+                    }
+                    return remaining;
+                }
+            });
+    public static final RegistryObject<Item> ECHO_MEMBRANE = MOB_ITEMS.register("echo_membrane", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> CLIMBER_PAD = MOB_ITEMS.register("climber_pad", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<EchoDetectorItem> ECHO_DETECTOR = MOB_ITEMS.register("echo_detector",
+            () -> new EchoDetectorItem(new Item.Properties()));
+    public static final RegistryObject<ClimbingGlovesItem> CLIMBING_GLOVES = MOB_ITEMS.register("climbing_gloves",
+            () -> new ClimbingGlovesItem(new Item.Properties(), 1));
+    public static final RegistryObject<ClimbingGlovesItem> BROODMOTHER_SILK_GLOVES = MOB_ITEMS.register("broodmother_silk_gloves",
+            () -> new ClimbingGlovesItem(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<MosskinQuiverItem> QUIVER = MOB_ITEMS.register("mosskin_quiver",
+            () -> new MosskinQuiverItem(new Item.Properties()));
+    public static final RegistryObject<Item> TREANT_HEART = MOB_ITEMS.register("treant_heart",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<AetherweaveKnotItem> AETHERWEAVE_KNOT = MOB_ITEMS.register("aetherweave_knot",
+            () -> new AetherweaveKnotItem(new Item.Properties()));
+    public static final RegistryObject<Item> ROTWOOD_PLATE = MOB_ITEMS.register("rotwood_plate", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BROKEN_MANDIBLE = MOB_ITEMS.register("broken_mandible", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> VENOM_WEAVER_FANG = MOB_ITEMS.register("venom_weaver_fang", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<VenomSpearItem> VENOM_SPEAR = MOB_ITEMS.register("venom_spear",
+            () -> new VenomSpearItem(new Item.Properties()));
+    public static final RegistryObject<Item> PARASITIC_CORE = MOB_ITEMS.register("parasitic_core", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<RotwoodMandibleItem> ROTWOOD_MANDIBLE = MOB_ITEMS.register("rotwood_mandible",
+            () -> new RotwoodMandibleItem(new Item.Properties()));
+    public static final RegistryObject<RotwoodBulwarkItem> ROTWOOD_BULWARK = MOB_ITEMS.register("rotwood_bulwark",
+            () -> new RotwoodBulwarkItem(new Item.Properties()));
+    public static final RegistryObject<Item> ANGLER_SPIDER_SILK = MOB_ITEMS.register("angler_spider_silk", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> BROODMOTHER_SILK = MOB_ITEMS.register("broodmother_silk",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<SilkGrappleItem> SILK_GRAPPLE = MOB_ITEMS.register("silk_grapple",
+            () -> new SilkGrappleItem(new Item.Properties()));
+    public static final RegistryObject<ParasiticBowItem> PARASITIC_BOW = MOB_ITEMS.register("parasitic_bow",
+            () -> new ParasiticBowItem(new Item.Properties()));
+    public static final RegistryObject<MobBucketItem> LOACH_BUCKET = MOB_ITEMS.register("lantern_loach_bucket",
+            () -> new MobBucketItem(LANTERN_LOACH, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_FISH,
+                    new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<ForgeSpawnEggItem> STAR_MOTH_EGG = MOB_ITEMS.register("star_moth_spawn_egg",
+            () -> new ForgeSpawnEggItem(STAR_MOTH, 0x24687A, 0x9DFFDD, new Item.Properties()));
 
     private ForestMobs() {}
 
     public static void register(IEventBus bus) {
         ForestSounds.EVENTS.register(bus);
         TYPES.register(bus);
-        MOB_ITEMS.registerItem("bough_monkey_spawn_egg", props -> new DeferredSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, props));
-        MOB_ITEMS.registerItem("moss_antler_deer_spawn_egg", props -> new DeferredSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, props));
-        MOB_ITEMS.registerItem("tuftail_spawn_egg", props -> new DeferredSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, props));
-        MOB_ITEMS.registerItem("parasol_crab_spawn_egg", props -> new DeferredSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, props));
-        MOB_ITEMS.registerItem("lantern_loach_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_LOACH, 0x234769, 0xFFCF65, props));
-        MOB_ITEMS.registerItem("waystation_keeper_spawn_egg", props -> new DeferredSpawnEggItem(WAYSTATION_KEEPER, 0x174756, 0xF3B854, props));
-        MOB_ITEMS.registerItem("mosskin_spawn_egg", props -> new DeferredSpawnEggItem(MOSSKIN, 0x29625F, 0xF5B560, props));
-        MOB_ITEMS.registerItem("mosskin_warrior_spawn_egg", props -> new DeferredSpawnEggItem(WARRIOR, 0x21434A, 0xEF9341, props));
-        MOB_ITEMS.registerItem("mosskin_archer_spawn_egg", props -> new DeferredSpawnEggItem(ARCHER, 0x472E53, 0xD6DAEA, props));
-        MOB_ITEMS.registerItem("freed_mosskin_archer_spawn_egg", props -> new DeferredSpawnEggItem(FREED_ARCHER, 0x305B51, 0xF5B560, props));
-        MOB_ITEMS.registerItem("starsilver_guard_spawn_egg", props -> new DeferredSpawnEggItem(STARSILVER_GUARD, 0x204351, 0xA0F1DB, props));
-        MOB_ITEMS.registerItem("starsilver_drake_spawn_egg", props -> new DeferredSpawnEggItem(STARSILVER_DRAKE, 0x243E58, 0x52EFD4, props));
-        MOB_ITEMS.registerItem("angler_spider_spawn_egg", props -> new DeferredSpawnEggItem(ANGLER_SPIDER, 0x422D49, 0xF8AE54, props));
-        MOB_ITEMS.registerItem("venom_weaver_spawn_egg", props -> new DeferredSpawnEggItem(VENOM_WEAVER, 0x302342, 0xB1EF49, props));
-        MOB_ITEMS.registerItem("gloam_climber_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_CLIMBER, 0x18494B, 0xED8940, props));
-        MOB_ITEMS.registerItem("rotwood_beetle_spawn_egg", props -> new DeferredSpawnEggItem(ROTWOOD_BEETLE, 0x493240, 0x9ABA55, props));
-        MOB_ITEMS.registerItem("forest_broodmother_spawn_egg", props -> new DeferredSpawnEggItem(BROODMOTHER, 0x2A1A38, 0xFF9D43, props));
-        MOB_ITEMS.registerItem("lantern_mimic_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_MIMIC, 0x1D665D, 0x92F4D5, props));
-        MOB_ITEMS.registerItem("echo_bat_spawn_egg", props -> new DeferredSpawnEggItem(ECHO_BAT, 0x413351, 0xE98D52, props));
-        MOB_ITEMS.registerItem("lantern_treant_spawn_egg", props -> new DeferredSpawnEggItem(LANTERN_TREANT, 0x30474A, 0x58DFC1, props));
+        MOB_ITEMS.register("bough_monkey_spawn_egg", () -> new ForgeSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, new Item.Properties()));
+        MOB_ITEMS.register("moss_antler_deer_spawn_egg", () -> new ForgeSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, new Item.Properties()));
+        MOB_ITEMS.register("tuftail_spawn_egg", () -> new ForgeSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, new Item.Properties()));
+        MOB_ITEMS.register("parasol_crab_spawn_egg", () -> new ForgeSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, new Item.Properties()));
+        MOB_ITEMS.register("lantern_loach_spawn_egg", () -> new ForgeSpawnEggItem(LANTERN_LOACH, 0x234769, 0xFFCF65, new Item.Properties()));
+        MOB_ITEMS.register("waystation_keeper_spawn_egg", () -> new ForgeSpawnEggItem(WAYSTATION_KEEPER, 0x174756, 0xF3B854, new Item.Properties()));
+        MOB_ITEMS.register("mosskin_spawn_egg", () -> new ForgeSpawnEggItem(MOSSKIN, 0x29625F, 0xF5B560, new Item.Properties()));
+        MOB_ITEMS.register("mosskin_warrior_spawn_egg", () -> new ForgeSpawnEggItem(WARRIOR, 0x21434A, 0xEF9341, new Item.Properties()));
+        MOB_ITEMS.register("mosskin_archer_spawn_egg", () -> new ForgeSpawnEggItem(ARCHER, 0x472E53, 0xD6DAEA, new Item.Properties()));
+        MOB_ITEMS.register("freed_mosskin_archer_spawn_egg", () -> new ForgeSpawnEggItem(FREED_ARCHER, 0x305B51, 0xF5B560, new Item.Properties()));
+        MOB_ITEMS.register("starsilver_guard_spawn_egg", () -> new ForgeSpawnEggItem(STARSILVER_GUARD, 0x204351, 0xA0F1DB, new Item.Properties()));
+        MOB_ITEMS.register("starsilver_drake_spawn_egg", () -> new ForgeSpawnEggItem(STARSILVER_DRAKE, 0x243E58, 0x52EFD4, new Item.Properties()));
+        MOB_ITEMS.register("angler_spider_spawn_egg", () -> new ForgeSpawnEggItem(ANGLER_SPIDER, 0x422D49, 0xF8AE54, new Item.Properties()));
+        MOB_ITEMS.register("venom_weaver_spawn_egg", () -> new ForgeSpawnEggItem(VENOM_WEAVER, 0x302342, 0xB1EF49, new Item.Properties()));
+        MOB_ITEMS.register("gloam_climber_spawn_egg", () -> new ForgeSpawnEggItem(GLOAM_CLIMBER, 0x18494B, 0xED8940, new Item.Properties()));
+        MOB_ITEMS.register("rotwood_beetle_spawn_egg", () -> new ForgeSpawnEggItem(ROTWOOD_BEETLE, 0x493240, 0x9ABA55, new Item.Properties()));
+        MOB_ITEMS.register("forest_broodmother_spawn_egg", () -> new ForgeSpawnEggItem(BROODMOTHER, 0x2A1A38, 0xFF9D43, new Item.Properties()));
+        MOB_ITEMS.register("lantern_mimic_spawn_egg", () -> new ForgeSpawnEggItem(LANTERN_MIMIC, 0x1D665D, 0x92F4D5, new Item.Properties()));
+        MOB_ITEMS.register("echo_bat_spawn_egg", () -> new ForgeSpawnEggItem(ECHO_BAT, 0x413351, 0xE98D52, new Item.Properties()));
+        MOB_ITEMS.register("lantern_treant_spawn_egg", () -> new ForgeSpawnEggItem(LANTERN_TREANT, 0x30474A, 0x58DFC1, new Item.Properties()));
         MOB_ITEMS.register(bus);
-        RotwoodBulwarkItem.COMPONENTS.register(bus);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
         ParasitismEffect.register(bus);
         ParryStun.register(bus);
         bus.addListener(ForestMobs::attributes);
         bus.addListener(ForestMobs::placements);
         bus.addListener(ForestMobs::creativeTab);
         bus.addListener(ForestMobs::setupDispenser);
-        NeoForge.EVENT_BUS.addListener(ForestFloorSpawner::attach);
-        NeoForge.EVENT_BUS.addListener(MosskinQuiverItem::onDamage);
+        MinecraftForge.EVENT_BUS.addListener(ForestFloorSpawner::onLevelTick);
+        MinecraftForge.EVENT_BUS.addListener(MosskinQuiverItem::onDamage);
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             GlovesCurio.register();
             QuiverCurio.register();
@@ -207,8 +230,21 @@ public final class ForestMobs {
     }
 
     private static void setupDispenser(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> DispenserBlock.registerBehavior(LOACH_BUCKET.get(),
-                DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET)));
+        event.enqueueWork(() -> DispenserBlock.registerBehavior(LOACH_BUCKET.get(), new DefaultDispenseItemBehavior() {
+            private final DefaultDispenseItemBehavior fallback = new DefaultDispenseItemBehavior();
+
+            @Override
+            public ItemStack execute(BlockSource source, ItemStack stack) {
+                DispensibleContainerItem bucket = (DispensibleContainerItem) stack.getItem();
+                BlockPos target = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                Level level = source.getLevel();
+                if (bucket.emptyContents(null, level, target, null, stack)) {
+                    bucket.checkExtraContent(null, level, stack, target);
+                    return new ItemStack(Items.BUCKET);
+                }
+                return fallback.dispense(source, stack);
+            }
+        }));
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
@@ -236,32 +272,32 @@ public final class ForestMobs {
         event.put(STARSILVER_DRAKE.get(), StarsilverDrake.createAttributes().build());
     }
 
-    private static void placements(RegisterSpawnPlacementsEvent event) {
-        event.register(STAR_MOTH.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+    private static void placements(SpawnPlacementRegisterEvent event) {
+        event.register(STAR_MOTH.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StarMoth::canSpawn, REPLACE);
-        event.register(BOUGH_MONKEY.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(BOUGH_MONKEY.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BoughMonkey::canSpawn, REPLACE);
-        event.register(MOSS_ANTLER_DEER.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(MOSS_ANTLER_DEER.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MossAntlerDeer::canSpawn, REPLACE);
-        event.register(TUFTAIL.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(TUFTAIL.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Tuftail::canSpawn, REPLACE);
-        event.register(PARASOL_CRAB.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(PARASOL_CRAB.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ParasolCrab::canSpawn, REPLACE);
-        event.register(LANTERN_LOACH.get(), SpawnPlacementTypes.IN_WATER,
+        event.register(LANTERN_LOACH.get(), SpawnPlacements.Type.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LanternLoach::canSpawn, REPLACE);
-        event.register(VENOM_WEAVER.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(VENOM_WEAVER.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, VenomWeaver::canSpawn, REPLACE);
-        event.register(ANGLER_SPIDER.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(ANGLER_SPIDER.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, AnglerSpider::canSpawn, REPLACE);
-        event.register(GLOAM_CLIMBER.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(GLOAM_CLIMBER.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GloamClimber::canSpawn, REPLACE);
-        event.register(ROTWOOD_BEETLE.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(ROTWOOD_BEETLE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, RotwoodBeetle::canSpawn, REPLACE);
-        event.register(LANTERN_MIMIC.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(LANTERN_MIMIC.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LanternMimic::canSpawn, REPLACE);
-        event.register(ECHO_BAT.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+        event.register(ECHO_BAT.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EchoBat::canSpawn, REPLACE);
-        event.register(LANTERN_TREANT.get(), SpawnPlacementTypes.ON_GROUND,
+        event.register(LANTERN_TREANT.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, LanternTreant::canSpawn, REPLACE);
     }
 
@@ -272,7 +308,7 @@ public final class ForestMobs {
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             MOB_ITEMS.getEntries().forEach(item -> {
-                if (item.get() instanceof DeferredSpawnEggItem egg) event.accept(egg);
+                if (item.get() instanceof ForgeSpawnEggItem egg) event.accept(egg);
             });
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(LOACH_BUCKET.get());

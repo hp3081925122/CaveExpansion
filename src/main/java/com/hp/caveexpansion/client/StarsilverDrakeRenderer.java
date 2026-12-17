@@ -8,8 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class StarsilverDrakeRenderer extends MobRenderer<StarsilverDrake, StarsilverDrakeModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/starsilver_drake.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/starsilver_drake_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/starsilver_drake.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/starsilver_drake_glowmask.png");
 
     StarsilverDrakeRenderer(EntityRendererProvider.Context context) {
         super(context, new StarsilverDrakeModel(context.bakeLayer(ForestRenderers.STARSILVER_DRAKE)), 1.4F);

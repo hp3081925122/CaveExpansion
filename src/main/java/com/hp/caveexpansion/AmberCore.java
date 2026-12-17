@@ -1,7 +1,6 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.client.AmberEffects;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,9 +19,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 final class AmberCore extends BaseEntityBlock {
-    private static final MapCodec<AmberCore> CODEC = simpleCodec(AmberCore::new);
     static final BooleanProperty LIT = RedstoneLampBlock.LIT;
 
     AmberCore(Properties properties) {
@@ -30,8 +30,7 @@ final class AmberCore extends BaseEntityBlock {
         registerDefaultState(defaultBlockState().setValue(LIT, false));
     }
 
-    @Override protected MapCodec<AmberCore> codec() { return CODEC; }
-    @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
+    @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new Lift(pos, state); }
 
     @Override
@@ -45,7 +44,7 @@ final class AmberCore extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, BlockPos from, boolean moving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, BlockPos from, boolean moving) {
         if (!level.isClientSide && state.getValue(LIT) != level.hasNeighborSignal(pos)) {
             level.setBlock(pos, state.cycle(LIT), Block.UPDATE_CLIENTS);
         }
@@ -85,7 +84,10 @@ final class AmberCore extends BaseEntityBlock {
                         || !lift.column.contains(player.position()) || !clear(level, pos, player.blockPosition())) continue;
                 player.resetFallDistance();
                 if (level.isClientSide) {
-                    if (player.isLocalPlayer()) AmberEffects.lift(player, pos.getY() + 32.9);
+                    if (player.isLocalPlayer()) {
+                        double top = pos.getY() + 32.9;
+                        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AmberEffects.lift(player, top));
+                    }
                 } else {
                     // 短时悬浮负责同步通道状态，离开后自然到期，保留已有的药水效果。
                     var active = player.getEffect(MobEffects.LEVITATION);

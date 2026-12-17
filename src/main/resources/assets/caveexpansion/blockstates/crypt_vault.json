@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,active=true":  { "model": "caveexpansion:block/crypt_vault_active" },
+    "facing=east,active=true":   { "model": "caveexpansion:block/crypt_vault_active", "y": 90 },
+    "facing=south,active=true":  { "model": "caveexpansion:block/crypt_vault_active", "y": 180 },
+    "facing=west,active=true":   { "model": "caveexpansion:block/crypt_vault_active", "y": 270 },
+    "facing=north,active=false": { "model": "caveexpansion:block/crypt_vault" },
+    "facing=east,active=false":  { "model": "caveexpansion:block/crypt_vault", "y": 90 },
+    "facing=south,active=false": { "model": "caveexpansion:block/crypt_vault", "y": 180 },
+    "facing=west,active=false":  { "model": "caveexpansion:block/crypt_vault", "y": 270 }
+  }
+}

@@ -21,7 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 
 final class FallingCrownRenderer extends EntityRenderer<FallingCrown> {
     private static final Direction[] SIDES = Direction.values();
@@ -68,7 +68,7 @@ final class FallingCrownRenderer extends EntityRenderer<FallingCrown> {
                 if (i < SIDES.length && (part.faces & (1 << i)) == 0) continue;
                 Direction face = i == SIDES.length ? null : SIDES[i];
                 for (var quad : model.getQuads(part.state, face, random, ModelData.EMPTY, null)) {
-                    out.putBulkData(pose.last(), quad, 1, 1, 1, 1, localLight, OverlayTexture.NO_OVERLAY);
+                    out.putBulkData(pose.last(), quad, 1, 1, 1, localLight, OverlayTexture.NO_OVERLAY);
                 }
             }
             pose.popPose();

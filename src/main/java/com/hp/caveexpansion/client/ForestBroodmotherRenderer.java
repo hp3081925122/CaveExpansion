@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, ForestBroodmotherModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/forest_broodmother.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/forest_broodmother_glowmask.png");
 
     ForestBroodmotherRenderer(EntityRendererProvider.Context context) {
         super(context, new ForestBroodmotherModel(context.bakeLayer(ForestRenderers.BROODMOTHER)), 1.36F);

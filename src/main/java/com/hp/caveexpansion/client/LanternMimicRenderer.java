@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class LanternMimicRenderer extends MobRenderer<LanternMimic, LanternMimicModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_mimic.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_mimic_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/lantern_mimic.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/lantern_mimic_glowmask.png");
 
     LanternMimicRenderer(EntityRendererProvider.Context context) {
         super(context, new LanternMimicModel(context.bakeLayer(ForestRenderers.LANTERN_MIMIC)), 0.18F);

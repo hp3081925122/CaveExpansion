@@ -8,13 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class MosskinRenderer extends MobRenderer<Mosskin, MosskinModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin.png");
-    private static final ResourceLocation WEAVER = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_weaver.png");
-    private static final ResourceLocation LAPIDARY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_lapidary.png");
-    private static final ResourceLocation MINER = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_miner.png");
-    private static final ResourceLocation FISHER = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_fisher.png");
-    private static final ResourceLocation HERDER = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_herder.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/mosskin.png");
+    private static final ResourceLocation WEAVER = new ResourceLocation(MOD_ID, "textures/entity/mosskin_weaver.png");
+    private static final ResourceLocation LAPIDARY = new ResourceLocation(MOD_ID, "textures/entity/mosskin_lapidary.png");
+    private static final ResourceLocation MINER = new ResourceLocation(MOD_ID, "textures/entity/mosskin_miner.png");
+    private static final ResourceLocation FISHER = new ResourceLocation(MOD_ID, "textures/entity/mosskin_fisher.png");
+    private static final ResourceLocation HERDER = new ResourceLocation(MOD_ID, "textures/entity/mosskin_herder.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/mosskin_glowmask.png");
 
     MosskinRenderer(EntityRendererProvider.Context context) {
         super(context, new MosskinModel(context.bakeLayer(ForestRenderers.MOSSKIN)), 0.36F);

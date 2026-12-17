@@ -14,8 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class LanternLoachRenderer extends MobRenderer<LanternLoach, LanternLoachModel> {
-    private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_loach.png");
-    private static final ResourceLocation LURES = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_loach_glowmask.png");
+    private static final ResourceLocation SKIN = new ResourceLocation(MOD_ID, "textures/entity/lantern_loach.png");
+    private static final ResourceLocation LURES = new ResourceLocation(MOD_ID, "textures/entity/lantern_loach_glowmask.png");
 
     LanternLoachRenderer(EntityRendererProvider.Context context) {
         super(context, new LanternLoachModel(context.bakeLayer(ForestRenderers.LANTERN_LOACH)), 0.2F);
@@ -33,8 +33,8 @@ final class LanternLoachRenderer extends MobRenderer<LanternLoach, LanternLoachM
     }
 
     @Override
-    protected void setupRotations(LanternLoach fish, PoseStack pose, float age, float yaw, float partialTick, float scale) {
-        super.setupRotations(fish, pose, age, yaw, partialTick, scale);
+    protected void setupRotations(LanternLoach fish, PoseStack pose, float age, float yaw, float partialTick) {
+        super.setupRotations(fish, pose, age, yaw, partialTick);
         if (!fish.isInWater()) {
             pose.translate(0.16F, 0.15F, 0);
             pose.mulPose(Axis.ZP.rotationDegrees(90));
@@ -51,7 +51,7 @@ final class LanternLoachRenderer extends MobRenderer<LanternLoach, LanternLoachM
                            float amount, float partialTick, float age, float yaw, float pitch) {
             if (fish.isInvisible()) return;
             getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(LURES)),
-                    LightTexture.FULL_BRIGHT, getOverlayCoords(fish, 0));
+                    LightTexture.FULL_BRIGHT, getOverlayCoords(fish, 0), 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

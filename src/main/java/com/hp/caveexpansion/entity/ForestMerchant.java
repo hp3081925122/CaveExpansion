@@ -23,6 +23,6 @@ abstract class ForestMerchant extends AbstractVillager {
 
     @Override
     public void playCelebrateSound() {
-        makeSound(ForestSounds.MERCHANT_CELEBRATE.get());
+        playSound(ForestSounds.MERCHANT_CELEBRATE.get(), getSoundVolume(), getVoicePitch());
     }
 }

@@ -2,10 +2,11 @@ package com.hp.caveexpansion;
 
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -69,12 +69,13 @@ final class StructureTestStick extends Item {
     }
 
     private static int next(ItemStack stack) {
-        int index = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(NEXT);
+        CompoundTag tag = stack.getTag();
+        int index = tag == null ? 0 : tag.getInt(NEXT);
         return Math.floorMod(index, ROUTE.size());
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
         int index = next(stack);
         lines.add(Component.translatable("item.caveexpansion.structure_test_stick.hint", SEED).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.caveexpansion.structure_test_stick.next",
@@ -106,7 +107,7 @@ final class StructureTestStick extends Item {
             }
             tester.setDeltaMovement(Vec3.ZERO);
             tester.resetFallDistance();
-            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(NEXT, (index + 1) % ROUTE.size()));
+            stack.getOrCreateTag().putInt(NEXT, (index + 1) % ROUTE.size());
             tester.getCooldowns().addCooldown(this, 10);
             tester.displayClientMessage(Component.translatable("message.caveexpansion.structure_test_stick.arrive",
                     index + 1, ROUTE.size(), stop.name(), pos.getX(), pos.getY(), pos.getZ()), true);

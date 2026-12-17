@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -86,9 +89,9 @@ public final class LanternMimic extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(MODE, FLY);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(MODE, FLY);
     }
 
     public boolean disguised() {
@@ -279,5 +282,15 @@ public final class LanternMimic extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.BEE_DEATH;
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.28F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

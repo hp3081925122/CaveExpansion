@@ -113,6 +113,8 @@ gradle-app.setting
 
 # Common working directory
 run/
+run-server/
+run-data/
 
 # 提交可独立运行的构建入口，排除本地测试世界和开发工具产生的文件。
 !/gradle/wrapper/gradle-wrapper.jar
@@ -122,3 +124,6 @@ repo/
 .env
 local.properties
 src/generated/resources/.cache/
+迁移文档.md
+*迁移文档*.md
+docs/迁移/

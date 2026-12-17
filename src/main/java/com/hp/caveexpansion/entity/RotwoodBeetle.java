@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -68,18 +71,19 @@ public final class RotwoodBeetle extends Monster {
 
     public RotwoodBeetle(EntityType<? extends RotwoodBeetle> type, Level level) {
         super(type, level);
+        setMaxUpStep(0.7F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 60)
                 .add(Attributes.ATTACK_DAMAGE, 7).add(Attributes.MOVEMENT_SPEED, 0.235)
                 .add(Attributes.FOLLOW_RANGE, 20).add(Attributes.KNOCKBACK_RESISTANCE, 0.58)
-                .add(Attributes.ATTACK_KNOCKBACK, 0).add(Attributes.STEP_HEIGHT, 0.7);
+                .add(Attributes.ATTACK_KNOCKBACK, 0);
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (level().isClientSide || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(RotwoodConfig.HEALTH.get());
@@ -123,7 +127,7 @@ public final class RotwoodBeetle extends Monster {
                 || pos.getY() > -6 || !level.getBiome(pos).is(FOREST) || !level.isAreaLoaded(pos, 3)) return false;
         var floor = level.getBlockState(pos.below());
         if (!floor.is(HUMUS.get()) && !floor.is(DECAYED.get()) && !floor.is(Blocks.MOSS_BLOCK)) return false;
-        AABB box = type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        AABB box = type.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         if (!level.noCollision(box)) return false;
         // 两侧以上有支撑，避免在孤立桩尖和陡坎上生成。
         int footing = 0;
@@ -149,12 +153,12 @@ public final class RotwoodBeetle extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ACTION, IDLE);
-        data.define(START, 0L);
-        data.define(AIM, 0F);
-        data.define(ROOTS, (byte) 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ACTION, IDLE);
+        this.entityData.define(START, 0L);
+        this.entityData.define(AIM, 0F);
+        this.entityData.define(ROOTS, (byte) 0);
     }
 
     public byte action() {
@@ -221,12 +225,12 @@ public final class RotwoodBeetle extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ARMADILLO_HURT;
+        return SoundEvents.SHULKER_HURT_CLOSED;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ARMADILLO_DEATH;
+        return SoundEvents.SHULKER_DEATH;
     }
 
     private void face(Vec3 direction) {
@@ -242,7 +246,7 @@ public final class RotwoodBeetle extends Monster {
         setDeltaMovement(0, getDeltaMovement().y, 0);
         if (wall) playSound(SoundEvents.WOOD_BREAK, 1, 0.7F);
         else if (hitTarget) playSound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.72F, 0.8F);
-        else playSound(SoundEvents.ARMADILLO_LAND, 1, 0.7F);
+        else playSound(SoundEvents.WOOD_FALL, 1, 0.7F);
     }
 
     @Override
@@ -309,7 +313,7 @@ public final class RotwoodBeetle extends Monster {
             phaseEnd = tickCount + (move == CLAMP ? SNAP + 15 : move == SPIN ? WHIRL + 18
                     : SPLIT + (rootCount() - 1) * ROOT_INTERVAL + 14);
             playSound(move == ROOT ? SoundEvents.ROOTED_DIRT_BREAK : move == SPIN
-                    ? SoundEvents.AXE_STRIP : SoundEvents.ARMADILLO_BRUSH, 1.15F, 0.62F);
+                    ? SoundEvents.AXE_STRIP : SoundEvents.BRUSH_GENERIC, 1.15F, 0.62F);
         }
 
         @Override
@@ -333,7 +337,7 @@ public final class RotwoodBeetle extends Monster {
                     || move == ROOT && (elapsed % ROOT_INTERVAL != 0 || elapsed >= rootCount() * ROOT_INTERVAL)) return;
             if (elapsed == 0) {
                 if (move == CLAMP) playSound(ForestSounds.BEETLE_CLAMP.get(), 1.1F, 0.86F);
-                else playSound(move == ROOT ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.SHIELD_BLOCK, 1.1F, 0.69F);
+                else playSound(move == ROOT ? SoundEvents.WARDEN_ATTACK_IMPACT : SoundEvents.SHIELD_BLOCK, 1.1F, 0.69F);
             }
             playSound(move == ROOT ? SoundEvents.WOOD_BREAK : SoundEvents.BAMBOO_WOOD_BREAK, 0.86F, 0.77F + elapsed * 0.045F);
             Vec3 center = move == ROOT ? position().add(heading.scale((1 + elapsed / ROOT_INTERVAL) * ROOT_GAP)) : position();
@@ -392,7 +396,7 @@ public final class RotwoodBeetle extends Monster {
             super.tick();
             if (strikeDelay > 0 && --strikeDelay == 0 && action() == IDLE
                     && canAttack(target) && getSensing().hasLineOfSight(target)
-                    && getAttackBoundingBox().inflate(0.24, 0, 0.24).intersects(target.getHitbox())) {
+                    && getBoundingBox().inflate(1.0684, 0, 1.0684).intersects(target.getBoundingBox())) {
                 // 在前扑钳合猛掀的爆发刻结算伤害，保持原版伤害属性与击退抗性。
                 doHurtTarget(target);
                 playSound(ForestSounds.BEETLE_CLAMP.get(), 0.85F, 1);
@@ -400,12 +404,12 @@ public final class RotwoodBeetle extends Monster {
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity target) {
-            if (strikeDelay <= 0 && canPerformAttack(target)) {
+        protected void checkAndPerformAttack(LivingEntity target, double distToEnemySqr) {
+            if (strikeDelay <= 0 && distToEnemySqr <= getAttackReachSqr(target) && isTimeToAttack()) {
                 resetAttackCooldown();
                 strikeDelay = 5;
                 level().broadcastEntityEvent(RotwoodBeetle.this, BITE_EVENT);
-                playSound(SoundEvents.ARMADILLO_BRUSH, 0.65F, 0.75F);
+                playSound(SoundEvents.BRUSH_GENERIC, 0.65F, 0.75F);
             }
         }
     }
@@ -563,5 +567,15 @@ public final class RotwoodBeetle extends Monster {
             route = null;
             retry = tickCount + (bites > 0 ? 180 : 35);
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.69F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

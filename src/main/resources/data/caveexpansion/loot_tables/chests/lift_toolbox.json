@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/lift_toolbox",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "caveexpansion:chests/mine_stores"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:angler_spider_silk",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.16
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:silk_grapple"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:climbing_gloves"
+        }
+      ]
+    }
+  ]
+}

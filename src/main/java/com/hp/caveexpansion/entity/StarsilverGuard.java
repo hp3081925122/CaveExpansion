@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
@@ -109,12 +111,12 @@ public final class StarsilverGuard extends PathfinderMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.COPPER_GRATE_HIT;
+        return SoundEvents.COPPER_HIT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.COPPER_GRATE_BREAK;
+        return SoundEvents.COPPER_BREAK;
     }
 
     @Override
@@ -167,7 +169,7 @@ public final class StarsilverGuard extends PathfinderMob {
             super.tick();
             if (strikeDelay > 0 && --strikeDelay == 0
                     && canAttack(target) && getSensing().hasLineOfSight(target)
-                    && getAttackBoundingBox().inflate(0.28, 0.15, 0.28).intersects(target.getHitbox())) {
+                    && getBoundingBox().inflate(1.1084, 0.15, 1.1084).intersects(target.getBoundingBox())) {
                 // 在重拳挥落过中线的爆发刻结算伤害，保持原版攻击属性与击退抗性。
                 doHurtTarget(target);
                 playSound(ForestSounds.GUARD_PUNCH.get(), 0.95F, 1);
@@ -175,15 +177,20 @@ public final class StarsilverGuard extends PathfinderMob {
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity target) {
-            if (strikeDelay <= 0 && canPerformAttack(target)) {
+        protected void checkAndPerformAttack(LivingEntity target, double distToEnemySqr) {
+            if (strikeDelay <= 0 && distToEnemySqr <= getAttackReachSqr(target) && isTimeToAttack()) {
                 resetAttackCooldown();
                 strikeDelay = 6;
                 byte event = nextLeft ? LEFT_STRIKE_EVENT : RIGHT_STRIKE_EVENT;
                 nextLeft = !nextLeft;
                 level().broadcastEntityEvent(StarsilverGuard.this, event);
-                playSound(SoundEvents.COPPER_GRATE_STEP, 0.7F, 0.85F);
+                playSound(SoundEvents.COPPER_STEP, 0.7F, 0.85F);
             }
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.87F;
     }
 }

@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -26,7 +28,7 @@ public final class Broodling extends Spider {
 
     void bind(ForestBroodmother owner, Vec3 at) {
         mother = owner;
-        moveTo(at, owner.getYRot(), 0);
+        moveTo(at.x, at.y, at.z, owner.getYRot(), 0);
     }
 
     @Override
@@ -58,5 +60,10 @@ public final class Broodling extends Spider {
             if (focus != getTarget()) setTarget(focus);
         }
         super.tick();
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.36F;
     }
 }

@@ -3,21 +3,16 @@ package com.hp.caveexpansion;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.Mosskin.Craft;
 import java.util.List;
-import java.util.Optional;
-import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ItemLike;
@@ -72,23 +67,22 @@ public enum MosskinTradeSite {
         // 附魔书只在对应摊位出售，保留普通星灯果货单。
         switch (this) {
             case VILLAGE -> {
-                if (craft == Craft.LAPIDARY) offers.add(book(registries, 2, Enchantments.UNBREAKING, 3));
+                if (craft == Craft.LAPIDARY) offers.add(book(2, Enchantments.UNBREAKING, 3));
             }
             case HAMLET -> {
-                if (craft == Craft.WEAVER) offers.add(book(registries, 2, Enchantments.FEATHER_FALLING, 4));
+                if (craft == Craft.WEAVER) offers.add(book(2, Enchantments.FALL_PROTECTION, 4));
             }
-            case MINE -> offers.add(book(registries, 4, Enchantments.FORTUNE, 3));
+            case MINE -> offers.add(book(4, Enchantments.BLOCK_FORTUNE, 3));
             case MARKET -> {
-                if (craft == Craft.LAPIDARY) offers.add(book(registries, 6, Enchantments.MENDING, 1));
+                if (craft == Craft.LAPIDARY) offers.add(book(6, Enchantments.MENDING, 1));
             }
         }
         return offers;
     }
 
-    private static MerchantOffer book(RegistryAccess registries, int fruit, ResourceKey<Enchantment> key, int level) {
-        var enchantment = registries.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
+    private static MerchantOffer book(int fruit, Enchantment enchantment, int level) {
         var result = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level));
-        return new MerchantOffer(new ItemCost(ENCHANTED_FRUIT.get(), fruit), Optional.of(new ItemCost(Items.BOOK, 1)),
+        return new MerchantOffer(new ItemStack(ENCHANTED_FRUIT.get(), fruit), new ItemStack(Items.BOOK, 1),
                 result, 1, 0, 0);
     }
 
@@ -181,16 +175,16 @@ public enum MosskinTradeSite {
     }
 
     private static MerchantOffer barter(ItemLike payment, int price, ItemLike result, int count, int uses) {
-        return new MerchantOffer(new ItemCost(payment, price), new ItemStack(result, count), uses, 0, 0);
+        return new MerchantOffer(new ItemStack(payment, price), new ItemStack(result, count), uses, 0, 0);
     }
 
     private static MerchantOffer craft(int fruit, ItemLike material, int amount, ItemLike result) {
-        return new MerchantOffer(new ItemCost(FRUIT.get(), fruit), Optional.of(new ItemCost(material, amount)),
+        return new MerchantOffer(new ItemStack(FRUIT.get(), fruit), new ItemStack(material, amount),
                 new ItemStack(result), 1, 0, 0);
     }
 
-    private static MerchantOffer potion(int fruit, Holder<Potion> potion) {
-        return new MerchantOffer(new ItemCost(FRUIT.get(), fruit),
-                PotionContents.createItemStack(Items.POTION, potion), 3, 0, 0);
+    private static MerchantOffer potion(int fruit, Potion potion) {
+        return new MerchantOffer(new ItemStack(FRUIT.get(), fruit),
+                PotionUtils.setPotion(new ItemStack(Items.POTION), potion), 3, 0, 0);
     }
 }

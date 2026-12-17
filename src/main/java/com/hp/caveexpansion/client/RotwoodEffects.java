@@ -21,19 +21,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import org.joml.Matrix4f;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.entity.RotwoodBeetle.*;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class RotwoodEffects {
     private static final Set<RotwoodBeetle> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<RotwoodPulse> PULSES = Collections.newSetFromMap(new WeakHashMap<>());
@@ -45,15 +45,8 @@ public final class RotwoodEffects {
     private static final RenderType AMBER = material("aether_axe", "aether_mandible");
 
     private static RenderType material(String name, String texture) {
-        var atlas = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/" + texture + ".png");
-        return RenderType.create(name, DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(atlas, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+        var atlas = new ResourceLocation(MOD_ID, "textures/effect/" + texture + ".png");
+        return CaveRenderTypes.particleTranslucent(name, atlas, 65536);
     }
 
     private record Tile(int x, int y, int w, int h, int width, int height) {
@@ -98,8 +91,8 @@ public final class RotwoodEffects {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
-        if (IMPACTS.isEmpty()) return;
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || IMPACTS.isEmpty()) return;
         var level = Minecraft.getInstance().level;
         IMPACTS.removeIf(hit -> hit.level != level || level.getGameTime() - hit.start >= 14);
     }
@@ -110,7 +103,7 @@ public final class RotwoodEffects {
                 || ACTIVE.isEmpty() && PULSES.isEmpty() && AXES.isEmpty() && IMPACTS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = event.getCamera().getPosition();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         var buffers = mc.renderBuffers().bufferSource();
         for (var beetle : ACTIVE) {
             if (beetle.level() != mc.level || !beetle.isAlive() || beetle.isNoAi()
@@ -180,9 +173,11 @@ public final class RotwoodEffects {
     }
 
     private void vertex(Tile tile, Vec3 at, float u, float v, float alpha) {
-        out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-                .setUv((tile.x + 0.5F + u * (tile.w - 1)) / tile.width, (tile.y + 0.5F + v * (tile.h - 1)) / tile.height)
-                .setColor(255, 255, 255, (int) (unit(alpha) * 255)).setLight(LightTexture.FULL_BRIGHT);
+        out.vertex(pose, (float) at.x, (float) at.y, (float) at.z)
+                .uv((tile.x + 0.5F + u * (tile.w - 1)) / tile.width, (tile.y + 0.5F + v * (tile.h - 1)) / tile.height)
+                .color(255, 255, 255, (int) (unit(alpha) * 255))
+                .uv2(LightTexture.FULL_BRIGHT)
+                .endVertex();
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 across, Vec3 up, float alpha) {

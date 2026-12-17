@@ -61,15 +61,15 @@ public final class RotwoodPulse extends Entity {
         pulse.entityData.set(AIM, player.getYRot());
         pulse.entityData.set(START, player.level().getGameTime());
         if (!player.level().addFreshEntity(pulse)) return false;
-        pulse.playSound(roots == 0 ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.MACE_SMASH_GROUND, 1, 0.82F);
+        pulse.playSound(roots == 0 ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.WARDEN_ATTACK_IMPACT, 1, 0.82F);
         return true;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(ROOTS, (byte) 0);
-        data.define(AIM, 0F);
-        data.define(START, 0L);
+    protected void defineSynchedData() {
+        this.entityData.define(ROOTS, (byte) 0);
+        this.entityData.define(AIM, 0F);
+        this.entityData.define(START, 0L);
     }
 
     public int roots() {

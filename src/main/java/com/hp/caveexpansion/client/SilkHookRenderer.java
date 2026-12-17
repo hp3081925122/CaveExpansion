@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class SilkHookRenderer extends EntityRenderer<SilkHook> {
-    private static final ResourceLocation HOOK = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/silk_hook.png");
+    private static final ResourceLocation HOOK = new ResourceLocation(MOD_ID, "textures/entity/silk_hook.png");
 
     SilkHookRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -37,10 +37,10 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook> {
         Vec3 normal = toHand.normalize();
         var thread = buffers.getBuffer(RenderType.lines());
         var matrix = pose.last();
-        thread.addVertex(matrix, 0, 0, 0).setColor(0xFFFBE9C8)
-                .setNormal(matrix, (float) normal.x, (float) normal.y, (float) normal.z);
-        thread.addVertex(matrix, (float) toHand.x, (float) toHand.y, (float) toHand.z).setColor(0xFFE3DBF4)
-                .setNormal(matrix, (float) normal.x, (float) normal.y, (float) normal.z);
+        thread.vertex(matrix.pose(), 0, 0, 0).color(0xFFFBE9C8)
+                .normal(matrix.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
+        thread.vertex(matrix.pose(), (float) toHand.x, (float) toHand.y, (float) toHand.z).color(0xFFE3DBF4)
+                .normal(matrix.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
 
         pose.pushPose();
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
@@ -63,12 +63,12 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook> {
         }
         float angle = Mth.lerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
         Vec3 grip = new Vec3(-side * 0.35, player.isCrouching() ? -0.62 : -0.48, 0.6);
-        return player.getEyePosition(partial).add(grip.scale(player.getScale()).yRot(-angle));
+        return player.getEyePosition(partial).add(grip.yRot(-angle));
     }
 
     private static void corner(VertexConsumer tip, PoseStack.Pose matrix, int light, int u, int v) {
-        tip.addVertex(matrix, (u - 0.5F) * 0.4F, (0.5F - v) * 0.4F, 0)
-                .setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light).setNormal(matrix, 0, 1, 0);
+        tip.vertex(matrix.pose(), (u - 0.5F) * 0.4F, (0.5F - v) * 0.4F, 0)
+                .color(-1).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(light).normal(matrix.normal(), 0, 1, 0).endVertex();
     }
 }

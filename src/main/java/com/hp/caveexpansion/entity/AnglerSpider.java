@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -101,14 +104,14 @@ public final class AnglerSpider extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ANCHOR, Optional.empty());
-        data.define(POSE, REEL);
-        data.define(CAST, 0);
-        data.define(CAST_AT, 0L);
-        data.define(CAPTIVE, Optional.empty());
-        data.define(PIN_Y, 0F);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ANCHOR, Optional.empty());
+        this.entityData.define(POSE, REEL);
+        this.entityData.define(CAST, 0);
+        this.entityData.define(CAST_AT, 0L);
+        this.entityData.define(CAPTIVE, Optional.empty());
+        this.entityData.define(PIN_Y, 0F);
     }
 
     @Override
@@ -162,10 +165,13 @@ public final class AnglerSpider extends Monster {
 
     // 用原版乘客同步带回猎物，不改写它的重力、寻路或人工智能标记。收线前先固定在触丝高度。
     @Override
-    public Vec3 getPassengerRidingPosition(Entity rider) {
-        if (rider != captive()) return super.getPassengerRidingPosition(rider);
+    protected void positionRider(Entity rider, Entity.MoveFunction callback) {
+        if (rider != captive()) {
+            super.positionRider(rider, callback);
+            return;
+        }
         double y = entityData.get(POSE) == DROP ? entityData.get(PIN_Y) : getY() - rider.getBbHeight() - 0.10;
-        return new Vec3(getX(), y, getZ()).add(rider.getVehicleAttachmentPoint(this));
+        callback.accept(rider, getX(), y, getZ());
     }
 
     private void releasePrey() {
@@ -469,7 +475,7 @@ public final class AnglerSpider extends Monster {
                 return;
             }
             double drop = getY() - prey.getY(0.25);
-            boolean contact = isWithinMeleeAttackRange(prey) && hasLineOfSight(prey);
+            boolean contact = getBoundingBox().inflate(0.8284, 0, 0.8284).intersects(prey.getBoundingBox()) && hasLineOfSight(prey);
             if (contact || drop < 0.12 || tickCount >= limit || onGround() || isInWaterOrBubble()) {
                 if (contact) {
                     swing(InteractionHand.MAIN_HAND);
@@ -524,5 +530,15 @@ public final class AnglerSpider extends Monster {
             setDeltaMovement(Vec3.ZERO);
             nextSearch = tickCount + 6;
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.36F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

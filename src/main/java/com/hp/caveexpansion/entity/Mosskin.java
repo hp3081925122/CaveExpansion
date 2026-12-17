@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import com.hp.caveexpansion.MosskinTradeSite;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -84,10 +86,10 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(CRAFT, 0);
-        data.define(WORK_ITEM, ItemStack.EMPTY);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(CRAFT, 0);
+        this.entityData.define(WORK_ITEM, ItemStack.EMPTY);
     }
 
     public Craft craft() {
@@ -212,7 +214,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     @Override
     public MerchantOffers getOffers() {
         if (craft() == Craft.HERDER && offers == null) return new MerchantOffers();
-        if (offers == null) offers = tradeSite.createOffers(craft(), registryAccess());
+        if (offers == null) offers = tradeSite.createOffers(craft(), level().registryAccess());
         return offers;
     }
 
@@ -283,8 +285,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
             tag.putLong("RanchRack", fruitRack.asLong());
         } else if (offers != null && craft() != Craft.HERDER) {
             tag.putLong("StockDay", stockDay);
-            tag.put("Offers", MerchantOffers.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE), offers)
-                    .getOrThrow());
+            tag.put("Offers", offers.createTag());
         }
     }
 
@@ -302,8 +303,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
             }
         } else if (tag.contains("Offers")) {
             stockDay = tag.getLong("StockDay");
-            offers = MerchantOffers.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers"))
-                    .result().orElse(null);
+            offers = new MerchantOffers(tag.getCompound("Offers"));
         }
     }
 
@@ -356,7 +356,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
                 if (casting > 0) workWith(ItemStack.EMPTY);
                 casting = 0;
                 if ((deadline - tickCount) % 20 == 0)
-                    getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 0.9);
+                    getNavigation().moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.9);
                 return;
             }
             getNavigation().stop();
@@ -389,5 +389,10 @@ public final class Mosskin extends PathfinderMob implements Merchant {
             Player player = customer;
             if (player != null && player.isAlive()) getLookControl().setLookAt(player, 30, 30);
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.26F;
     }
 }

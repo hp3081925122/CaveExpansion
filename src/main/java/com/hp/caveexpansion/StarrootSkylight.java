@@ -1,6 +1,6 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
@@ -22,21 +22,21 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 /** 星根天井。井筒、树根和两座挑台都留在同一区块内，各段按从岩壁到栈道的顺序放置。 */
 final class StarrootSkylight extends Structure {
     private static final String ID = "starroot_skylight";
-    private static final MapCodec<StarrootSkylight> CODEC = simpleCodec(StarrootSkylight::new);
+    private static final Codec<StarrootSkylight> CODEC = simpleCodec(StarrootSkylight::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<StarrootSkylight>> TYPE =
+    private static final RegistryObject<StructureType<StarrootSkylight>> TYPE =
             TYPES.register(ID, () -> () -> CODEC);
-    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+    static final RegistryObject<StructurePieceType> PIECE =
             PIECES.register(ID, () -> (ctx, tag) -> new MosslightPiece(StarrootSkylight.PIECE.get(), ctx.structureTemplateManager(), tag));
     private static final int RISE = 3;
 
@@ -56,7 +56,8 @@ final class StarrootSkylight extends Structure {
 
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
-        return box.inflatedBy(MosslightVillage.BLEND_RADIUS + 2, 0, MosslightVillage.BLEND_RADIUS + 2);
+        int r = MosslightVillage.BLEND_RADIUS + 2;
+        return new BoundingBox(box.minX() - r, box.minY(), box.minZ() - r, box.maxX() + r, box.maxY(), box.maxZ() + r);
     }
 
     @Override
@@ -96,7 +97,7 @@ final class StarrootSkylight extends Structure {
                 roof = Math.min(roof, Math.min(ground - ForestCavern.SURFACE_CLEARANCE, terrain.roof(x + dx, z + dz, 1)));
             }
         }
-        int sleeve = Math.ceilDiv(surface - roof + 4, RISE);
+        int sleeve = -Math.floorDiv(-(surface - roof + 4), RISE);
         for (Rotation entrance : Rotation.getShuffled(context.random())) {
             BlockPos path = center.offset(new BlockPos(2, 0, 8).rotate(entrance));
             int outside = surface(context, path.getX(), path.getZ());
@@ -151,7 +152,7 @@ final class StarrootSkylight extends Structure {
     // 统一以十五格见方模板的底面中心定位，旋转后楼梯和平台始终在同一轴线上。
     private static void add(StructureTemplateManager manager, StructurePiecesBuilder builder, String part,
                             BlockPos center, Rotation rotation) {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + part);
+        var id = new ResourceLocation(MOD_ID, ID + "/" + part);
         var corner = center.offset(new BlockPos(-7, 0, -7).rotate(rotation));
         builder.addPiece(new MosslightPiece(PIECE.get(), manager, id, corner, rotation));
     }

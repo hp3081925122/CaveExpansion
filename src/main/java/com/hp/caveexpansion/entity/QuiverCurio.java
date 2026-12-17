@@ -12,12 +12,12 @@ final class QuiverCurio implements ICurioItem {
     }
 
     static boolean equipped(Player player) {
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
         if (inventory == null) return false;
         var back = inventory.getStacksHandler("back").orElse(null);
         if (back == null) return false;
         for (int i = 0; i < back.getSlots(); i++) {
-            if (inventory.isSlotActive("back", i) && back.getStacks().getStackInSlot(i).is(ForestMobs.QUIVER.get())) {
+            if (back.getStacks().getStackInSlot(i).is(ForestMobs.QUIVER.get())) {
                 return true;
             }
         }

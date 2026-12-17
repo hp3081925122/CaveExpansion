@@ -23,7 +23,7 @@ public final class WarriorSpear extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {}
+    protected void defineSynchedData() {}
 
     @Override
     protected boolean canHitEntity(Entity entity) {

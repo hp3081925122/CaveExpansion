@@ -1,6 +1,6 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.CaveNetwork;
 import com.hp.caveexpansion.entity.VenomJabPayload;
 import com.hp.caveexpansion.entity.VenomSpearItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,23 +11,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class VenomSpearClient implements IClientItemExtensions {
-    @SubscribeEvent
-    public static void register(RegisterClientExtensionsEvent event) {
-        event.registerItem(new VenomSpearClient(), ForestMobs.VENOM_SPEAR.get());
-    }
-
     @SubscribeEvent
     public static void attack(InputEvent.InteractionKeyMappingTriggered event) {
         if (!event.isAttack()) return;
@@ -37,7 +30,7 @@ public final class VenomSpearClient implements IClientItemExtensions {
         boolean ready = !player.isUsingItem() && player.getAttackStrengthScale(0) >= 1;
         event.setSwingHand(ready);
         if (!ready) return;
-        PacketDistributor.sendToServer(VenomJabPayload.INSTANCE);
+        CaveNetwork.sendToServer(VenomJabPayload.INSTANCE);
         player.resetAttackStrengthTicker();
     }
 

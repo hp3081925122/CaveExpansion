@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:mourner_pottery_sherd",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{CaveGraveSeal:1b,display:{Name:'{\"translate\":\"item.caveexpansion.grave_seal\",\"italic\":false}'},Enchantments:[{}],HideFlags:1}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

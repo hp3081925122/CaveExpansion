@@ -9,20 +9,22 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class BroodCamera {
     private static ForestBroodmother subject;
     private static boolean playing, sneakDown;
     private static float heading;
+    private static float lastMix;
 
     private BroodCamera() {}
 
@@ -34,7 +36,8 @@ public final class BroodCamera {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         if (subject == null) return;
         Minecraft mc = Minecraft.getInstance();
         var player = mc.player;
@@ -70,6 +73,7 @@ public final class BroodCamera {
     private static void stop() {
         playing = false;
         subject = null;
+        lastMix = 0;
     }
 
     @SubscribeEvent
@@ -77,7 +81,14 @@ public final class BroodCamera {
         if (playing) event.setCanceled(true);
     }
 
-    public record Shot(Vec3 position, float yaw, float pitch, float roll) {}
+    @SubscribeEvent
+    public static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (playing && lastMix > 0) {
+            event.setRoll(event.getRoll() * (1 - lastMix));
+        }
+    }
+
+    public record Shot(Vec3 position, float yaw, float pitch) {}
 
     private static float ease(float t) {
         t = Mth.clamp(t, 0, 1);
@@ -85,12 +96,19 @@ public final class BroodCamera {
     }
 
     public static Shot sample(Camera camera, float partial) {
-        if (!playing || subject == null || !subject.isAlive()) return null;
+        if (!playing || subject == null || !subject.isAlive()) {
+            lastMix = 0;
+            return null;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (camera != mc.gameRenderer.getMainCamera() || mc.level != subject.level()
-                || camera.getEntity() != mc.player || mc.player == null || !mc.player.isAlive()) return null;
+                || camera.getEntity() != mc.player || mc.player == null || !mc.player.isAlive()) {
+            lastMix = 0;
+            return null;
+        }
         float t = subject.elapsed(partial);
         float mix = ease(t / 12) * ease((ForestBroodmother.INTRO - t) / 14);
+        lastMix = mix;
         if (mix <= 0) return null;
         float orbit = ease((t - 6) / 46);
         float lift = ease((t - 14) / 22);
@@ -111,6 +129,6 @@ public final class BroodCamera {
         float yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
         float pitch = (float) Mth.atan2(-direction.y, direction.horizontalDistance()) * Mth.RAD_TO_DEG;
         return new Shot(eye, Mth.rotLerp(mix, camera.getYRot(), yaw),
-                Mth.lerp(mix, camera.getXRot(), pitch), camera.getRoll() * (1 - mix));
+                Mth.lerp(mix, camera.getXRot(), pitch));
     }
 }

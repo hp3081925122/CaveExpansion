@@ -27,8 +27,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.fluids.FluidType;
 
 public final class SilkHook extends Projectile {
     static final int RANGE = 64;
@@ -72,9 +72,9 @@ public final class SilkHook extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(OFF_HAND, false);
-        data.define(ATTACHED_FACE, (byte) -1);
+    protected void defineSynchedData() {
+        this.entityData.define(OFF_HAND, false);
+        this.entityData.define(ATTACHED_FACE, (byte) -1);
     }
 
     public InteractionHand hand() {
@@ -127,19 +127,19 @@ public final class SilkHook extends Projectile {
     @Override
     public void setOwner(@Nullable Entity owner) {
         super.setOwner(owner);
-        if (isAddedToLevel()) track();
+        if (isAddedToWorld()) track();
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         track();
     }
 
     @Override
-    public void onRemovedFromLevel() {
+    public void onRemovedFromWorld() {
         untrack();
-        super.onRemovedFromLevel();
+        super.onRemovedFromWorld();
     }
 
     void cancelClient() {
@@ -156,7 +156,7 @@ public final class SilkHook extends Projectile {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
         // 在客户端下一刻应用服务端位置，保留上一刻的位置供帧间插值。
         clientTarget = new Vec3(x, y, z);
     }
@@ -210,7 +210,7 @@ public final class SilkHook extends Projectile {
             else setPos(next);
             return;
         }
-        if (!level().getWorldBorder().isWithinBounds(hit.getBlockPos()) || EventHooks.onProjectileImpact(this, hit)) {
+        if (!level().getWorldBorder().isWithinBounds(hit.getBlockPos()) || ForgeEventFactory.onProjectileImpact(this, hit)) {
             retract(player);
             return;
         }

@@ -2,8 +2,8 @@ package com.hp.caveexpansion.entity;
 
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
-import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -29,7 +29,7 @@ final class TreantHeartCurio implements ICurioItem {
     @Override
     public boolean canEquip(SlotContext slot, ItemStack stack) {
         if (slot.cosmetic()) return true;
-        var inventory = CuriosApi.getCuriosInventory(slot.entity()).orElse(null);
+        var inventory = CuriosApi.getCuriosInventory(slot.entity()).resolve().orElse(null);
         if (inventory == null) return true;
         // 扩展护符栏时只允许同时佩戴一枚树人之心，允许同槽位替换。
         for (var equipped : inventory.findCurios(ForestMobs.TREANT_HEART.get())) {
@@ -43,15 +43,17 @@ final class TreantHeartCurio implements ICurioItem {
     }
 
     @Override
-    public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
-            SlotContext slot, ResourceLocation id, ItemStack stack) {
-        Multimap<Holder<Attribute>, AttributeModifier> modifiers = LinkedHashMultimap.create();
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(
+            SlotContext slot, UUID uuid, ItemStack stack) {
+        Multimap<Attribute, AttributeModifier> modifiers = LinkedHashMultimap.create();
         if (slot.cosmetic()) return modifiers;
         // 生命值为基础乘区，移速削减为独立乘区。
+        UUID healthId = UUID.nameUUIDFromBytes((uuid + "/max_health").getBytes(StandardCharsets.UTF_8));
+        UUID speedId = UUID.nameUUIDFromBytes((uuid + "/movement_speed").getBytes(StandardCharsets.UTF_8));
         modifiers.put(Attributes.MAX_HEALTH, new AttributeModifier(
-                id.withSuffix("/max_health"), HEALTH_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                healthId, "caveexpansion.treant_heart.max_health", HEALTH_BONUS, AttributeModifier.Operation.MULTIPLY_BASE));
         modifiers.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(
-                id.withSuffix("/movement_speed"), SPEED_PENALTY, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                speedId, "caveexpansion.treant_heart.movement_speed", SPEED_PENALTY, AttributeModifier.Operation.MULTIPLY_TOTAL));
         return modifiers;
     }
 

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "PIP",
+    " S "
+  ],
+  "key": {
+    "M": {
+      "item": "caveexpansion:broken_mandible"
+    },
+    "P": {
+      "item": "caveexpansion:rotwood_plate"
+    },
+    "I": {
+      "tag": "forge:ingots/starvine_silver"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:rotwood_mandible"
+  }
+}

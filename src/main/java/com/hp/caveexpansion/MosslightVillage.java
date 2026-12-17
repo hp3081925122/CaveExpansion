@@ -1,6 +1,6 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
@@ -11,20 +11,20 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class MosslightVillage extends Structure {
     private static final String ID = "mosslight_village";
-    private static final MapCodec<MosslightVillage> CODEC = simpleCodec(MosslightVillage::new);
+    private static final Codec<MosslightVillage> CODEC = simpleCodec(MosslightVillage::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<MosslightVillage>> TYPE =
+    private static final RegistryObject<StructureType<MosslightVillage>> TYPE =
             TYPES.register(ID, () -> () -> CODEC);
-    private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+    private static final RegistryObject<StructurePieceType> PIECE =
             PIECES.register(ID, () -> (context, tag) -> new MosslightPiece(MosslightVillage.PIECE.get(), context.structureTemplateManager(), tag));
     private static final String[] SECTIONS = {"northwest", "north", "northeast", "west", "square", "east",
             "southwest", "south", "southeast"};
@@ -46,7 +46,8 @@ final class MosslightVillage extends Structure {
 
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
-        return box.inflatedBy(BLEND_RADIUS, 0, BLEND_RADIUS);
+        return new BoundingBox(box.minX() - BLEND_RADIUS, box.minY(), box.minZ() - BLEND_RADIUS,
+                box.maxX() + BLEND_RADIUS, box.maxY(), box.maxZ() + BLEND_RADIUS);
     }
 
     @Override

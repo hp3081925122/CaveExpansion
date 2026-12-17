@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.8,
+  "group": "starvine_silver_ingot",
+  "ingredient": {
+    "item": "caveexpansion:starvine_silver_ore"
+  },
+  "result": "caveexpansion:starvine_silver_ingot"
+}

@@ -1,41 +1,37 @@
 package com.hp.caveexpansion.mixin;
 
 import com.hp.caveexpansion.entity.MosskinQuiverItem;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(ProjectileWeaponItem.class)
+@Mixin(BowItem.class)
 abstract class MosskinQuiverMixin {
-    // 原版只在实际扣弹时调用此方法，返回零会沿用原版的不可回收箭逻辑。
-    @ModifyExpressionValue(method = "useAmmo", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;processAmmoUse("
-                    + "Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;"
-                    + "Lnet/minecraft/world/item/ItemStack;I)I"))
-    private static int caveexpansion$conserveArrow(int count, ItemStack weapon, ItemStack ammo, LivingEntity shooter) {
-        if (count > 0 && count <= ammo.getCount() && ammo.getItem() instanceof ArrowItem
-                && shooter instanceof Player player && MosskinQuiverItem.equipped(player)
-                && player.getRandom().nextInt(100) < 40) return 0;
-        return count;
+    // 1.20.1 弓箭在 releaseUsing 中通过 isInfinite 决定是否免消耗并设为不可回收。
+    @Redirect(method = "releaseUsing", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ArrowItem;isInfinite(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Z",
+            remap = false))
+    private boolean caveexpansion$conserveArrow(ArrowItem arrowItem, ItemStack arrowStack, ItemStack bowStack, Player player) {
+        if (arrowItem.isInfinite(arrowStack, bowStack, player)) return true;
+        return MosskinQuiverItem.equipped(player) && player.getRandom().nextInt(100) < 40;
     }
 
-    @ModifyExpressionValue(method = "shoot", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/ProjectileWeaponItem;createProjectile("
-                    + "Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;"
-                    + "Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Z)"
-                    + "Lnet/minecraft/world/entity/projectile/Projectile;"))
-    private Projectile caveexpansion$markArrow(Projectile shot, ServerLevel level, LivingEntity shooter) {
-        if (shot instanceof AbstractArrow arrow && shooter instanceof Player player && MosskinQuiverItem.equipped(player)) {
-            MosskinQuiverItem.mark(arrow);
+    @Redirect(method = "releaseUsing", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/BowItem;customArrow(Lnet/minecraft/world/entity/projectile/AbstractArrow;)Lnet/minecraft/world/entity/projectile/AbstractArrow;",
+            remap = false))
+    private AbstractArrow caveexpansion$markArrow(BowItem bow, AbstractArrow arrow,
+                                                  ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        AbstractArrow result = bow.customArrow(arrow);
+        if (entity instanceof Player player && MosskinQuiverItem.equipped(player)) {
+            MosskinQuiverItem.mark(result);
         }
-        return shot;
+        return result;
     }
 }

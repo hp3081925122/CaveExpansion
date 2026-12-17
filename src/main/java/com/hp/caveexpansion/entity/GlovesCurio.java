@@ -23,17 +23,17 @@ final class GlovesCurio implements ICurioItem {
         if (slot.cosmetic() || !"hands".equals(slot.identifier()) || !(slot.entity() instanceof Player player)) return;
         if (!(stack.getItem() instanceof ClimbingGlovesItem gloves)) return;
         // 扩展手部槽时只启用外绕距离最远的一副，同级按槽位顺序选择。
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
-        if (inventory == null || !inventory.isSlotActive("hands", slot.index())) return;
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        if (inventory == null) return;
         var hands = inventory.getStacksHandler("hands").orElse(null);
-        if (hands == null) return;
+        if (hands == null || !hands.isVisible()) return;
         for (int i = 0; i < hands.getSlots(); i++) {
-            if (i == slot.index() || !inventory.isSlotActive("hands", i)) continue;
+            if (i == slot.index()) continue;
             if (hands.getStacks().getStackInSlot(i).getItem() instanceof ClimbingGlovesItem other
                     && (other.maxOverhang > gloves.maxOverhang || (other == gloves && i < slot.index()))) return;
         }
         if (gloves.climb(player) && player instanceof ServerPlayer server) {
-            stack.hurtAndBreak(1, server.serverLevel(), server, item -> CuriosApi.broadcastCurioBreakEvent(slot));
+            stack.hurtAndBreak(1, server, p -> CuriosApi.broadcastCurioBreakEvent(slot));
         }
     }
 }

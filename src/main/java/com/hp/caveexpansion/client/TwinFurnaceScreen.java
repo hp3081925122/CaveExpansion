@@ -3,25 +3,26 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.StarvineSilver;
 import com.hp.caveexpansion.TwinFurnaceMenu;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnaceMenu> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final ResourceLocation TEXTURE = new ResourceLocation(
             MOD_ID, "textures/gui/container/starvine_silver_furnace.png");
 
     @SubscribeEvent
-    public static void register(RegisterMenuScreensEvent event) {
-        event.register(StarvineSilver.FURNACE_MENU.get(), TwinFurnaceScreen::new);
+    public static void register(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(StarvineSilver.FURNACE_MENU.get(), TwinFurnaceScreen::new));
     }
 
     private TwinFurnaceScreen(TwinFurnaceMenu menu, Inventory inventory, Component title) {
@@ -51,6 +52,7 @@ public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnace
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
         if (!menu.getCarried().isEmpty() || hoveredSlot != null && hoveredSlot.hasItem()) return;

@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.Iterator;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -61,12 +64,17 @@ public final class VenomWeaver extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 56)
                 .add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.ARMOR, 4)
                 .add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.FOLLOW_RANGE, 56)
-                .add(Attributes.FALL_DAMAGE_MULTIPLIER, 0.3).add(Attributes.ATTACK_KNOCKBACK, 0);
+                .add(Attributes.ATTACK_KNOCKBACK, 0);
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return super.causeFallDamage(distance, multiplier * 0.3F, source);
+    }
+
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (level().isClientSide || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(VenomWeaverConfig.HEALTH.get());
@@ -110,7 +118,7 @@ public final class VenomWeaver extends Monster {
                 || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.below(2))
                 || branchAbove(level, pos, 7) == null || !level.getBiome(pos).is(FOREST)
                 || !level.isAreaLoaded(pos, 2)) return false;
-        AABB box = type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        AABB box = type.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         return level.noCollision(box) && !level.containsAnyLiquid(box)
                 && level.getEntitiesOfClass(VenomWeaver.class, box.inflate(24, 28, 24)).isEmpty();
     }
@@ -118,10 +126,10 @@ public final class VenomWeaver extends Monster {
     @Override public int getMaxSpawnClusterSize() { return 1; }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ANCHOR, Optional.empty());
-        data.define(START, -1L);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ANCHOR, Optional.empty());
+        this.entityData.define(START, -1L);
     }
 
     @Override
@@ -166,7 +174,7 @@ public final class VenomWeaver extends Monster {
             BlockPos branch = branchAbove(level(), column, 52);
             if (branch == null || branch.getY() < getY() + getBbHeight()) continue;
             Vec3 end = perch(branch);
-            if (!level().noCollision(this, getType().getSpawnAABB(end.x, end.y, end.z))) continue;
+            if (!level().noCollision(this, getType().getAABB(end.x, end.y, end.z))) continue;
             if (level().clip(new ClipContext(getEyePosition(), end.add(0, 0.6, 0),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
             entityData.set(ANCHOR, Optional.of(branch));
@@ -271,8 +279,18 @@ public final class VenomWeaver extends Monster {
     }
 
     @Override public boolean canBeAffected(MobEffectInstance effect) {
-        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
+        return effect.getEffect() != MobEffects.POISON && super.canBeAffected(effect);
     }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.SPIDER_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.SPIDER_DEATH; }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.6F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
+    }
 }

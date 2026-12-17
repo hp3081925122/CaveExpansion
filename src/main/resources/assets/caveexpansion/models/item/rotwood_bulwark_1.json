@@ -1,6 +1,6 @@
 {
   "gui_light": "front",
-  "loader": "neoforge:separate_transforms",
+  "loader": "forge:separate_transforms",
   "base": {
     "parent": "caveexpansion:item/rotwood_bulwark_in_hand",
     "textures": { "skin": "caveexpansion:item/rotwood_bulwark_1" }

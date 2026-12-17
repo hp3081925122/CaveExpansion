@@ -2,24 +2,20 @@ package com.hp.caveexpansion;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class HollowLogFeature extends FloorFeature {
-    private static final ResourceKey<LootTable> CACHE = ResourceKey.create(Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"chests/hollow_log"));
+    private static final ResourceLocation CACHE = new ResourceLocation(MOD_ID,"chests/hollow_log");
 
     @Override
     boolean grow(WorldGenLevel level, BlockPos ground, RandomSource random) {
@@ -106,7 +102,7 @@ final class HollowLogFeature extends FloorFeature {
             plan.add(walkway[i].above(2),Blocks.CAVE_AIR);
         }
         if (cache == null || !plan.place(level)) return false;
-        RandomizableContainer.setBlockEntityLootTable(level,random,cache,CACHE);
+        RandomizableContainerBlockEntity.setLootTable(level,random,cache,CACHE);
         return true;
     }
 }

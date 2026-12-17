@@ -1,32 +1,36 @@
 package com.hp.caveexpansion.entity;
 
-import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
 
-import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
-
-@EventBusSubscriber(modid = MOD_ID)
-public record EchoPulse() implements CustomPacketPayload {
-    static final EchoPulse INSTANCE = new EchoPulse();
-    private static final Type<EchoPulse> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "echo_pulse"));
+public record EchoPulse() {
+    public static final EchoPulse INSTANCE = new EchoPulse();
     private static final Map<Entity, Long> RETURNS = new WeakHashMap<>();
 
-    @Override public Type<EchoPulse> type() { return TYPE; }
+    public void encode(FriendlyByteBuf buf) {}
 
-    @SubscribeEvent
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(TYPE, StreamCodec.<ByteBuf, EchoPulse>unit(INSTANCE),
-                (payload, context) -> detect(context.player()));
+    public static EchoPulse decode(FriendlyByteBuf buf) {
+        return INSTANCE;
+    }
+
+    public void handle(Supplier<NetworkEvent.Context> ctx) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.handle());
+    }
+
+    private static final class ClientHandler {
+        private static void handle() {
+            Player player = Minecraft.getInstance().player;
+            if (player != null) detect(player);
+        }
     }
 
     // 只在使用者客户端取样一次，声波每刻向外扩散两格，不修改生物自身的发光状态。

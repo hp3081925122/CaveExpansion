@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/temple_altar",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "caveexpansion:chests/starlight_offerings"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:starlit_masonry",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:starvine_silver_helmet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:starvine_silver_boots"
+        }
+      ]
+    }
+  ]
+}

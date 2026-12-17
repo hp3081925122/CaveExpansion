@@ -23,11 +23,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.neoforged.neoforge.common.IShearable;
+import net.minecraftforge.common.IForgeShearable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-public final class ParasolCrab extends PathfinderMob implements IShearable {
+public final class ParasolCrab extends PathfinderMob implements IForgeShearable {
     private static final EntityDataAccessor<Boolean> RIPE =
             SynchedEntityData.defineId(ParasolCrab.class, EntityDataSerializers.BOOLEAN);
     private int growTicks;
@@ -83,22 +83,22 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(TUCKED, false);
-        data.define(RIPE, true);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(TUCKED, false);
+        this.entityData.define(RIPE, true);
     }
 
     public boolean ripe() { return entityData.get(RIPE); }
 
     @Override
-    public boolean isShearable(Player player, ItemStack tool, Level level, BlockPos pos) {
+    public boolean isShearable(ItemStack tool, Level level, BlockPos pos) {
         return isAlive() && ripe() && getTarget() == null;
     }
 
     @Override
-    public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
-        if (level.isClientSide || !isShearable(player, tool, level, pos)) return List.of();
+    public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos, int fortune) {
+        if (level.isClientSide || !isShearable(tool, level, pos)) return List.of();
         growTicks = 1200;
         entityData.set(RIPE, false);
         entityData.set(TUCKED, false);
@@ -147,7 +147,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
             if (disguised()) {
                 entityData.set(TUCKED, false);
                 nextAttack = Math.max(nextAttack, tickCount + 9);
-                playSound(SoundEvents.ARMADILLO_UNROLL_START, 0.5F, 1.2F);
+                playSound(SoundEvents.SHULKER_OPEN, 0.5F, 1.2F);
             }
             awakeTicks = 130;
             restTicks = 0;
@@ -289,12 +289,12 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
             LivingEntity target = getTarget();
             if (angryTicks <= 0 || !validEnemy(target)) return;
             getLookControl().setLookAt(target, 35, 25);
-            boolean inReach = isWithinMeleeAttackRange(target) && hasLineOfSight(target);
+            boolean inReach = getBoundingBox().inflate(0.8284, 0, 0.8284).intersects(target.getBoundingBox()) && hasLineOfSight(target);
             if (committed != null) {
                 if (tickCount >= strikeAt) {
                     // 先张螯，再复核目标和距离。普通夹击使用原版攻击属性、伤害事件与击退抗性。
                     if (committed == target && inReach) doHurtTarget(target);
-                    playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 0.7F, 1.6F);
+                    playSound(SoundEvents.TURTLE_EGG_CRACK, 0.7F, 1.6F);
                     committed = null;
                 }
                 return;
@@ -303,7 +303,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
                 getNavigation().stop();
                 if (tickCount >= nextAttack) {
                     level().broadcastEntityEvent(ParasolCrab.this, SNAP_EVENT);
-                    playSound(SoundEvents.ARMADILLO_BRUSH, 0.55F, 1.55F);
+                    playSound(SoundEvents.BRUSH_GENERIC, 0.55F, 1.55F);
                     committed = target;
                     strikeAt = tickCount + 6;
                     nextAttack = tickCount + 28;
@@ -319,5 +319,15 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
             committed = null;
             getNavigation().stop();
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.43F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

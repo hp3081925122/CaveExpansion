@@ -10,14 +10,13 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class StarMothRenderer extends MobRenderer<StarMoth, StarMothModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/star_moth.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/star_moth_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/star_moth.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/star_moth_glowmask.png");
 
     StarMothRenderer(EntityRendererProvider.Context context) {
         super(context, new StarMothModel(context.bakeLayer(ForestRenderers.STAR_MOTH)), 0.12F);
@@ -51,7 +50,7 @@ final class StarMothRenderer extends MobRenderer<StarMoth, StarMothModel> {
             float phase = (age + moth.getId() * 0.73F) * 0.1122F;
             int opacity = moth.scattering() ? 255 : 181 - (int) (70 * Mth.cos(phase));
             getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(GLOW)),
-                    LightTexture.FULL_BRIGHT, getOverlayCoords(moth, 0), FastColor.ARGB32.color(opacity, 255, 255, 255));
+                    LightTexture.FULL_BRIGHT, getOverlayCoords(moth, 0), 1.0F, 1.0F, 1.0F, opacity / 255.0F);
         }
     }
 }

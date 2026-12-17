@@ -10,18 +10,18 @@ import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class ForestBossBars {
     // 两种图集共用槽位、长短铭牌和残影位置，地龙在图集下方另有狂暴外框。
-    private static final ResourceLocation BROOD = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/broodmother_bar.png");
-    private static final ResourceLocation DRAKE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/starsilver_drake_bar.png");
+    private static final ResourceLocation BROOD = new ResourceLocation(MOD_ID, "textures/gui/broodmother_bar.png");
+    private static final ResourceLocation DRAKE = new ResourceLocation(MOD_ID, "textures/gui/starsilver_drake_bar.png");
     private record Style(ResourceLocation atlas, int height, int frameY, int fillY, int textColor) {}
     private static final Style AMETHYST = new Style(BROOD, 102, 13, 45, 0xFFE6AF);
     private static final Style AMBER = new Style(BROOD, 102, 13, 56, 0xFFE6AF);
@@ -69,7 +69,7 @@ public final class ForestBossBars {
         int center = gui.guiWidth() / 2;
         int y = event.getY() - 10;
         int filled = Mth.clamp(Math.round(boss.getProgress() * GAUGE_WIDTH), 0, GAUGE_WIDTH);
-        double now = (double) mc.gui.getGuiTicks() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double now = (double) mc.gui.getGuiTicks() + event.getPartialTick();
         var trail = TRAILS.computeIfAbsent(boss, key -> new DamageTrail());
         trail.update(filled, now);
 

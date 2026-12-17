@@ -17,8 +17,8 @@ import net.minecraft.util.Mth;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class MosskinWarriorRenderer extends MobRenderer<MosskinWarrior, MosskinWarriorModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_warrior.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_warrior_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/mosskin_warrior.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/mosskin_warrior_glowmask.png");
 
     MosskinWarriorRenderer(EntityRendererProvider.Context context) {
         super(context, new MosskinWarriorModel(context.bakeLayer(ForestRenderers.WARRIOR)), 0.43F);

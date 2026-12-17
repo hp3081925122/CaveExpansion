@@ -29,7 +29,7 @@ abstract class ForestBiomeMixin {
 
         // 原版自检的占位引用尚未绑定。此时连查询自定义键都会创建无法收集的引用。
         var vanilla = parameters.values();
-        if (!vanilla.getFirst().getSecond().isBound()) {
+        if (vanilla.isEmpty() || !vanilla.get(0).getSecond().isBound()) {
             LogUtils.getLogger().debug("[Cave Expansion] Skipping unbound overworld bootstrap parameters");
             return;
         }

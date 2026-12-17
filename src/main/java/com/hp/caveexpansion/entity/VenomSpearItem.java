@@ -1,12 +1,16 @@
 package com.hp.caveexpansion.entity;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import com.hp.caveexpansion.StarvineSilver;
+import com.hp.caveexpansion.client.VenomSpearClient;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,33 +22,37 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.SimpleTier;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.ForgeTier;
 
 public final class VenomSpearItem extends TieredItem {
-    private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
-            1080, 8.5F, 3, 16, () -> Ingredient.of(StarvineSilver.INGOT.get()));
+    private static final Tier TIER = new ForgeTier(3, 1080, 8.5F, 3, 16,
+            BlockTags.NEEDS_DIAMOND_TOOL, () -> Ingredient.of(StarvineSilver.INGOT.get()));
     public static final int RAISE = 10, DISMOUNT_END = RAISE + 60, PUSH_END = RAISE + 130, END = RAISE + 200;
     private static final double MIN_SPEED = 4.6, PUSH_SPEED = 5.1, DISMOUNT_SPEED = 10;
     private static final double MARGIN = 0.125;
     private static final int CONTACT_COOLDOWN = 10;
 
+    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
     // 只在服务端使用，记录本轮冲锋的实际位移和每个目标的命中间隔。
     private final Map<ServerPlayer, Charge> charges = new WeakHashMap<>();
 
@@ -58,7 +66,23 @@ public final class VenomSpearItem extends TieredItem {
     }
 
     VenomSpearItem(Properties props) {
-        super(TIER, props.attributes(SwordItem.createAttributes(TIER, 0, 1 / 1.05F - 4)));
+        super(TIER, props);
+        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
+        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID,
+                "Weapon modifier", TIER.getAttackDamageBonus(), AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID,
+                "Weapon modifier", 1.0F / 1.05F - 4.0F, AttributeModifier.Operation.ADDITION));
+        this.defaultModifiers = builder.build();
+    }
+
+    @Override
+    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(slot);
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new VenomSpearClient());
     }
 
     @Override
@@ -74,7 +98,7 @@ public final class VenomSpearItem extends TieredItem {
     }
 
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.CUSTOM; }
-    @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 72000; }
+    @Override public int getUseDuration(ItemStack stack) { return 72000; }
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
@@ -85,7 +109,7 @@ public final class VenomSpearItem extends TieredItem {
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         if (!(user instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()
                 || player.getMainHandItem() != stack) return;
-        int elapsed = getUseDuration(stack, user) - remaining;
+        int elapsed = getUseDuration(stack) - remaining;
         if (elapsed > END) {
             charges.remove(player);
             return;
@@ -95,11 +119,11 @@ public final class VenomSpearItem extends TieredItem {
         charge.previous = player.position();
         if (elapsed < RAISE || displacement.lengthSqr() > 16) return;
 
-        // 用前向分量排除后退和横移，静止时不沿用上一次网络移动包的速度。
+        // 用前向分量排除后退和横移，按实际服务端位移估算前向速度。
         Vec3 look = player.getLookAngle();
-        double speed = 20 * Math.min(displacement.dot(look), player.getKnownMovement().dot(look));
+        double speed = 20 * displacement.dot(look);
         if (speed < MIN_SPEED) return;
-        float damage = (float)player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + Mth.floor(speed * 1.075);
+        float damage = (float) player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + Mth.floor(speed * 1.075);
         strike(player, stack, charge, speed, damage, elapsed);
     }
 
@@ -107,7 +131,7 @@ public final class VenomSpearItem extends TieredItem {
         if (player.isUsingItem() || !player.isAlive() || player.isSpectator()
                 || player.getAttackStrengthScale(0.5F) < 1) return;
         player.resetLastActionTime();
-        strike(player, stack, null, 0, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE), 0);
+        strike(player, stack, null, 0, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE), 0);
         player.resetAttackStrengthTicker();
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 0.65F, 1.45F);
     }
@@ -128,7 +152,7 @@ public final class VenomSpearItem extends TieredItem {
             if (target == player || !target.isAlive() || target.isInvulnerable() || !target.canBeHitByProjectile()
                     || !target.isAttackable() || target.isPassengerOfSameVehicle(player)
                     || target instanceof Player other && !player.canHarmPlayer(other)
-                    || !level.getWorldBorder().isWithinBounds(target.position())) continue;
+                    || !level.getWorldBorder().isWithinBounds(target.blockPosition())) continue;
             if (charge != null && elapsed - charge.lastHit.getOrDefault(target.getId(), -CONTACT_COOLDOWN) < CONTACT_COOLDOWN) continue;
             var box = target.getBoundingBox();
             if (!box.contains(from) && box.clip(from, to).isEmpty()) {
@@ -138,9 +162,9 @@ public final class VenomSpearItem extends TieredItem {
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
                 if (box.clip(marginHit.get(), surface).isEmpty()) continue;
             }
-            if (!CommonHooks.onPlayerAttackTarget(player, target) || target.skipAttackInteraction(player)) continue;
+            if (!ForgeHooks.onPlayerAttackTarget(player, target) || target.skipAttackInteraction(player)) continue;
             var source = player.damageSources().playerAttack(player);
-            float power = EnchantmentHelper.modifyDamage(level, stack, target, source, damage);
+            float power = damage + EnchantmentHelper.getDamageBonus(stack, target.getMobType());
             if (!target.hurt(source, power)) continue;
             hit = true;
             if (charge != null) {
@@ -152,30 +176,35 @@ public final class VenomSpearItem extends TieredItem {
                 }
             }
             if (charge == null || speed >= PUSH_SPEED && elapsed <= PUSH_END) {
-                float push = EnchantmentHelper.modifyKnockback(level, stack, target, source, 0.2F);
+                float push = 0.2F + EnchantmentHelper.getKnockbackBonus(player) * 0.5F;
                 target.knockback(push, -look.x, -look.z);
             }
+            int fire = EnchantmentHelper.getFireAspect(player);
+            if (fire > 0) target.setSecondsOnFire(fire * 4);
             player.setLastHurtMob(target);
-            EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, stack);
+            EnchantmentHelper.doPostHurtEffects(target, player);
+            EnchantmentHelper.doPostDamageEffects(player, target);
             player.causeFoodExhaustion(0.1F);
-            stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
         if (hit) level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_HIT, player.getSoundSource(), 0.85F, 1.2F);
     }
 
     @Override
-    public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return !enchantment.is(Enchantments.SWEEPING_EDGE) && super.supportsEnchantment(stack, enchantment);
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        if (enchantment == Enchantments.SWEEPING_EDGE) return false;
+        return enchantment.category == EnchantmentCategory.WEAPON || super.canApplyAtEnchantingTable(stack, enchantment);
     }
 
     @Override
-    public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
-        return !enchantment.is(Enchantments.SWEEPING_EDGE) && super.isPrimaryItemFor(stack, enchantment);
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        if (EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.SWEEPING_EDGE)) return false;
+        return super.isBookEnchantable(stack, book);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("item.caveexpansion.venom_spear.jab").withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("item.caveexpansion.venom_spear.charge").withStyle(ChatFormatting.GREEN));
         lines.add(Component.translatable("item.caveexpansion.venom_spear.fast").withStyle(ChatFormatting.GRAY));

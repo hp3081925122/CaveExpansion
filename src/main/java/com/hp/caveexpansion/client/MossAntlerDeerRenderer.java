@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class MossAntlerDeerRenderer extends MobRenderer<MossAntlerDeer, MossAntlerDeerModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/moss_antler_deer.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/moss_antler_deer.png");
 
     MossAntlerDeerRenderer(EntityRendererProvider.Context context) {
         super(context, new MossAntlerDeerModel(context.bakeLayer(ForestRenderers.MOSS_ANTLER_DEER)), 0.54F);
@@ -22,7 +22,7 @@ final class MossAntlerDeerRenderer extends MobRenderer<MossAntlerDeer, MossAntle
 
     @Override
     protected void scale(MossAntlerDeer deer, PoseStack pose, float partial) {
-        float scale = 0.87F * deer.getAgeScale();
+        float scale = 0.87F * deer.getScale();
         pose.scale(scale, scale, scale);
     }
 }

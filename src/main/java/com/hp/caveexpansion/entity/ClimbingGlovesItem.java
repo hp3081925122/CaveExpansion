@@ -84,8 +84,16 @@ public final class ClimbingGlovesItem extends Item {
             if (!player.isLocalPlayer()) return false;
             return tickClientClimb(player);
         }
-        if (!(player instanceof ServerPlayer server) || player.onGround()) return false;
-        Vec3 move = player.getKnownMovement();
+        if (!(player instanceof ServerPlayer server)) return false;
+        var data = player.getPersistentData();
+        double prevX = data.contains("CaveClimbX") ? data.getDouble("CaveClimbX") : player.getX();
+        double prevY = data.contains("CaveClimbY") ? data.getDouble("CaveClimbY") : player.getY();
+        double prevZ = data.contains("CaveClimbZ") ? data.getDouble("CaveClimbZ") : player.getZ();
+        Vec3 move = new Vec3(player.getX() - prevX, player.getY() - prevY, player.getZ() - prevZ);
+        data.putDouble("CaveClimbX", player.getX());
+        data.putDouble("CaveClimbY", player.getY());
+        data.putDouble("CaveClimbZ", player.getZ());
+        if (player.onGround()) return false;
         double rise = move.y;
         AABB box = player.getBoundingBox();
         AABB sides = box.deflate(0, 0.08, 0).inflate(0.075, 0, 0.075);
@@ -103,7 +111,6 @@ public final class ClimbingGlovesItem extends Item {
         }
         if (!climbing && !wrapping) return false;
         player.resetFallDistance();
-        var data = player.getPersistentData();
         int wear = data.getInt(WEAR) + 1;
         data.putInt(WEAR, wear % 20);
         if (wear < 20) return false;
@@ -337,7 +344,7 @@ public final class ClimbingGlovesItem extends Item {
         if (lenSqr < 1.0E-7) return 0.0;
         float scale;
         if (player.onGround()) {
-            BlockPos below = player.getBlockPosBelowThatAffectsMyMovement();
+            BlockPos below = BlockPos.containing(player.getX(), player.getBoundingBox().minY - 0.5000001, player.getZ());
             float friction = player.level().getBlockState(below).getFriction(player.level(), below, player);
             scale = player.getSpeed() * (0.21600002F / (friction * friction * friction));
         } else {
@@ -380,7 +387,7 @@ public final class ClimbingGlovesItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable(getDescriptionId() + ".use").withStyle(ChatFormatting.AQUA));
     }
 }

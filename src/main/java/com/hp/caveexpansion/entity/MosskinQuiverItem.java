@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,7 +10,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 public final class MosskinQuiverItem extends Item {
     private static final String BOOSTED = "caveexpansion:quiver_arrow";
@@ -38,7 +40,7 @@ public final class MosskinQuiverItem extends Item {
         arrow.getPersistentData().putBoolean(BOOSTED, true);
     }
 
-    static void onDamage(LivingIncomingDamageEvent event) {
+    static void onDamage(LivingHurtEvent event) {
         // 发射时记录佩戴状态，命中时对包含暴击和附魔的箭伤结算一次。
         if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow
                 && arrow.getPersistentData().getBoolean(BOOSTED)) {
@@ -47,7 +49,7 @@ public final class MosskinQuiverItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.caveexpansion.mosskin_quiver.damage").withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("item.caveexpansion.mosskin_quiver.save").withStyle(ChatFormatting.AQUA));
     }

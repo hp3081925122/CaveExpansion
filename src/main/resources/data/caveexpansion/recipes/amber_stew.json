@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "caveexpansion:amber_fungus"
+    },
+    {
+      "item": "caveexpansion:antler_moss"
+    },
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "caveexpansion:starfruit"
+    }
+  ],
+  "result": {
+    "item": "caveexpansion:amber_stew",
+    "count": 1
+  }
+}

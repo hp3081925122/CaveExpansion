@@ -10,10 +10,10 @@
     "spacing": 10,
     "separation": 5,
     "salt": 49120005,
-    "locate_offset": [8, -12, 8],
-    "exclusion_zone": {
-      "other_set": "minecraft:trial_chambers",
-      "chunk_count": 5
-    }
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
   }
 }

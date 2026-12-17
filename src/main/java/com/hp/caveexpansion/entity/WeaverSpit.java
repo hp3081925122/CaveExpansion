@@ -32,8 +32,8 @@ public final class WeaverSpit extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(VENOM, false);
+    protected void defineSynchedData() {
+        this.entityData.define(VENOM, false);
     }
 
     public boolean venom() {
@@ -41,7 +41,7 @@ public final class WeaverSpit extends ThrowableProjectile {
     }
 
     @Override
-    protected double getDefaultGravity() {
+    protected float getGravity() {
         return 0;
     }
 

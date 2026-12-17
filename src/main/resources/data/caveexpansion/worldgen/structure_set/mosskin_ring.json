@@ -1,11 +1,19 @@
 {
-  "structures": [{ "structure": "caveexpansion:mosskin_ring", "weight": 1 }],
+  "structures": [
+    {
+      "structure": "caveexpansion:mosskin_ring",
+      "weight": 1
+    }
+  ],
   "placement": {
     "type": "minecraft:random_spread",
     "spacing": 12,
     "separation": 5,
     "salt": 49120357,
-    "locate_offset": [8, -12, 8],
-    "exclusion_zone": { "other_set": "minecraft:trial_chambers", "chunk_count": 4 }
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
   }
 }

@@ -1,7 +1,7 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -26,25 +26,24 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 /** 灯塔和采果工坊各占一个区块的中心，吊桥跨过中间的区块。 */
 final class LanternWaystation extends Structure {
     private static final String ID = "lantern_waystation";
-    private static final MapCodec<LanternWaystation> CODEC = simpleCodec(LanternWaystation::new);
+    private static final Codec<LanternWaystation> CODEC = simpleCodec(LanternWaystation::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<LanternWaystation>> TYPE =
+    private static final RegistryObject<StructureType<LanternWaystation>> TYPE =
             TYPES.register(ID, () -> () -> CODEC);
-    private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+    private static final RegistryObject<StructurePieceType> PIECE =
             PIECES.register(ID, () -> (context, tag) -> new Piece(context.structureTemplateManager(), tag));
     private static final ResourceLocation ENTRY = template("entry");
     private static final ResourceLocation SPIRAL = template("spiral");
@@ -62,7 +61,7 @@ final class LanternWaystation extends Structure {
     }
 
     private static ResourceLocation template(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + path);
+        return new ResourceLocation(MOD_ID, ID + "/" + path);
     }
 
     private LanternWaystation(StructureSettings settings) {
@@ -77,7 +76,8 @@ final class LanternWaystation extends Structure {
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
         // 让相邻区块也能在雕刻时取得结构引用，石路外的缓坡才能跨过区块边界。
-        return box.inflatedBy(BLEND_RADIUS, 0, BLEND_RADIUS);
+        return new BoundingBox(box.minX() - BLEND_RADIUS, box.minY(), box.minZ() - BLEND_RADIUS,
+                box.maxX() + BLEND_RADIUS, box.maxY(), box.maxZ() + BLEND_RADIUS);
     }
 
     @Override
@@ -213,7 +213,7 @@ final class LanternWaystation extends Structure {
         private static StructurePlaceSettings settings(Rotation rotation) {
             return new StructurePlaceSettings().setRotation(rotation)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+                    .setKeepLiquids(false);
         }
 
         @Override
@@ -233,7 +233,7 @@ final class LanternWaystation extends Structure {
                     keeper.moveTo(pos, getRotation().rotate(Direction.WEST).toYRot(), 0);
                     keeper.setPost(pos);
                     keeper.setPersistenceRequired();
-                    EventHooks.finalizeMobSpawn(keeper, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+                    ForgeEventFactory.onFinalizeSpawn(keeper, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, null);
                     level.addFreshEntityWithPassengers(keeper);
                 }
                 return;

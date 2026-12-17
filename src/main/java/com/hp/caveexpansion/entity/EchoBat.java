@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -44,7 +46,7 @@ public final class EchoBat extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 12).add(Attributes.SCALE, 1.1)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 12)
                 .add(Attributes.MOVEMENT_SPEED, 0.24).add(Attributes.FOLLOW_RANGE, 22)
                 .add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.ATTACK_KNOCKBACK, 0);
     }
@@ -76,9 +78,9 @@ public final class EchoBat extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(FLIGHT, RIGHT);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(FLIGHT, RIGHT);
     }
 
     @Override
@@ -136,7 +138,7 @@ public final class EchoBat extends Monster {
         double low = getY() + 8 - below, high = getY() + above - 3;
         if (below == 8) low = getY() - 2;
         if (low > high) return getY() + (above - below) * 0.5;
-        return Math.clamp(preferred, low, high);
+        return Mth.clamp(preferred, low, high);
     }
 
     private void startCircle(Vec3 heading, double height) {
@@ -154,7 +156,7 @@ public final class EchoBat extends Monster {
             return;
         }
         if (!returning && (tickCount + getId()) % 30 == 0) {
-            center = center.add(0, Math.clamp(cruiseHeight() - center.y, -1.5, 1.5), 0);
+            center = center.add(0, Mth.clamp(cruiseHeight() - center.y, -1.5, 1.5), 0);
         }
         Vec3 radial = position().subtract(center).multiply(1, 0, 1);
         if (radial.lengthSqr() < 0.01) radial = new Vec3(1, 0, 0);
@@ -304,5 +306,10 @@ public final class EchoBat extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.BAT_DEATH;
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.407F;
     }
 }

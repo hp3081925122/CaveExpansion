@@ -1,6 +1,6 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,20 +23,20 @@ import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class CanopyHamlet extends Structure {
     private static final String ID = "canopy_hamlet";
-    private static final MapCodec<CanopyHamlet> CODEC = simpleCodec(CanopyHamlet::new);
+    private static final Codec<CanopyHamlet> CODEC = simpleCodec(CanopyHamlet::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<CanopyHamlet>> TYPE =
+    private static final RegistryObject<StructureType<CanopyHamlet>> TYPE =
             TYPES.register(ID, () -> () -> CODEC);
-    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+    static final RegistryObject<StructurePieceType> PIECE =
             PIECES.register(ID, () -> (ctx, tag) -> new MosslightPiece(CanopyHamlet.PIECE.get(), ctx.structureTemplateManager(), tag));
 
     static void register(IEventBus bus) {
@@ -233,7 +233,7 @@ final class CanopyHamlet extends Structure {
         void rotated(String name, int x, int y, int z, Rotation turn) {
             BlockPos corner = origin.offset(new BlockPos(x, y, z).rotate(facing));
             builder.addPiece(new MosslightPiece(PIECE.get(), context.structureTemplateManager(),
-                    ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + name), corner, facing.getRotated(turn)));
+                    new ResourceLocation(MOD_ID, ID + "/" + name), corner, facing.getRotated(turn)));
         }
     }
 

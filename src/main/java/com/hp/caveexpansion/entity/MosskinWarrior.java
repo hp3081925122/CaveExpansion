@@ -3,9 +3,10 @@ package com.hp.caveexpansion.entity;
 import com.hp.caveexpansion.StarvineSilver;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,12 +31,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,7 +47,7 @@ public final class MosskinWarrior extends ForestMerchant {
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DEFEATED = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.BOOLEAN);
     private static final TagKey<Structure> NESTS = TagKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_broodmother_maps"));
+            new ResourceLocation(MOD_ID, "on_broodmother_maps"));
     private boolean configured, nextThrust;
     private int nextAttack, nextBlock, nextThrow, unseen;
     private long stockDay = -1, retryAt;
@@ -65,16 +64,16 @@ public final class MosskinWarrior extends ForestMerchant {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ACTION, IDLE);
-        data.define(START, 0L);
-        data.define(DEFEATED, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(ACTION, IDLE);
+        entityData.define(START, 0L);
+        entityData.define(DEFEATED, false);
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (level().isClientSide || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(WarriorConfig.HEALTH.get());
@@ -143,7 +142,7 @@ public final class MosskinWarrior extends ForestMerchant {
                     nextThrust = true;
                     nextAttack = Math.min(nextAttack, tickCount + 11);
                     player.stopUsingItem();
-                    player.addEffect(new MobEffectInstance(ParryStun.STUN, WarriorConfig.STUN.get()), this);
+                    player.addEffect(new MobEffectInstance(ParryStun.STUN.get(), WarriorConfig.STUN.get()), this);
                     playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.55F);
                     playSound(SoundEvents.ANVIL_PLACE, 0.25F, 1.75F);
                 }
@@ -222,11 +221,11 @@ public final class MosskinWarrior extends ForestMerchant {
                 }
                 if (time == STRIKE_AT) {
                     if (thrust) {
-                        playSound(SoundEvents.TRIDENT_THROW.value(), 0.85F, 1.32F);
+                        playSound(SoundEvents.TRIDENT_THROW, 0.85F, 1.32F);
                         playSound(SoundEvents.PLAYER_ATTACK_CRIT, 0.72F, 1.16F);
                     } else {
                         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.94F);
-                        playSound(SoundEvents.TRIDENT_THROW.value(), 0.45F, 1.46F);
+                        playSound(SoundEvents.TRIDENT_THROW, 0.45F, 1.46F);
                     }
                     double reach = thrust ? 3.55 : 3.35;
                     if (visible && distance <= reach * reach && inFront(target.position(), thrust ? 0.60 : 0.42)) {
@@ -242,9 +241,9 @@ public final class MosskinWarrior extends ForestMerchant {
                     double dx = target.getX() - getX(), dz = target.getZ() - getZ();
                     spear.shoot(dx, target.getY(0.48) - spear.getY() + (dx * dx + dz * dz) * 0.006, dz, 1.72F, 0.45F);
                     level().addFreshEntity(spear);
-                    playSound(SoundEvents.TRIDENT_THROW.value(), 0.95F, 1.22F);
+                    playSound(SoundEvents.TRIDENT_THROW, 0.95F, 1.22F);
                 } else if (time == 18) {
-                    playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.55F, 1.32F);
+                    playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.55F, 1.32F);
                 }
                 if (time >= 24) begin(IDLE);
             } else if (state == BLOCK || state == PARRY) {
@@ -252,16 +251,16 @@ public final class MosskinWarrior extends ForestMerchant {
             } else if (visible && distance <= 16 && tickCount >= nextBlock) {
                 begin(BLOCK);
                 nextBlock = tickCount + 78;
-                playSound(SoundEvents.COPPER_GRATE_STEP, 0.85F, 1.4F);
+                playSound(SoundEvents.COPPER_STEP, 0.85F, 1.4F);
             } else if (visible && distance <= 10.2 && tickCount >= nextAttack) {
                 boolean useThrust = distance > 5.8 || nextThrust;
                 nextThrust = !useThrust;
                 begin(useThrust ? THRUST : SLASH);
-                playSound(useThrust ? SoundEvents.ARMOR_EQUIP_CHAIN.value() : SoundEvents.ARMOR_EQUIP_IRON.value(), 0.55F, 1.36F);
+                playSound(useThrust ? SoundEvents.ARMOR_EQUIP_CHAIN : SoundEvents.ARMOR_EQUIP_IRON, 0.55F, 1.36F);
                 nextAttack = tickCount + 28;
             } else if (visible && distance >= 25 && tickCount >= nextThrow && tickCount >= nextAttack) {
                 begin(THROW);
-                playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 1.18F);
+                playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.6F, 1.18F);
                 nextThrow = tickCount + 70;
                 nextAttack = tickCount + 34;
             } else if (!visible || distance > 5) {
@@ -288,10 +287,12 @@ public final class MosskinWarrior extends ForestMerchant {
                     if (nest != null) {
                         ItemStack map = MapItem.create(server, nest.getX(), nest.getZ(), (byte)2, true, true);
                         MapItem.renderBiomePreviewMap(server, map);
-                        MapItemSavedData.addTargetDecoration(map, nest, MOD_ID + ":giant_insect_nest", MapDecorationTypes.RED_X);
-                        map.set(DataComponents.ITEM_NAME, Component.translatable("item.caveexpansion.broodmother_map"));
-                        map.set(DataComponents.LORE, ItemLore.EMPTY.withLineAdded(Component.translatable("item.caveexpansion.broodmother_map.hint")));
-                        sales.add(new MerchantOffer(new ItemCost(StarvineSilver.INGOT.get(), WarriorConfig.PRICE.get()), map, 8, 0, 0));
+                        MapItemSavedData.addTargetDecoration(map, nest, MOD_ID + ":giant_insect_nest", MapDecoration.Type.RED_X);
+                        map.setHoverName(Component.translatable("item.caveexpansion.broodmother_map"));
+                        ListTag lore = new ListTag();
+                        lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("item.caveexpansion.broodmother_map.hint"))));
+                        map.getOrCreateTagElement("display").put("Lore", lore);
+                        sales.add(new MerchantOffer(new ItemStack(StarvineSilver.INGOT.get(), WarriorConfig.PRICE.get()), map, 8, 0, 0));
                     }
                 }
                 if (sales.isEmpty()) {
@@ -334,5 +335,10 @@ public final class MosskinWarrior extends ForestMerchant {
         if (tag.contains("WarriorPost")) setPost(BlockPos.of(tag.getLong("WarriorPost")));
         stockDay = tag.getLong("MapStockDay");
         retryAt = tag.getLong("MapRetry");
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.36F;
     }
 }

@@ -1,6 +1,8 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
+import net.minecraft.util.Mth;
+
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -15,9 +17,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.ForestLayout.SiteGroup;
@@ -63,14 +65,14 @@ final class ForestRuin extends Structure {
     static final int BLEND = 7;
     // 墓园模板以地下主墓室的地板为底，地表在其上十格。
     private static final int CEMETERY_DEPTH = 10;
-    private static final MapCodec<ForestRuin> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    private static final Codec<ForestRuin> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(ruin -> ruin.kind)
     ).apply(instance, ForestRuin::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<ForestRuin>> TYPE =
+    private static final RegistryObject<StructureType<ForestRuin>> TYPE =
             TYPES.register("forest_ruin", () -> () -> CODEC);
-    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("forest_ruin",
+    static final RegistryObject<StructurePieceType> PIECE = PIECES.register("forest_ruin",
             () -> (ctx, tag) -> new MosslightPiece(ForestRuin.PIECE.get(), ctx.structureTemplateManager(), tag));
     private final Kind kind;
 
@@ -88,7 +90,8 @@ final class ForestRuin extends Structure {
 
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
-        return box.inflatedBy(BLEND, 0, BLEND);
+        return new BoundingBox(box.minX() - BLEND, box.minY(), box.minZ() - BLEND,
+                box.maxX() + BLEND, box.maxY(), box.maxZ() + BLEND);
     }
 
     // 以旋转后的模板边界计算圆角，避免在废墟四周切出矩形平台。
@@ -109,7 +112,7 @@ final class ForestRuin extends Structure {
         if (kind != Kind.GLOWLAKE_FISHERY) return box.minY();
         var facing = turn.rotate(net.minecraft.core.Direction.SOUTH);
         int shore = (x - box.getCenter().getX()) * facing.getStepX() + (z - box.getCenter().getZ()) * facing.getStepZ();
-        return WATER_LINE + Math.clamp(shore - 6, -3, 1);
+        return WATER_LINE + Mth.clamp(shore - 6, -3, 1);
     }
 
     private int foundation(ForestTerrain terrain, BlockPos center, int radius) {
@@ -171,7 +174,7 @@ final class ForestRuin extends Structure {
                 case ABANDONED_CAMP, OVERTURNED_CART, BROKEN_ARCH -> "_" + (1 + context.random().nextInt(3));
                 default -> "";
             };
-            var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "forest_ruin/" + kind.id + variant);
+            var id = new ResourceLocation(MOD_ID, "forest_ruin/" + kind.id + variant);
             return Optional.of(new GenerationStub(center, builder -> builder.addPiece(
                     new MosslightPiece(PIECE.get(), context.structureTemplateManager(), id, corner, turn))));
         }

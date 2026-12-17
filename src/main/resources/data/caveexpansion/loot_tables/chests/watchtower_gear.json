@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/watchtower_gear",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "caveexpansion:chests/waystation_supplies"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:echo_membrane"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.09
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:echo_detector"
+        }
+      ]
+    }
+  ]
+}

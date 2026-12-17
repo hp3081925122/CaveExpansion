@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.slf4j.Logger;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
@@ -71,9 +71,9 @@ public final class Tuftail extends TamableAnimal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(MOOD, IDLE);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(MOOD, IDLE);
     }
 
     @Override
@@ -83,7 +83,7 @@ public final class Tuftail extends TamableAnimal {
         goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(3, new ShelterGoal());
         goalSelector.addGoal(4, new RetrieveGoal());
-        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.18, 5, 2) {
+        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.18, 5, 2, false) {
             @Override public boolean canUse() { return command == FOLLOW && super.canUse(); }
             @Override public boolean canContinueToUse() { return command == FOLLOW && super.canContinueToUse(); }
         });
@@ -118,8 +118,8 @@ public final class Tuftail extends TamableAnimal {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
-                                        SpawnGroupData group) {
-        return super.finalizeSpawn(level, difficulty, reason, group == null ? new AgeableMobGroupData(false) : group);
+                                        SpawnGroupData group, CompoundTag tag) {
+        return super.finalizeSpawn(level, difficulty, reason, group == null ? new AgeableMobGroupData(false) : group, tag);
     }
 
     @Override
@@ -141,12 +141,12 @@ public final class Tuftail extends TamableAnimal {
         ItemStack held = player.getItemInHand(hand);
         if (held.is(FRUIT.get().asItem()) && (!isTame() || isOwnedBy(player) && getHealth() < getMaxHealth())) {
             if (!level().isClientSide) {
-                held.consume(1, player);
+                if (!player.getAbilities().instabuild) held.shrink(1);
                 playSound(SoundEvents.FOX_EAT, 0.65F, 1.3F);
                 heal(3);
                 if (!isTame()) {
                     trust = Math.min(3, trust + 1);
-                    if (trust == 3 && !EventHooks.onAnimalTame(this, player)) {
+                    if (trust == 3 && !ForgeEventFactory.onAnimalTame(this, player)) {
                         tame(player);
                         RanchGoal.release(this);
                         getNavigation().stop();
@@ -231,10 +231,10 @@ public final class Tuftail extends TamableAnimal {
 
         private boolean wanted(ItemEntity drop) {
             if (drop == null || !drop.isAlive() || drop.level() != level() || drop.hasPickUpDelay()
-                    || drop.getTarget() != null || drop.getOwner() != getOwner()) return false;
+                    || drop.getOwner() != getOwner()) return false;
             ItemStack stack = drop.getItem();
             return stack.isStackable() && !stack.is(FRUIT.get().asItem())
-                    && ItemStack.isSameItemSameComponents(stack, stack.getItem().getDefaultInstance());
+                    && ItemStack.isSameItemSameTags(stack, stack.getItem().getDefaultInstance());
         }
 
         private boolean available() {
@@ -247,7 +247,7 @@ public final class Tuftail extends TamableAnimal {
             if (hasParcel()) return true;
             if (!getMainHandItem().isEmpty()) return false;
             searchAt = tickCount + 28;
-            if (!EventHooks.canEntityGrief(level(), Tuftail.this)) return false;
+            if (!ForgeEventFactory.getMobGriefingEvent(level(), Tuftail.this)) return false;
             item = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), this::wanted)
                     .stream().min(Comparator.comparingDouble(Tuftail.this::distanceToSqr)).orElse(null);
             return item != null;
@@ -269,7 +269,7 @@ public final class Tuftail extends TamableAnimal {
             getLookControl().setLookAt(target, 35, 35);
             if (distanceToSqr(target) < 2 && hasLineOfSight(target)) {
                 if (hasParcel()) deliver(owner);
-                else if (wanted(item) && getMainHandItem().isEmpty() && EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                else if (wanted(item) && getMainHandItem().isEmpty() && ForgeEventFactory.getMobGriefingEvent(level(), Tuftail.this)) {
                     ItemStack stack = item.getItem();
                     onItemPickup(item);
                     take(item, stack.getCount());
@@ -422,16 +422,16 @@ public final class Tuftail extends TamableAnimal {
         }
 
         private boolean edible(ItemEntity item) {
-            return item != null && item.isAlive() && item.level() == level() && item.getTarget() == null
+            return item != null && item.isAlive() && item.level() == level()
                     && !item.hasPickUpDelay() && item.getItem().is(FRUIT.get().asItem())
-                    && ItemStack.isSameItemSameComponents(item.getItem(), FRUIT.get().asItem().getDefaultInstance());
+                    && ItemStack.isSameItemSameTags(item.getItem(), FRUIT.get().asItem().getDefaultInstance());
         }
 
         @Override
         public boolean canUse() {
             if (tickCount < checkAt || fullTicks > 0 || !getMainHandItem().isEmpty()) return false;
             checkAt = tickCount + 16 + random.nextInt(9);
-            if (!EventHooks.canEntityGrief(level(), Tuftail.this)) return false;
+            if (!ForgeEventFactory.getMobGriefingEvent(level(), Tuftail.this)) return false;
             target = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), this::edible)
                     .stream().min(Comparator.comparingDouble(Tuftail.this::distanceToSqr)).orElse(null);
             return target != null;
@@ -455,7 +455,7 @@ public final class Tuftail extends TamableAnimal {
             if (!edible(item) || !getMainHandItem().isEmpty()) return;
             getLookControl().setLookAt(item, 38, 30);
             if (distanceToSqr(item) < 1.4 && hasLineOfSight(item)) {
-                if (EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                if (ForgeEventFactory.getMobGriefingEvent(level(), Tuftail.this)) {
                     ItemStack stack = item.getItem();
                     onItemPickup(item);
                     carry(stack.copyWithCount(1));
@@ -523,7 +523,7 @@ public final class Tuftail extends TamableAnimal {
                 playSound(SoundEvents.AZALEA_LEAVES_HIT, 0.5F, 1.27F);
             }
             if (strokes == 46 && fullTicks == 0 && getMainHandItem().isEmpty()
-                    && random.nextInt(4) == 0 && EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                    && random.nextInt(4) == 0 && ForgeEventFactory.getMobGriefingEvent(level(), Tuftail.this)) {
                 if (forageCooldown == 0 && (isTame() && getOwner() instanceof Player || guided()) && random.nextBoolean()) {
                     int roll = random.nextInt(10);
                     ItemStack find = new ItemStack(roll == 0 ? Items.AMETHYST_SHARD
@@ -643,7 +643,8 @@ public final class Tuftail extends TamableAnimal {
                     LOGGER.debug("Tuftail {} recalculating shelter path from {} to {}", getId(), blockPosition(), refuge);
                     getNavigation().stop();
                     // 与首次寻路保持相同的到达精度，避免重算时在目标一格之外提前停止。
-                    if (!getNavigation().moveTo(refuge.getX() + 0.5, refuge.getY(), refuge.getZ() + 0.5, 0, 1.32)) {
+                    var path = getNavigation().createPath(refuge.getX() + 0.5, refuge.getY(), refuge.getZ() + 0.5, 0);
+                    if (path == null || !getNavigation().moveTo(path, 1.32)) {
                         refuge = null;
                     }
                 }
@@ -659,5 +660,10 @@ public final class Tuftail extends TamableAnimal {
             lookAtTick = tickCount + 42;
             entityData.set(MOOD, IDLE);
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return isBaby() ? 0.415F * 0.5F : 0.415F;
     }
 }

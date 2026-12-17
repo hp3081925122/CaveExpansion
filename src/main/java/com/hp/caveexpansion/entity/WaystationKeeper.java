@@ -1,11 +1,12 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.EnumSet;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,14 +29,11 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 import static com.hp.caveexpansion.Caveexpansion.ENCHANTED_FRUIT;
@@ -44,7 +42,7 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 public final class WaystationKeeper extends ForestMerchant implements RangedAttackMob {
     private static final TagKey<Structure> VILLAGE_MAPS = TagKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_mosslight_village_maps"));
+            new ResourceLocation(MOD_ID, "on_mosslight_village_maps"));
     private static final String VILLAGE_MARKER = MOD_ID + ":mosslight_village";
     private BlockPos post;
     private long lastStockDay = -1;
@@ -115,16 +113,15 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         sell(6, new ItemStack(Items.REDSTONE, 8), 8);
         sell(10, new ItemStack(Items.RAW_GOLD, 2), 8);
         sell(48, new ItemStack(ForestMobs.PARASITIC_BOW.get()), 1);
-        var enchantments = registryAccess().registryOrThrow(Registries.ENCHANTMENT);
         var bow = new ItemStack(ForestMobs.PARASITIC_BOW.get());
-        bow.enchant(enchantments.getHolderOrThrow(Enchantments.POWER), 3);
-        bow.enchant(enchantments.getHolderOrThrow(Enchantments.UNBREAKING), 2);
-        getOffers().add(new MerchantOffer(new ItemCost(ENCHANTED_FRUIT.get(), 4),
-                Optional.of(new ItemCost(FRUIT.get(), 24)), bow, 1, 0, 0));
+        bow.enchant(Enchantments.POWER_ARROWS, 3);
+        bow.enchant(Enchantments.UNBREAKING, 2);
+        getOffers().add(new MerchantOffer(new ItemStack(ENCHANTED_FRUIT.get(), 4),
+                new ItemStack(FRUIT.get(), 24), bow, 1, 0, 0));
     }
 
     private void sell(int fruit, ItemStack result, int uses) {
-        getOffers().add(new MerchantOffer(new ItemCost(FRUIT.get(), fruit), result, uses, 0, 0));
+        getOffers().add(new MerchantOffer(new ItemStack(FRUIT.get(), fruit), result, uses, 0, 0));
     }
 
     // 保存站长时也会调用 updateTrades，只在玩家交互时定位，补货复用已有地图。
@@ -132,18 +129,25 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         if (server.dimension() != Level.OVERWORLD) return;
         var offers = getOffers();
         for (var offer : offers) {
-            var markers = offer.getResult().getOrDefault(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY);
-            if (markers.decorations().containsKey(VILLAGE_MARKER)) return;
+            CompoundTag tag = offer.getResult().getTag();
+            if (tag != null && tag.contains("Decorations", Tag.TAG_LIST)) {
+                ListTag markers = tag.getList("Decorations", Tag.TAG_COMPOUND);
+                for (int i = 0; i < markers.size(); i++) {
+                    if (VILLAGE_MARKER.equals(markers.getCompound(i).getString("id"))) return;
+                }
+            }
         }
         // 苔灯村每 16 个区块划分一个候选区域，限制搜索圈数，允许标记已探索的村庄。
         BlockPos village = server.findNearestMapStructure(VILLAGE_MAPS, post != null ? post : blockPosition(), 16, false);
         if (village == null) return;
         ItemStack map = MapItem.create(server, village.getX(), village.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(server, map);
-        MapItemSavedData.addTargetDecoration(map, village, VILLAGE_MARKER, MapDecorationTypes.PLAINS_VILLAGE);
-        map.set(DataComponents.ITEM_NAME, Component.translatable("item.caveexpansion.mosslight_village_map"));
-        map.set(DataComponents.LORE, ItemLore.EMPTY.withLineAdded(
-                Component.translatable("item.caveexpansion.mosslight_village_map.hint")));
+        MapItemSavedData.addTargetDecoration(map, village, VILLAGE_MARKER, MapDecoration.Type.MANSION);
+        map.setHoverName(Component.translatable("item.caveexpansion.mosslight_village_map"));
+        ListTag lore = new ListTag();
+        lore.add(StringTag.valueOf(Component.Serializer.toJson(
+                Component.translatable("item.caveexpansion.mosslight_village_map.hint"))));
+        map.getOrCreateTagElement("display").put("Lore", lore);
         sell(12, map, 8);
     }
 
@@ -186,7 +190,10 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
         ItemStack bow = getMainHandItem();
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, getProjectile(bow), power, bow);
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, getProjectile(bow), power);
+        if (bow.is(ForestMobs.PARASITIC_BOW.get())) {
+            arrow.getPersistentData().putBoolean(ParasiticBowItem.ARROW_TAG, true);
+        }
         arrow.setBaseDamage(getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.65 * power);
         double dx = target.getX() - getX();
         double dz = target.getZ() - getZ();
@@ -246,5 +253,10 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
                 startUsingItem(InteractionHand.MAIN_HAND);
             }
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.62F;
     }
 }

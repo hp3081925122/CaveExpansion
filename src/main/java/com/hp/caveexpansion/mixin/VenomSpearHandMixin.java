@@ -25,7 +25,7 @@ abstract class VenomSpearHandMixin {
     private void caveexpansion$tiltSpear(LivingEntity user, ItemStack stack, ItemDisplayContext display,
                                          HumanoidArm arm, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
         if (!(stack.getItem() instanceof VenomSpearItem) || arm != user.getMainArm()) return;
-        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(!user.level().tickRateManager().isEntityFrozen(user));
+        float partial = Minecraft.getInstance().getFrameTime();
         if (user.isUsingItem() && user.getUsedItemHand() == InteractionHand.MAIN_HAND) {
             float time = user.getTicksUsingItem() + partial;
             float raised = Mth.clamp(time / VenomSpearItem.RAISE, 0, 1)

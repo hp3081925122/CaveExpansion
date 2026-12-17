@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:raw_starvine_silver_block"
+    }
+  ],
+  "result": {
+    "item": "caveexpansion:raw_starvine_silver",
+    "count": 9
+  }
+}

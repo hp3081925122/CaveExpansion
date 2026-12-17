@@ -2,22 +2,18 @@ package com.hp.caveexpansion;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class GloamStumpFeature extends FloorFeature {
-    private static final ResourceKey<LootTable> CACHE = ResourceKey.create(Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"chests/gloam_stump"));
+    private static final ResourceLocation CACHE = new ResourceLocation(MOD_ID,"chests/gloam_stump");
 
     @Override
     boolean grow(WorldGenLevel level, BlockPos ground, RandomSource random) {
@@ -130,7 +126,7 @@ final class GloamStumpFeature extends FloorFeature {
         plan.add(cache,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));
         plan.add(frame.at(2,10,3),Blocks.LANTERN);
         if (!plan.place(level)) return false;
-        RandomizableContainer.setBlockEntityLootTable(level,random,cache,CACHE);
+        RandomizableContainerBlockEntity.setLootTable(level,random,cache,CACHE);
         return true;
     }
 

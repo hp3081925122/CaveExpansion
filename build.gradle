@@ -1,124 +1,165 @@
-// 当前文件只保留最小的 NeoForge ModDevGradle 开发、构建和运行配置。
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
+// 当前文件面向 Minecraft 1.20.1 Forge，构建 Cave Expansion 模组。
 plugins {
-    id 'java-library'
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = project.mod_version
-group = project.mod_group_id
+apply plugin: 'org.spongepowered.mixin'
 
 repositories {
     mavenLocal()
-    maven {
-        url = 'https://maven.theillusivec4.top/'
-        content { includeGroup 'top.theillusivec4.curios' }
-    }
-    maven { url = 'https://maven.neoforged.net/releases' }
     maven {
         url = 'https://www.cursemaven.com'
         content {
             includeGroup 'curse.maven'
         }
     }
+    if (project.hasProperty('renderPreviewJar')) {
+        flatDir { dirs file(project.property('renderPreviewJar')).parentFile }
+    }
 }
+
+version = project.mod_version
+group = project.mod_group_id
 
 base {
-    archivesName = "${project.mod_id}-${project.minecraft_version}-neoforge"
+    archivesName = "${project.mod_id}-${project.minecraft_version}-forge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-neoForge {
-    version = project.neo_version
+minecraft {
+    mappings channel: project.mapping_channel, version: project.mapping_version
+    copyIdeResources = true
 
     runs {
         configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${project.mod_id}" {
+                    source sourceSets.main
+                }
+            }
         }
 
         client {
-            client()
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            property 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
-            server()
-            programArgument '--nogui'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            workingDirectory project.file('run-server')
+            args '--nogui'
         }
 
         gameTestServer {
-            type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            property 'forge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
-            data()
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-    }
-
-    mods {
-        "${project.mod_id}" {
-            sourceSet(sourceSets.main)
+            workingDirectory project.file('run-data')
+            args '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
         }
     }
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-dependencies {
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    implementation "org.hp.hpslib:hpslib:${hpslib_version}"
-    implementation "curse.maven:jei-238222:8792638"
-    // Just Enough Characters 为客户端专用模组，runServer 时自动排除以避免专用服务端加载失败
-    if (!gradle.startParameter.taskNames.any { it.toLowerCase().contains('server') }) {
-        implementation "curse.maven:just-enough-characters-250702:8117474"
-    }
-    implementation "curse.maven:jade-324717:8591319"
+mixin {
+    add sourceSets.main, "${project.mod_id}.refmap.json"
+    config "${project.mod_id}.mixins.json"
 }
 
-tasks.withType(ProcessResources).configureEach {
+dependencies {
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+
+    // 必需前置：Curios API（1.20.1 Forge 5.14.1+1.20.1）与 HPSlib（通过 Composite Build 接入）
+    implementation fg.deobf("curse.maven:curios-309927:6418456")
+    implementation "org.hp.hpslib:hpslib:${project.hpslib_version}"
+
+    // 开发辅助模组，不写入 mods.toml
+    implementation fg.deobf("curse.maven:jei-238222:8778011")
+    // Just Enough Characters 为客户端专用模组，runServer 时自动排除以避免专用服务端加载失败
+    if (!gradle.startParameter.taskNames.any { it.toLowerCase().contains('server') }) {
+        implementation fg.deobf("curse.maven:just-enough-characters-250702:8771525")
+    }
+    implementation fg.deobf("curse.maven:jade-324717:8479276")
+    // 仅在显式传入 -PrenderPreviewJar 时挂载 Render Preview 用于离线渲染对比测试，不影响发布依赖。
+    if (project.hasProperty('renderPreviewJar')) {
+        def previewFile = file(project.property('renderPreviewJar'))
+        def previewBase = previewFile.name.replaceFirst(/\.jar$/, '')
+        def split = previewBase.lastIndexOf('-')
+        runtimeOnly fg.deobf("render.preview:${previewBase.substring(0, split)}:${previewBase.substring(split + 1)}")
+    }
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.named('processResources', ProcessResources).configure {
     def replaceProperties = [
-            minecraft_version: project.minecraft_version,
+            minecraft_version      : project.minecraft_version,
             minecraft_version_range: project.minecraft_version_range,
-            neo_version: project.neo_version,
-            neo_version_range: project.neo_version_range,
-            loader_version_range: project.loader_version_range,
-            mod_id: project.mod_id,
-            mod_name: project.mod_name,
-            mod_license: project.mod_license,
-            mod_version: project.mod_version,
-            hpslib_version: project.hpslib_version,
-            mod_authors: project.mod_authors,
-            mod_description: project.mod_description
+            forge_version          : project.forge_version,
+            forge_version_range    : project.forge_version_range,
+            loader_version_range   : project.loader_version_range,
+            hpslib_version_range   : project.hpslib_version_range,
+            mod_id                 : project.mod_id,
+            mod_name               : project.mod_name,
+            mod_license            : project.mod_license,
+            mod_version            : project.mod_version,
+            mod_authors            : project.mod_authors,
+            mod_description        : project.mod_description
     ]
     inputs.properties replaceProperties
 
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
-        expand replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
     }
+    filteringCharset = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : project.mod_id,
+                'Specification-Vendor'  : project.mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : project.mod_authors,
+                'MixinConfigs'          : "${project.mod_id}.mixins.json"
+        ])
+    }
+    finalizedBy 'reobfJar'
 }
 
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            from components.java
+            artifact jar
         }
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url "file://${project.projectDir}/mcmodsrepo"
         }
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
     options.encoding = 'UTF-8'
 }

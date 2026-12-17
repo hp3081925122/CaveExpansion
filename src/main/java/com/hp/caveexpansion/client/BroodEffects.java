@@ -1,7 +1,7 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.ForestBroodmother;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -20,46 +20,32 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import org.hp.hpslib.camera.HpsCameraShake;
 import org.joml.Matrix4f;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.entity.ForestBroodmother.*;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class BroodEffects {
     private static final Set<ForestBroodmother> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ForestBroodmother, Integer> LAST_CUE = new WeakHashMap<>();
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/broodmother.png");
+    private static final ResourceLocation ATLAS = new ResourceLocation(MOD_ID, "textures/effect/broodmother.png");
 
     // 主像素层保留暗紫虫甲描边与骨白丝缕，辉光层仅提亮刀锋与赤珀星核，两层均走粒子着色器兼容光影。
-    private static final RenderType CHITIN = RenderType.create("brood_chitin_vfx", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final RenderType CHITIN = CaveRenderTypes.particleTranslucent("brood_chitin_vfx", ATLAS, 65536);
 
-    private static final RenderType AMBER_GLOW = RenderType.create("brood_amber_glow", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 32768, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final RenderType AMBER_GLOW = CaveRenderTypes.particleAdditive("brood_amber_glow", ATLAS, 32768);
 
     // 两层交错写入顶点。切换共享缓冲的渲染类型会提前提交前一层，辉光单独复用一块缓冲。
     private static final MultiBufferSource.BufferSource GLOW_BUFFERS =
-            MultiBufferSource.immediate(new ByteBufferBuilder(32768));
+            MultiBufferSource.immediate(new BufferBuilder(32768));
 
     private record Tile(int x, int y, int w, int h) {}
     private static final Tile CREST_SEAL = new Tile(0, 0, 64, 64), TARGET_WEB = new Tile(64, 0, 64, 64),
@@ -118,7 +104,7 @@ public final class BroodEffects {
         var mc = Minecraft.getInstance();
         var buffers = mc.renderBuffers().bufferSource();
         Vec3 eye = event.getCamera().getPosition();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         for (var boss : ACTIVE) {
             if (!boss.isAlive() || boss.level() != mc.level || boss.distanceToSqr(eye) > 52 * 52) continue;
             byte action = boss.action();
@@ -189,10 +175,11 @@ public final class BroodEffects {
 
     private void vertex(VertexConsumer target, Tile tile, Vec3 at, float u, float v, int rgb, float alpha) {
         int a = (int) (unit(alpha) * 255);
-        target.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-                .setUv((tile.x + 0.35F + u * (tile.w - 0.7F)) / 128F, (tile.y + 0.35F + v * (tile.h - 0.7F)) / 128F)
-                .setColor((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, a)
-                .setLight(LightTexture.FULL_BRIGHT);
+        target.vertex(pose, (float) at.x, (float) at.y, (float) at.z)
+                .uv((tile.x + 0.35F + u * (tile.w - 0.7F)) / 128F, (tile.y + 0.35F + v * (tile.h - 0.7F)) / 128F)
+                .color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, a)
+                .uv2(LightTexture.FULL_BRIGHT)
+                .endVertex();
     }
 
     private void quad(VertexConsumer target, Tile tile, Vec3 center, Vec3 spanX, Vec3 spanY, int rgb, float alpha) {

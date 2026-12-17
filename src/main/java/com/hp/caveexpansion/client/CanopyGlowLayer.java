@@ -35,7 +35,11 @@ final class CanopyGlowLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float stride,
                        float amount, float partial, float age, float yaw, float pitch) {
         if (mob.isInvisible()) return;
+        float r = ((color >> 16) & 0xFF) / 255.0F;
+        float g = ((color >> 8) & 0xFF) / 255.0F;
+        float b = (color & 0xFF) / 255.0F;
+        float a = ((color >>> 24) & 0xFF) / 255.0F;
         getParentModel().renderToBuffer(pose, buffers.getBuffer(pass),
-                LightTexture.FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(mob, 0), color);
+                LightTexture.FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(mob, 0), r, g, b, a);
     }
 }

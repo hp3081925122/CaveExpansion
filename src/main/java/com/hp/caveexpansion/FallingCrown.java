@@ -8,8 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -23,12 +24,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.minecraftforge.network.NetworkHooks;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 /** 一棵树只同步一个实体。断口为原点，树干、七根分枝、树叶和果串共用下落距离。 */
-public final class FallingCrown extends Entity implements IEntityWithComplexSpawn {
+public final class FallingCrown extends Entity implements IEntityAdditionalSpawnData {
     private static final int LIMIT = 8192;
     private static final int LOG_ID = 0, DEAD_ID = 1, LEAF_ID = 2, FRUIT_ID = 3, RARE_ID = 4;
     private int[] blocks = new int[0];
@@ -222,9 +224,10 @@ public final class FallingCrown extends Entity implements IEntityWithComplexSpaw
     }
 
     @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(16, 48, 16); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) {}
-    @Override public void writeSpawnData(RegistryFriendlyByteBuf data) { data.writeVarIntArray(blocks); }
-    @Override public void readSpawnData(RegistryFriendlyByteBuf data) { blocks = data.readVarIntArray(LIMIT); }
+    @Override protected void defineSynchedData() {}
+    @Override public void writeSpawnData(FriendlyByteBuf data) { data.writeVarIntArray(blocks); }
+    @Override public void readSpawnData(FriendlyByteBuf data) { blocks = data.readVarIntArray(LIMIT); }
+    @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {

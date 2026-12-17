@@ -1,12 +1,19 @@
 {
   "structures": [
-    { "structure": "caveexpansion:mosslight_mine", "weight": 1 }
+    {
+      "structure": "caveexpansion:mosslight_mine",
+      "weight": 1
+    }
   ],
   "placement": {
     "type": "minecraft:random_spread",
     "spacing": 9,
     "separation": 5,
     "salt": 49120219,
-    "locate_offset": [8, -12, 8]
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
   }
 }

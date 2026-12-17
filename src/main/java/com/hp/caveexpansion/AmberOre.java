@@ -12,11 +12,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 final class AmberOre extends Block {
     private static final Direction[] SIDES = Direction.values();
@@ -26,17 +29,17 @@ final class AmberOre extends Block {
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         if (!level.isClientSide) level.scheduleTick(pos, this, 5);
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         if (!level.isClientSide) level.scheduleTick(pos, this, 5);
     }
 
     @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         for (var side : SIDES) {
             var near = pos.relative(side);
             if (!level.isLoaded(near) || !level.isEmptyBlock(near)) continue;
@@ -56,11 +59,13 @@ final class AmberOre extends Block {
         for (int i = 1; i <= 10; i++) {
             var p = pos.below(i);
             if (!level.isEmptyBlock(p)) continue;
-            AmberEffects.spark(level, Vec3.atCenterOf(p).add(random.nextDouble() - 0.5, -0.4, random.nextDouble() - 0.5));
+            Vec3 spot = Vec3.atCenterOf(p).add(random.nextDouble() - 0.5, -0.4, random.nextDouble() - 0.5);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AmberEffects.spark(level, spot));
             for (int n = 0; n < 8; n++) {
                 var fruit = p.offset(random.nextInt(9) - 4, -random.nextInt(7), random.nextInt(9) - 4);
                 if (level.isLoaded(fruit) && StarfruitBlock.isFruit(level.getBlockState(fruit))) {
-                    AmberEffects.spark(level, Vec3.atCenterOf(fruit));
+                    Vec3 fruitSpot = Vec3.atCenterOf(fruit);
+                    DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AmberEffects.spark(level, fruitSpot));
                     break;
                 }
             }
@@ -73,7 +78,7 @@ final class AmberOre extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, BlockGetter context, List<Component> lines, TooltipFlag flag) {
         appendSourceTooltip(lines);
     }
 
@@ -88,7 +93,7 @@ final class AmberOre extends Block {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
             appendSourceTooltip(lines);
         }
     }
@@ -97,7 +102,7 @@ final class AmberOre extends Block {
         Shard(Item.Properties properties) { super(properties.fireResistant()); }
 
         @Override
-        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
             appendSourceTooltip(lines);
         }
     }

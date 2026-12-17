@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "caveexpansion:block/crypt_vault_top",
+    "front": "caveexpansion:block/crypt_vault_front",
+    "side": "caveexpansion:block/crypt_vault_side"
+  }
+}

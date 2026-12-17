@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ItemLike;
@@ -62,14 +61,14 @@ final class RanchStock {
         int n = 0;
         for (int i = 0; i < barrel.getContainerSize(); i++) {
             ItemStack stored = barrel.getItem(i);
-            if (ItemStack.isSameItemSameComponents(stored, product)) n += stored.getCount();
+            if (ItemStack.isSameItemSameTags(stored, product)) n += stored.getCount();
         }
         return n;
     }
 
     static boolean takeOne(BarrelBlockEntity barrel, ItemStack product) {
         for (int i = 0; i < barrel.getContainerSize(); i++) {
-            if (ItemStack.isSameItemSameComponents(barrel.getItem(i), product)) {
+            if (ItemStack.isSameItemSameTags(barrel.getItem(i), product)) {
                 return !barrel.removeItem(i, 1).isEmpty();
             }
         }
@@ -90,8 +89,9 @@ final class RanchStock {
             ItemStack stack = barrel.getItem(i);
             if (stack.isEmpty()) {
                 if (empty < 0) empty = i;
-            } else if (ItemStack.isSameItemSameComponents(stack, cargo)) {
-                int moved = Math.min(barrel.getMaxStackSize(stack) - stack.getCount(), cargo.getCount());
+            } else if (ItemStack.isSameItemSameTags(stack, cargo)) {
+                int limit = Math.min(barrel.getMaxStackSize(), stack.getMaxStackSize());
+                int moved = Math.min(limit - stack.getCount(), cargo.getCount());
                 if (moved > 0) {
                     barrel.setItem(i, stack.copyWithCount(stack.getCount() + moved));
                     cargo.shrink(moved);
@@ -124,7 +124,7 @@ final class RanchStock {
         for (var product : GOODS) {
             int remaining = available(sessionBarrel, product);
             if (!product.staple && remaining == 0) continue;
-            var offer = new MerchantOffer(new ItemCost(product.price, product.cost), product.result.copy(),
+            var offer = new MerchantOffer(new ItemStack(product.price, product.cost), product.result.copy(),
                     Math.max(1, remaining), 0, 0);
             if (remaining == 0) offer.setToOutOfStock();
             session.add(offer);

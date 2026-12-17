@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,10 +88,10 @@ public final class GloamClimber extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(GRIP, Direction.DOWN);
-        data.define(STANCE, LOW);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GRIP, Direction.DOWN);
+        this.entityData.define(STANCE, LOW);
     }
 
     @Override
@@ -299,5 +301,10 @@ public final class GloamClimber extends Monster {
             prey = null;
             nextLeap = tickCount + 60;
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.32F;
     }
 }

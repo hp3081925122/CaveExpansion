@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class LanternTreantRenderer extends MobRenderer<LanternTreant, LanternTreantModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_treant.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/lantern_treant_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/lantern_treant.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/lantern_treant_glowmask.png");
 
     LanternTreantRenderer(EntityRendererProvider.Context context) {
         super(context, new LanternTreantModel(context.bakeLayer(ForestRenderers.LANTERN_TREANT)), 0.98F);
@@ -28,7 +28,7 @@ final class LanternTreantRenderer extends MobRenderer<LanternTreant, LanternTrea
     }
 
     @Override
-    protected void setupRotations(LanternTreant treant, PoseStack pose, float age, float yaw, float partial, float scale) {
-        super.setupRotations(treant, pose, age, treant.action() == LanternTreant.IDLE ? yaw : treant.aim(), partial, scale);
+    protected void setupRotations(LanternTreant treant, PoseStack pose, float age, float yaw, float partial) {
+        super.setupRotations(treant, pose, age, treant.action() == LanternTreant.IDLE ? yaw : treant.aim(), partial);
     }
 }

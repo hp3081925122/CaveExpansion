@@ -2,7 +2,7 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.BroodConfig;
 import com.hp.caveexpansion.entity.ForestBroodmother;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
@@ -29,27 +29,26 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.FOREST;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class GiantInsectNest extends Structure {
     private static final String ID = "giant_insect_nest";
-    private static final MapCodec<GiantInsectNest> CODEC = simpleCodec(GiantInsectNest::new);
+    private static final Codec<GiantInsectNest> CODEC = simpleCodec(GiantInsectNest::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<GiantInsectNest>> TYPE =
+    private static final RegistryObject<StructureType<GiantInsectNest>> TYPE =
             TYPES.register(ID, () -> () -> CODEC);
-    private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+    private static final RegistryObject<StructurePieceType> PIECE =
             PIECES.register(ID, () -> (context, tag) -> new Piece(context.structureTemplateManager(), tag));
     private static final String[] SECTIONS = {"west_crown", "crown", "east_crown", "west_gallery", "heart",
             "east_gallery", "nursery", "maw", "larder"};
@@ -58,12 +57,13 @@ final class GiantInsectNest extends Structure {
     static void register(IEventBus bus) {
         TYPES.register(bus);
         PIECES.register(bus);
-        NeoForge.EVENT_BUS.addListener(GiantInsectNest::wake);
+        MinecraftForge.EVENT_BUS.addListener(GiantInsectNest::wake);
     }
 
     // 只查玩家所在区块的已有结构引用，旧虫巢也从原模板读取唯一的出生位。
-    private static void wake(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+    private static void wake(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END
+                || !(event.level instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
                 || level.getGameTime() % 10 != 0 || level.getDifficulty() == Difficulty.PEACEFUL
                 || !BroodConfig.ENABLED.get()) return;
         var chunks = level.getChunkSource();
@@ -101,7 +101,8 @@ final class GiantInsectNest extends Structure {
 
     @Override
     public BoundingBox adjustBoundingBox(BoundingBox box) {
-        return box.inflatedBy(BLEND, 0, BLEND);
+        return new BoundingBox(box.minX() - BLEND, box.minY(), box.minZ() - BLEND,
+                box.maxX() + BLEND, box.maxY(), box.maxZ() + BLEND);
     }
 
     @Override
@@ -144,7 +145,7 @@ final class GiantInsectNest extends Structure {
                     BlockPos offset = new BlockPos((i % 3 - 1) * 16, 0, (i / 3 - 1) * 16).rotate(rotation);
                     BlockPos corner = StructureTemplate.getZeroPositionWithTransform(origin.offset(offset),
                             Mirror.NONE, rotation, 16, 16);
-                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + SECTIONS[i]);
+                    ResourceLocation id = new ResourceLocation(MOD_ID, ID + "/" + SECTIONS[i]);
                     builder.addPiece(new Piece(context.structureTemplateManager(), id, corner, rotation));
                 }
             }));
@@ -176,7 +177,7 @@ final class GiantInsectNest extends Structure {
 
         private static StructurePlaceSettings settings(Rotation rotation) {
             return new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+                    .setKeepLiquids(false);
         }
 
         @Override

@@ -2,15 +2,12 @@ package com.hp.caveexpansion.entity;
 
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 // 没有记录代表尚未触发，战斗中保留实体编号，击败后只留下完成标记。
 final class BroodNests extends SavedData {
-    private static final Factory<BroodNests> FACTORY = new Factory<>(BroodNests::new,
-            (tag, provider) -> new BroodNests(tag.getCompound("Nests")));
     private final CompoundTag nests;
 
     private BroodNests() {
@@ -22,7 +19,10 @@ final class BroodNests extends SavedData {
     }
 
     static BroodNests get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, "caveexpansion_brood_nests");
+        return level.getDataStorage().computeIfAbsent(
+                tag -> new BroodNests(tag.getCompound("Nests")),
+                BroodNests::new,
+                "caveexpansion_brood_nests");
     }
 
     boolean occupied(BlockPos anchor) {
@@ -46,7 +46,7 @@ final class BroodNests extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag tag) {
         tag.put("Nests", nests);
         return tag;
     }

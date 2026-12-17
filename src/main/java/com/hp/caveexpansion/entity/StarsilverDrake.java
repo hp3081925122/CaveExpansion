@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -67,8 +69,8 @@ public final class StarsilverDrake extends Monster {
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (level().isClientSide || getPersistentData().getBoolean(CONFIGURED)) return;
 
         // 保留召唤时已指定的属性，后续读档也不再套用配置。
@@ -97,15 +99,15 @@ public final class StarsilverDrake extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(REST, ALERT);
-        data.define(SKILL, (byte) 0);
-        data.define(START, 0L);
-        data.define(AIM, 0F);
-        data.define(REACH, 0F);
-        data.define(MASK, 0);
-        data.define(MARK, new Vector3f());
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(REST, ALERT);
+        this.entityData.define(SKILL, (byte) 0);
+        this.entityData.define(START, 0L);
+        this.entityData.define(AIM, 0F);
+        this.entityData.define(REACH, 0F);
+        this.entityData.define(MASK, 0);
+        this.entityData.define(MARK, new Vector3f());
     }
 
     public boolean guardPalace(BlockPos post) {
@@ -350,7 +352,7 @@ public final class StarsilverDrake extends Monster {
                 case BITE -> ForestSounds.DRAKE_BITE.get();
                 case SWEEP -> SoundEvents.PLAYER_ATTACK_SWEEP;
                 case BREATH -> ForestSounds.DRAKE_BREATH.get();
-                default -> SoundEvents.MACE_SMASH_GROUND_HEAVY;
+                default -> SoundEvents.WARDEN_ATTACK_IMPACT;
             }, 1.55F, move == BITE || move == BREATH ? 1 : 0.85F);
             playSound(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.1F, 0.75F);
         }
@@ -416,10 +418,10 @@ public final class StarsilverDrake extends Monster {
     }
 
     @Override
-    public void onRemovedFromLevel() {
+    public void onRemovedFromWorld() {
         bar.removeAllPlayers();
         viewers.clear();
-        super.onRemovedFromLevel();
+        super.onRemovedFromWorld();
     }
 
     @Override
@@ -430,5 +432,10 @@ public final class StarsilverDrake extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return ForestSounds.DRAKE_DEATH.get();
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.9F;
     }
 }

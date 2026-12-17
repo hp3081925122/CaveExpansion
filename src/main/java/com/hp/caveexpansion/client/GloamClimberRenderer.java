@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class GloamClimberRenderer extends MobRenderer<GloamClimber, GloamClimberModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/gloam_climber.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/gloam_climber_glowmask.png");
+    private static final ResourceLocation BODY = new ResourceLocation(MOD_ID, "textures/entity/gloam_climber.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/gloam_climber_glowmask.png");
 
     GloamClimberRenderer(EntityRendererProvider.Context context) {
         super(context, new GloamClimberModel(context.bakeLayer(ForestRenderers.GLOAM_CLIMBER)), 0.33F);
@@ -30,10 +30,10 @@ final class GloamClimberRenderer extends MobRenderer<GloamClimber, GloamClimberM
     }
 
     @Override
-    protected void setupRotations(GloamClimber lizard, PoseStack pose, float age, float yaw, float partial, float scale) {
+    protected void setupRotations(GloamClimber lizard, PoseStack pose, float age, float yaw, float partial) {
         Direction toward = lizard.wall();
         boolean clinging = toward != Direction.DOWN && lizard.isAlive();
-        super.setupRotations(lizard, pose, age, clinging ? toward.toYRot() : yaw, partial, scale);
+        super.setupRotations(lizard, pose, age, clinging ? toward.toYRot() : yaw, partial);
         if (clinging) {
             pose.translate(0, 0.29F, -0.41F);
             pose.mulPose(Axis.XP.rotationDegrees(90));

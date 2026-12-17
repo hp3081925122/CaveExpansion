@@ -1,7 +1,6 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.UUID;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -12,13 +11,12 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.Caveexpansion.SPORE;
@@ -29,7 +27,7 @@ final class ParasitismEffect extends MobEffect {
     static final int HEAL_PERCENT = 5;
     private static final String LINKS = MOD_ID + ":parasitism";
     private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MOD_ID);
-    private static final DeferredHolder<MobEffect, ParasitismEffect> EFFECT =
+    private static final RegistryObject<ParasitismEffect> EFFECT =
             EFFECTS.register("parasitism", ParasitismEffect::new);
 
     private ParasitismEffect() {
@@ -38,23 +36,22 @@ final class ParasitismEffect extends MobEffect {
 
     static void register(IEventBus bus) {
         EFFECTS.register(bus);
-        NeoForge.EVENT_BUS.addListener(ParasitismEffect::onDamage);
-        NeoForge.EVENT_BUS.addListener(ParasitismEffect::onRemove);
+        MinecraftForge.EVENT_BUS.addListener(ParasitismEffect::onDamage);
+        MinecraftForge.EVENT_BUS.addListener(ParasitismEffect::onRemove);
     }
 
-    private static void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || event.getNewDamage() <= 0) return;
-        // 箭保存发射时的弓，飞行期间切换物品不会影响判定。
-        ItemStack weapon = arrow.getWeaponItem();
+    private static void onDamage(LivingDamageEvent event) {
+        if (event.isCanceled() || !(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || event.getAmount() <= 0) return;
+        // 箭在发射时写入持久标记，飞行期间切换物品不会影响判定。
         LivingEntity target = event.getEntity();
-        if (weapon == null || !weapon.is(ForestMobs.PARASITIC_BOW.get())
+        if (!arrow.getPersistentData().getBoolean(ParasiticBowItem.ARROW_TAG)
                 || !(target.level() instanceof ServerLevel level) || !target.isAlive()
                 || !(arrow.getOwner() instanceof LivingEntity owner) || owner == target
                 || owner.isAlliedTo(target) || target.isAlliedTo(owner)) return;
 
         CompoundTag data = target.getPersistentData();
-        ListTag links = target.hasEffect(EFFECT) ? data.getList(LINKS, Tag.TAG_COMPOUND) : new ListTag();
-        if (!target.addEffect(new MobEffectInstance(EFFECT, DURATION), owner) && !target.hasEffect(EFFECT)) return;
+        ListTag links = target.hasEffect(EFFECT.get()) ? data.getList(LINKS, Tag.TAG_COMPOUND) : new ListTag();
+        if (!target.addEffect(new MobEffectInstance(EFFECT.get(), DURATION), owner) && !target.hasEffect(EFFECT.get())) return;
         UUID id = owner.getUUID();
         for (int i = 0; i < links.size(); i++) {
             CompoundTag link = links.getCompound(i);
@@ -73,22 +70,30 @@ final class ParasitismEffect extends MobEffect {
     }
 
     private static void onRemove(MobEffectEvent.Remove event) {
-        if (event.getEffect().value() == EFFECT.get()) event.getEntity().getPersistentData().remove(LINKS);
+        if (event.getEffect() == EFFECT.get()) event.getEntity().getPersistentData().remove(LINKS);
     }
 
     @Override
-    public ParticleOptions createParticleOptions(MobEffectInstance instance) {
-        return SPORE.get();
-    }
-
-    @Override
-    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+    public boolean isDurationEffectTick(int duration, int amplifier) {
         return true;
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity target, int amplifier) {
-        if (!(target.level() instanceof ServerLevel level)) return true;
+    public void applyEffectTick(LivingEntity target, int amplifier) {
+        if (target.level().isClientSide) {
+            // 1.20.1 药水不支持自定义状态粒子工厂，客户端周期补发孢子粒子保持视觉一致。
+            if (target.tickCount % 6 == 0) {
+                double width = target.getBbWidth() * 0.45;
+                var rand = target.getRandom();
+                target.level().addParticle(SPORE.get(),
+                        target.getX() + (rand.nextDouble() - 0.5) * width * 2,
+                        target.getY(0.55) + (rand.nextDouble() - 0.5) * target.getBbHeight() * 0.4,
+                        target.getZ() + (rand.nextDouble() - 0.5) * width * 2,
+                        0, 0.02, 0);
+            }
+            return;
+        }
+        if (!(target.level() instanceof ServerLevel level)) return;
         // 只在携带效果的目标身上计时。不同射手独立计时，同一射手续时不重置回血节拍。
         CompoundTag data = target.getPersistentData();
         ListTag links = data.getList(LINKS, Tag.TAG_COMPOUND);
@@ -113,7 +118,6 @@ final class ParasitismEffect extends MobEffect {
         }
         if (pulse) spores(level, target);
         if (links.isEmpty()) data.remove(LINKS);
-        return true;
     }
 
     private static void spores(ServerLevel level, LivingEntity target) {

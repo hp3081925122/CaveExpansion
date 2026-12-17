@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:ores/starvine_silver",
+    "#forge:ores/aether_amber"
+  ]
+}

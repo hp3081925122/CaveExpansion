@@ -1,6 +1,5 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,15 +16,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class TwinFurnaceBlock extends AbstractFurnaceBlock {
-    private static final MapCodec<TwinFurnaceBlock> CODEC = simpleCodec(TwinFurnaceBlock::new);
-
     TwinFurnaceBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<TwinFurnaceBlock> codec() {
-        return CODEC;
     }
 
     @Override

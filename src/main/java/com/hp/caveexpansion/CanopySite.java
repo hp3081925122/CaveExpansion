@@ -1,6 +1,6 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -21,9 +21,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
@@ -47,11 +47,11 @@ final class CanopySite extends Structure {
         }
     }
 
-    private static final MapCodec<CanopySite> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    private static final Codec<CanopySite> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(site -> site.kind)
     ).apply(instance, CanopySite::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
-    private static final DeferredHolder<StructureType<?>, StructureType<CanopySite>> TYPE =
+    private static final RegistryObject<StructureType<CanopySite>> TYPE =
             TYPES.register("canopy_site", () -> () -> CODEC);
     private final Kind kind;
 
@@ -148,7 +148,7 @@ final class CanopySite extends Structure {
 
     private static void add(GenerationContext context, StructurePiecesBuilder builder, BlockPos trunk, Rotation facing,
                             String name, int x, int y, int z) {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "canopy_sites/" + name);
+        var id = new ResourceLocation(MOD_ID, "canopy_sites/" + name);
         builder.addPiece(new MosslightPiece(CanopyHamlet.PIECE.get(), context.structureTemplateManager(), id,
                 trunk.offset(new BlockPos(x, y, z).rotate(facing)), facing));
     }

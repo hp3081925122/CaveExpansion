@@ -16,30 +16,23 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import org.joml.Matrix4f;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.entity.MosskinWarrior.*;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class WarriorEffects {
     private static final Set<MosskinWarrior> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<WarriorSpear> SPEARS = Collections.newSetFromMap(new WeakHashMap<>());
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/mosskin_warrior.png");
-    private static final RenderType STARVINE = RenderType.create("mosskin_warrior_fx", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 16384, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final ResourceLocation ATLAS = new ResourceLocation(MOD_ID, "textures/effect/mosskin_warrior.png");
+    private static final RenderType STARVINE = CaveRenderTypes.particleTranslucent("mosskin_warrior_fx", ATLAS, 16384);
 
     private record Tile(int x, int y, int w, int h) {}
     private static final Tile SLASH_ARC = new Tile(0, 0, 64, 24),
@@ -78,7 +71,7 @@ public final class WarriorEffects {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty() && SPEARS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = event.getCamera().getPosition();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         var buffers = mc.renderBuffers().bufferSource();
         Matrix4f matrix = event.getPoseStack().last().pose();
         boolean drawn = false;
@@ -127,10 +120,11 @@ public final class WarriorEffects {
     }
 
     private void vertex(Tile tile, Vec3 at, float u, float v, float alpha) {
-        out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-                .setUv((tile.x + 0.5F + u * (tile.w - 1)) / 64.0F, (tile.y + 0.5F + v * (tile.h - 1)) / 64.0F)
-                .setColor(255, 255, 255, (int) (unit(alpha) * 255))
-                .setLight(LightTexture.FULL_BRIGHT);
+        out.vertex(pose, (float) at.x, (float) at.y, (float) at.z)
+                .uv((tile.x + 0.5F + u * (tile.w - 1)) / 64.0F, (tile.y + 0.5F + v * (tile.h - 1)) / 64.0F)
+                .color(255, 255, 255, (int) (unit(alpha) * 255))
+                .uv2(LightTexture.FULL_BRIGHT)
+                .endVertex();
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 halfRight, Vec3 halfUp, float alpha) {

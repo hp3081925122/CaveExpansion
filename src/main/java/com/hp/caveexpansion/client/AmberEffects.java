@@ -2,6 +2,7 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
+import com.hp.caveexpansion.CaveNetwork;
 import com.hp.caveexpansion.mixin.AetherArrowAccess;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -20,30 +21,22 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import org.hp.hpslib.render.vfx.HpsVfxGeometry;
 import org.joml.Matrix4f;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class AmberEffects {
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/aether.png");
-    private static final RenderType GLOW = RenderType.create("caveexpansion_aether", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final ResourceLocation ATLAS = new ResourceLocation(MOD_ID, "textures/effect/aether.png");
+    private static final RenderType GLOW = CaveRenderTypes.particleAdditive("caveexpansion_aether", ATLAS, 65536);
 
     private static final List<Trace> ARROWS = new ArrayList<>();
     private static final List<Flash> FLASHES = new ArrayList<>();
@@ -135,12 +128,13 @@ public final class AmberEffects {
         boolean key = event.getInput().jumping && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
         if (key != jumpDown) {
             jumpDown = key;
-            PacketDistributor.sendToServer(new AmberMotion.Jump(key, !player.onGround()));
+            CaveNetwork.sendToServer(new AmberMotion.Jump(key, !player.onGround()));
         }
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             jumpDown = false;
@@ -160,7 +154,7 @@ public final class AmberEffects {
         if (mc.level == null) return;
         var buffers = mc.renderBuffers().bufferSource();
         Vec3 eye = event.getCamera().getPosition();
-        float delta = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float delta = event.getPartialTick();
         var fx = new AmberEffects(event, buffers.getBuffer(GLOW));
         for (var t : ARROWS) {
             if (t.arrow.level() != mc.level || t.last.distanceToSqr(eye) > 128 * 128) continue;
@@ -239,8 +233,11 @@ public final class AmberEffects {
     }
 
     private void vertex(Vec3 p, int tile, float u, float v, int color, float alpha) {
-        out.addVertex(pose, (float)p.x, (float)p.y, (float)p.z)
-                .setUv((tile * 32 + 0.5F + 31 * u) / 128, (0.5F + 31 * v) / 32)
-                .setColor(HpsVfxGeometry.argb(color, alpha)).setLight(LightTexture.FULL_BRIGHT);
+        int argb = HpsVfxGeometry.argb(color, alpha);
+        out.vertex(pose, (float)p.x, (float)p.y, (float)p.z)
+                .uv((tile * 32 + 0.5F + 31 * u) / 128, (0.5F + 31 * v) / 32)
+                .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
+                .uv2(LightTexture.FULL_BRIGHT)
+                .endVertex();
     }
 }

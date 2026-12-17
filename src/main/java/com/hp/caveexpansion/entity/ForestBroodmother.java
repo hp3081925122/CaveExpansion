@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -33,7 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 import org.slf4j.Logger;
 
 public final class ForestBroodmother extends Monster {
@@ -95,20 +98,20 @@ public final class ForestBroodmother extends Monster {
         boss.moveTo(anchor, 0, 0);
         if (!level.noCollision(boss) || !boss.hasLineOfSight(player)) return;
         boss.face(player);
-        EventHooks.finalizeMobSpawn(boss, level, level.getCurrentDifficultyAt(anchor), MobSpawnType.STRUCTURE, null);
+        ForgeEventFactory.onFinalizeSpawn(boss, level, level.getCurrentDifficultyAt(anchor), MobSpawnType.STRUCTURE, null, null);
         if (nests.claim(anchor, boss.getUUID()) && !level.addFreshEntity(boss)) {
             nests.finish(anchor, boss.getUUID(), false);
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ACTION, IDLE);
-        data.define(START, 0L);
-        data.define(PHASE, (byte) 1);
-        data.define(HEADING, 0F);
-        data.define(MARK, BlockPos.ZERO);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ACTION, IDLE);
+        this.entityData.define(START, 0L);
+        this.entityData.define(PHASE, (byte) 1);
+        this.entityData.define(HEADING, 0F);
+        this.entityData.define(MARK, BlockPos.ZERO);
     }
 
     public byte action() {
@@ -132,8 +135,8 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (!(level() instanceof ServerLevel server)) return;
         if (home == null) home = blockPosition();
         if (bound && !BroodNests.get(server).claim(home, getUUID())) {
@@ -189,7 +192,7 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    public boolean canUsePortal(boolean allowPassengers) {
+    public boolean canChangeDimensions() {
         return false;
     }
 
@@ -397,7 +400,7 @@ public final class ForestBroodmother extends Monster {
                     summon(server);
                     nextCall = tickCount + BroodConfig.SWARM_DELAY.get();
                     if (phase() == 3) nextWeb = tickCount;
-                    if (action() == MOLT) playSound(SoundEvents.MACE_SMASH_GROUND, 1.2F, 0.85F);
+                    if (action() == MOLT) playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.2F, 0.85F);
                 }
                 if (time >= 28) begin(IDLE);
             }
@@ -427,7 +430,7 @@ public final class ForestBroodmother extends Monster {
         int end = hit + (skill == QUAKE ? WAVE_TICKS : skill == RAZOR ? BLADE_TICKS : 0);
         if (time == hit - 4) playSound(SoundEvents.TRIDENT_RETURN, 0.85F, 1.56F);
         if (time == hit) {
-            playSound(skill == RAZOR ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.MACE_SMASH_GROUND_HEAVY,
+            playSound(skill == RAZOR ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.WARDEN_ATTACK_IMPACT,
                     1.45F, skill == FALL ? 0.68F : 0.88F);
             playSound(skill == QUAKE ? SoundEvents.BONE_BLOCK_BREAK : SoundEvents.AMETHYST_CLUSTER_BREAK, 1.45F, 0.75F);
         }
@@ -496,7 +499,7 @@ public final class ForestBroodmother extends Monster {
                 if (!server.getBlockState(feet.below()).isFaceSturdy(server, feet.below(), Direction.UP)) continue;
                 var point = Vec3.atBottomCenterOf(feet);
                 if (!home.closerToCenterThan(point, 14)) continue;
-                archer.moveTo(point, aim, 0);
+                archer.moveTo(point.x, point.y, point.z, aim, 0);
                 if (!server.noCollision(archer)) continue;
                 archer.bind(this);
                 if (server.addFreshEntity(archer)) {
@@ -530,7 +533,7 @@ public final class ForestBroodmother extends Monster {
             if (!archer.isAlive()) continue;
             // 只在确认死亡后解救本场还活着的弓手，不继承巢母的目标。
             var resident = archer.convertTo(ForestMobs.FREED_ARCHER.get(), true);
-            if (resident == null || !resident.isAddedToLevel()) continue;
+            if (resident == null || !resident.isAddedToWorld()) continue;
             rescued = true;
             resident.restrictTo(resident.blockPosition(), 10);
             resident.playSound(SoundEvents.WOOL_BREAK, 0.8F, 1.3F);
@@ -567,7 +570,7 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    public void onRemovedFromLevel() {
+    public void onRemovedFromWorld() {
         if (level() instanceof ServerLevel server) {
             bar.removeAllPlayers();
             tracking.clear();
@@ -576,7 +579,7 @@ public final class ForestBroodmother extends Monster {
                 BroodNests.get(server).finish(home, getUUID(), dead);
             }
         }
-        super.onRemovedFromLevel();
+        super.onRemovedFromWorld();
     }
 
     @Override
@@ -587,5 +590,15 @@ public final class ForestBroodmother extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.SPIDER_DEATH;
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.45F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

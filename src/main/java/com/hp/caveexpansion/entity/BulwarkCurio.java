@@ -12,11 +12,11 @@ final class BulwarkCurio implements ICurioItem {
     }
 
     static ItemStack equippedStack(Player player) {
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
         if (inventory == null) return ItemStack.EMPTY;
         for (var found : inventory.findCurios(ForestMobs.ROTWOOD_BULWARK.get())) {
             var slot = found.slotContext();
-            if (!slot.cosmetic() && inventory.isSlotActive(slot.identifier(), slot.index())) {
+            if (!slot.cosmetic()) {
                 return found.stack();
             }
         }
@@ -31,7 +31,7 @@ final class BulwarkCurio implements ICurioItem {
     @Override
     public boolean canEquip(SlotContext slot, ItemStack stack) {
         if (slot.cosmetic()) return true;
-        var inventory = CuriosApi.getCuriosInventory(slot.entity()).orElse(null);
+        var inventory = CuriosApi.getCuriosInventory(slot.entity()).resolve().orElse(null);
         if (inventory == null) return true;
         // 扩展护符栏时只允许同时佩戴一枚朽木壁垒，允许同槽位替换。
         for (var equipped : inventory.findCurios(ForestMobs.ROTWOOD_BULWARK.get())) {

@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.level.Level;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
@@ -21,7 +23,7 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 public final class AetherweaveKnotItem extends Item implements ICurioItem {
     private static final TagKey<Item> CHARGE_WEAPONS =
-            ItemTags.create(ResourceLocation.fromNamespaceAndPath(MOD_ID, "aetherweave_weapons"));
+            ItemTags.create(new ResourceLocation(MOD_ID, "aetherweave_weapons"));
 
     AetherweaveKnotItem(Properties properties) {
         super(properties.stacksTo(1).rarity(Rarity.EPIC));
@@ -41,20 +43,19 @@ public final class AetherweaveKnotItem extends Item implements ICurioItem {
             default -> false;
         };
         if (!charging) return false;
-        var inventory = CuriosApi.getCuriosInventory(player).orElse(null);
+        var inventory = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
         if (inventory == null) return false;
         var charms = inventory.getStacksHandler("charm").orElse(null);
         if (charms == null) return false;
         for (int i = 0; i < charms.getSlots(); i++) {
-            if (inventory.isSlotActive("charm", i)
-                    && charms.getStacks().getStackInSlot(i).is(ForestMobs.AETHERWEAVE_KNOT.get())) return true;
+            if (charms.getStacks().getStackInSlot(i).is(ForestMobs.AETHERWEAVE_KNOT.get())) return true;
         }
         return false;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("item.caveexpansion.aetherweave_knot.effect").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.caveexpansion.aetherweave_knot.lore")
                 .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));

@@ -2,61 +2,86 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.client.AmberEffects;
 import com.hp.caveexpansion.client.RotwoodEffects;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
 
-import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
-
-@EventBusSubscriber(modid = MOD_ID)
-public record AmberMotion(int id, double x, double y, double z) implements CustomPacketPayload {
-    private static final Type<AmberMotion> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "amber_motion"));
-
+public record AmberMotion(int id, double x, double y, double z) {
     AmberMotion(Entity entity) {
         this(entity.getId(), entity.getDeltaMovement().x, entity.getDeltaMovement().y, entity.getDeltaMovement().z);
     }
 
-    @Override public Type<AmberMotion> type() { return TYPE; }
-
-    public record Jump(boolean pressed, boolean inAir) implements CustomPacketPayload {
-        private static final Type<Jump> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "amber_jump"));
-        @Override public Type<Jump> type() { return TYPE; }
+    void encode(FriendlyByteBuf buf) {
+        buf.writeVarInt(id);
+        buf.writeDouble(x);
+        buf.writeDouble(y);
+        buf.writeDouble(z);
     }
 
-    public record AxeImpact(double x, double y, double z, boolean bite) implements CustomPacketPayload {
-        private static final Type<AxeImpact> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "aether_axe_impact"));
-        @Override public Type<AxeImpact> type() { return TYPE; }
+    static AmberMotion decode(FriendlyByteBuf buf) {
+        return new AmberMotion(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble());
     }
 
-    @SubscribeEvent
-    public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
-        registrar.playToClient(AxeImpact.TYPE, StreamCodec.composite(
-                ByteBufCodecs.DOUBLE, AxeImpact::x, ByteBufCodecs.DOUBLE, AxeImpact::y,
-                ByteBufCodecs.DOUBLE, AxeImpact::z, ByteBufCodecs.BOOL, AxeImpact::bite, AxeImpact::new),
-                (impact, context) -> RotwoodEffects.impact(context.player().level(), impact));
-        registrar.playToClient(TYPE, StreamCodec.composite(ByteBufCodecs.VAR_INT, AmberMotion::id,
-                ByteBufCodecs.DOUBLE, AmberMotion::x, ByteBufCodecs.DOUBLE, AmberMotion::y,
-                ByteBufCodecs.DOUBLE, AmberMotion::z, AmberMotion::new), (motion, context) -> {
-            var entity = context.player().level().getEntity(motion.id);
+    void handle(Supplier<NetworkEvent.Context> ctx) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.handleMotion(this));
+    }
+
+    public record Jump(boolean pressed, boolean inAir) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeBoolean(pressed);
+            buf.writeBoolean(inAir);
+        }
+
+        static Jump decode(FriendlyByteBuf buf) {
+            return new Jump(buf.readBoolean(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer player = ctx.get().getSender();
+            if (player != null) AmberArmor.input(player, pressed, inAir);
+        }
+    }
+
+    public record AxeImpact(double x, double y, double z, boolean bite) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeDouble(x);
+            buf.writeDouble(y);
+            buf.writeDouble(z);
+            buf.writeBoolean(bite);
+        }
+
+        static AxeImpact decode(FriendlyByteBuf buf) {
+            return new AxeImpact(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.handleImpact(this));
+        }
+    }
+
+    private static final class ClientHandler {
+        private static void handleMotion(AmberMotion motion) {
+            var level = Minecraft.getInstance().level;
+            if (level == null) return;
+            var entity = level.getEntity(motion.id);
             if (entity instanceof AbstractArrow arrow) {
                 arrow.setDeltaMovement(motion.x, motion.y, motion.z);
                 AmberEffects.track(arrow);
-            } else if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            } else if (entity instanceof Player player) {
                 AmberEffects.step(player);
             }
-        });
-        registrar.playToServer(Jump.TYPE, StreamCodec.composite(ByteBufCodecs.BOOL, Jump::pressed,
-                        ByteBufCodecs.BOOL, Jump::inAir, Jump::new),
-                (key, context) -> {
-                    if (context.player() instanceof ServerPlayer player) AmberArmor.input(player, key.pressed, key.inAir);
-                });
+        }
+
+        private static void handleImpact(AxeImpact impact) {
+            var level = Minecraft.getInstance().level;
+            if (level != null) RotwoodEffects.impact(level, impact);
+        }
     }
 }

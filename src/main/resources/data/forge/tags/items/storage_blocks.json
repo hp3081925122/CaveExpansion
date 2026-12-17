@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:storage_blocks/starvine_silver",
+    "#forge:storage_blocks/raw_starvine_silver"
+  ]
+}

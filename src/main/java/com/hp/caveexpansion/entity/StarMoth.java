@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +22,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.ClipContext;
 import com.hp.caveexpansion.StarfruitBlock;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -78,10 +81,10 @@ public final class StarMoth extends AmbientCreature {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ACTIVITY, FLY);
-        data.define(POLLEN, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ACTIVITY, FLY);
+        this.entityData.define(POLLEN, false);
     }
 
     @Override
@@ -143,7 +146,7 @@ public final class StarMoth extends AmbientCreature {
         if (!entityData.get(POLLEN) || loadedTicks < 160 || distanceToSqr(fruit.getCenter()) > 4.5
                 || (tickCount + getId()) % 40 != 0 || !clearPath(fruit.getCenter())) return;
         BlockPos end = StarfruitBlock.growthTip(level(), fruit);
-        if (end == null || !EventHooks.canEntityGrief(level(), this)) return;
+        if (end == null || !ForgeEventFactory.getMobGriefingEvent(level(), this)) return;
         if (random.nextInt(3) == 0) StarfruitBlock.grow(level(), end);
         spendPollen();
     }
@@ -396,5 +399,15 @@ public final class StarMoth extends AmbientCreature {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.AMETHYST_BLOCK_CHIME;
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.19F;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.ARTHROPOD;
     }
 }

@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -86,7 +88,7 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
     static void shoot(Mob archer, LivingEntity target, float power) {
         var bow = archer.getMainHandItem();
         if (!bow.is(Items.BOW)) return;
-        var arrow = ProjectileUtil.getMobArrow(archer, archer.getProjectile(bow), power, bow);
+        var arrow = ProjectileUtil.getMobArrow(archer, archer.getProjectile(bow), power);
         arrow.setBaseDamage(archer.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.65 * power);
         double dx = target.getX() - archer.getX();
         double dz = target.getZ() - archer.getZ();
@@ -108,8 +110,13 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
         return mother == null && super.saveAsPassenger(tag);
     }
 
-    @Override public boolean canUsePortal(boolean passengers) { return mother == null && super.canUsePortal(passengers); }
+    @Override public boolean canChangeDimensions() { return mother == null && super.canChangeDimensions(); }
     @Override protected boolean shouldDropLoot() { return false; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.FOX_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 1.26F;
+    }
 }

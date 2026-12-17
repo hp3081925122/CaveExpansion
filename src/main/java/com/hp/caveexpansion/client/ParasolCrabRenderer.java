@@ -13,8 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class ParasolCrabRenderer extends MobRenderer<ParasolCrab, ParasolCrabModel> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/parasol_crab.png");
-    private static final ResourceLocation GILLS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/parasol_crab_glowmask.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(MOD_ID, "textures/entity/parasol_crab.png");
+    private static final ResourceLocation GILLS = new ResourceLocation(MOD_ID, "textures/entity/parasol_crab_glowmask.png");
 
     ParasolCrabRenderer(EntityRendererProvider.Context context) {
         super(context, new ParasolCrabModel(context.bakeLayer(ForestRenderers.PARASOL_CRAB)), 0.44F);
@@ -41,7 +41,7 @@ final class ParasolCrabRenderer extends MobRenderer<ParasolCrab, ParasolCrabMode
                            float amount, float partialTick, float age, float yaw, float pitch) {
             if (crab.isInvisible()) return;
             getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(GILLS)),
-                    LightTexture.FULL_BRIGHT, getOverlayCoords(crab, 0));
+                    LightTexture.FULL_BRIGHT, getOverlayCoords(crab, 0), 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

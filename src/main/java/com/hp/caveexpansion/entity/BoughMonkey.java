@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import com.hp.caveexpansion.StarvineSilver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
@@ -55,11 +57,12 @@ public final class BoughMonkey extends PathfinderMob {
 
     public BoughMonkey(EntityType<? extends BoughMonkey> type, Level level) {
         super(type, level);
+        setMaxUpStep(1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14)
-                .add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.STEP_HEIGHT, 1);
+                .add(Attributes.MOVEMENT_SPEED, 0.29);
     }
 
     static boolean branch(BlockState state) {
@@ -92,10 +95,10 @@ public final class BoughMonkey extends PathfinderMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(POSE_ID, FREE);
-        data.define(SNACK, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(POSE_ID, FREE);
+        this.entityData.define(SNACK, false);
     }
 
     public float hanging(float partial) { return Mth.lerp(partial, oldHang, hang); }
@@ -152,11 +155,11 @@ public final class BoughMonkey extends PathfinderMob {
     private java.util.UUID guest;
 
     private boolean accepted(ItemEntity item) {
-        if (!item.isAlive() || item.level() != level() || item.getTarget() != null || item.hasPickUpDelay()
+        if (!item.isAlive() || item.level() != level() || item.hasPickUpDelay()
                 || !(item.getOwner() instanceof Player player) || player.isSpectator()) return false;
         ItemStack stack = item.getItem();
         return (stack.is(Items.APPLE) || stack.is(Items.SWEET_BERRIES) || stack.is(Items.GLOW_BERRIES))
-                && ItemStack.isSameItemSameComponents(stack, stack.getItem().getDefaultInstance());
+                && ItemStack.isSameItemSameTags(stack, stack.getItem().getDefaultInstance());
     }
 
     private void warnOfMimic() {
@@ -174,7 +177,7 @@ public final class BoughMonkey extends PathfinderMob {
         return guest == null && offering == null && landing == null && tickCount >= tradeDelay
                 && !entityData.get(SNACK) && getMainHandItem().isEmpty() && (grip != null || onGround())
                 && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                && EventHooks.canEntityGrief(level(), this);
+                && ForgeEventFactory.getMobGriefingEvent(level(), this);
     }
 
     void feedAtRanch(Mosskin keeper) {
@@ -241,7 +244,7 @@ public final class BoughMonkey extends PathfinderMob {
             if (tickCount < offerSearch || grip == null && !onGround()) return false;
             offerSearch = tickCount + 24 + random.nextInt(15);
             if (!level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                    || !EventHooks.canEntityGrief(level(), this)) return false;
+                    || !ForgeEventFactory.getMobGriefingEvent(level(), this)) return false;
             offering = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6, 7, 6),
                     item -> accepted(item) && hasLineOfSight(item) && item.getY() <= getY() + 1.2)
                     .stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
@@ -258,7 +261,7 @@ public final class BoughMonkey extends PathfinderMob {
         }
         face(offering.position());
         if (distanceToSqr(offering) <= 1.8 && hasLineOfSight(offering)) {
-            if (level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && EventHooks.canEntityGrief(level(), this)) {
+            if (level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && ForgeEventFactory.getMobGriefingEvent(level(), this)) {
                 var stack = offering.getItem();
                 beginBarter(offering.getOwner().getUUID(), stack.copyWithCount(1));
                 onItemPickup(offering);
@@ -325,7 +328,7 @@ public final class BoughMonkey extends PathfinderMob {
         }
         if (fruit == null && tickCount >= nextMeal && tickCount >= nextSearch && level().isAreaLoaded(blockPosition(), 6)) {
             nextSearch = tickCount + 115 + random.nextInt(80);
-            if (EventHooks.canEntityGrief(level(), this)) {
+            if (ForgeEventFactory.getMobGriefingEvent(level(), this)) {
                 fruit = BlockPos.findClosestMatch(blockPosition(), 5, 3, p -> level().getBlockState(p).is(FRUIT.get()))
                         .map(BlockPos::immutable).orElse(null);
             }
@@ -335,7 +338,7 @@ public final class BoughMonkey extends PathfinderMob {
             else if (distanceToSqr(fruit.getCenter()) <= 4.5) {
                 Vec3 eye = grip.hanging() ? position().add(0, 0.2, 0) : getEyePosition();
                 if (level().clip(new ClipContext(eye, fruit.getCenter(), ClipContext.Block.COLLIDER,
-                        ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS || !EventHooks.canEntityGrief(level(), this)) {
+                        ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS || !ForgeEventFactory.getMobGriefingEvent(level(), this)) {
                     fruit = null;
                     return;
                 }
@@ -358,7 +361,7 @@ public final class BoughMonkey extends PathfinderMob {
         nextMove = tickCount + 16;
         // 只取一颗熟果，保留组成果串的方块，不切断整串或破坏玩家装饰。
         if (random.nextInt(5) == 0 && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                && EventHooks.canEntityGrief(level(), this)) {
+                && ForgeEventFactory.getMobGriefingEvent(level(), this)) {
             var dropped = spawnAtLocation(FRUIT.get().asItem());
             if (dropped != null) {
                 Vec3 forward = Vec3.directionFromRotation(0, getYRot());
@@ -509,4 +512,9 @@ public final class BoughMonkey extends PathfinderMob {
 
     @Override
     protected SoundEvent getDeathSound() { return SoundEvents.FOX_DEATH; }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.76F;
+    }
 }

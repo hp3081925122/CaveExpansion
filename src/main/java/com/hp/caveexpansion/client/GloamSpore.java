@@ -6,12 +6,12 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = Caveexpansion.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Caveexpansion.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class GloamSpore extends TextureSheetParticle {
     private final double phase;
 
@@ -40,7 +40,7 @@ public final class GloamSpore extends TextureSheetParticle {
         zd = 0.009 * Math.sin(angle);
         super.tick();
         float fade = Math.min(1, Math.max(0, Math.min(age, lifetime - age)) / 16.0F);
-        setAlpha(fade * (0.76F + 0.21F * (float)Math.sin(2 * angle)));
+        setAlpha(fade * (0.76F + 0.21F * (float) Math.sin(2 * angle)));
     }
 
     @Override

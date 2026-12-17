@@ -7,7 +7,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -38,8 +37,8 @@ public final class BroodWeb extends Entity {
         mother = owner;
         setPos(at);
         entityData.set(ARMED, level().getGameTime() + ForestBroodmother.SPIN);
-        drag = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "silk/" + getUUID()),
-                -0.48, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        drag = new AttributeModifier(getUUID(), MOD_ID + ":silk",
+                -0.48, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 
     public float age(float partial) {
@@ -47,8 +46,8 @@ public final class BroodWeb extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(ARMED, 0L);
+    protected void defineSynchedData() {
+        entityData.define(ARMED, 0L);
     }
 
     private boolean touches(ServerPlayer player) {
@@ -69,23 +68,31 @@ public final class BroodWeb extends Entity {
         if (age(0) < 0) return;
         slowed.removeIf(player -> {
             if (touches(player)) return false;
-            player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(drag);
+            var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null && drag != null) speed.removeModifier(drag);
             return true;
         });
         for (var player : level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox())) {
             if (slowed.contains(player) || !touches(player)) continue;
             if (struck.add(player.getUUID())) mother.strike(player, BroodConfig.SILK.get());
             if (isRemoved() || !player.isAlive()) continue;
-            player.getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(drag);
+            var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null && drag != null) {
+                speed.removeModifier(drag);
+                speed.addTransientModifier(drag);
+            }
             slowed.add(player);
         }
     }
 
     @Override
-    public void onRemovedFromLevel() {
-        for (var player : slowed) player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(drag);
+    public void onRemovedFromWorld() {
+        for (var player : slowed) {
+            var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null && drag != null) speed.removeModifier(drag);
+        }
         slowed.clear();
-        super.onRemovedFromLevel();
+        super.onRemovedFromWorld();
     }
 
     @Override

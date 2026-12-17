@@ -1,5 +1,6 @@
 package com.hp.caveexpansion;
 
+import com.hp.caveexpansion.mixin.StructurePlacementAccessor;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -143,7 +144,7 @@ final class ForestLayout {
 
     static boolean shaft(GenerationContext context, ChunkPos pos) {
         var area = square(pos, 11);
-        return !ForestTerrain.nearCandidate(context, pos, ResourceLocation.withDefaultNamespace("villages"), 5)
+        return !ForestTerrain.nearCandidate(context, pos, new ResourceLocation("villages"), 5)
                 && StarrootSkylight.possibleLanding(new ForestTerrain(context.seed()), pos.getMiddleBlockPosition(-12))
                 && !ground(context, area);
     }
@@ -202,7 +203,7 @@ final class ForestLayout {
     }
 
     private static boolean any(GenerationContext context, String id, BoundingBox area, Predicate<ChunkPos> reserved) {
-        var key = ResourceLocation.fromNamespaceAndPath(MOD_ID, id);
+        var key = new ResourceLocation(MOD_ID, id);
         var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(key);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;
         int step = placement.spacing();
@@ -211,8 +212,12 @@ final class ForestLayout {
                 var p = placement.getPotentialStructureChunk(context.seed(), i * step, j * step);
                 int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
                 // 与实际生成共用频率抽取，未通过的候选不占用邻近建筑的空间。
-                if (area.intersects(x, z, x, z) && placement.applyAdditionalChunkRestrictions(p.x, p.z, context.seed())
-                        && reserved.test(p)) return true;
+                var access = (StructurePlacementAccessor) placement;
+                float freq = access.caveexpansion$frequency();
+                boolean allowed = freq >= 1.0F
+                        || access.caveexpansion$frequencyReductionMethod()
+                        .shouldGenerate(context.seed(), access.caveexpansion$salt(), p.x, p.z, freq);
+                if (area.intersects(x, z, x, z) && allowed && reserved.test(p)) return true;
             }
         }
         return false;

@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,19 +54,20 @@ public final class LanternTreant extends Monster {
 
     public LanternTreant(EntityType<? extends LanternTreant> type, Level level) {
         super(type, level);
+        setMaxUpStep(1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 76)
                 .add(Attributes.ATTACK_DAMAGE, 8).add(Attributes.ARMOR, 5)
                 .add(Attributes.MOVEMENT_SPEED, 0.215).add(Attributes.FOLLOW_RANGE, 22)
-                .add(Attributes.STEP_HEIGHT, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.62)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.62)
                 .add(Attributes.ATTACK_KNOCKBACK, 0);
     }
 
     @Override
-    public void onAddedToLevel() {
-        super.onAddedToLevel();
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
         if (level().isClientSide || configured) return;
         // 仅在初次加入世界时按配置判定生机变体并应用一次基础属性，避免重载覆盖外部修改。
         if (!vital() && random.nextDouble() < TreantConfig.VITAL_CHANCE.get()) {
@@ -128,7 +131,7 @@ public final class LanternTreant extends Monster {
                 || pos.getY() > -6 || !level.getBiome(pos).is(FOREST)) return false;
         var ground = level.getBlockState(pos.below());
         if (!ground.is(HUMUS.get()) && !ground.is(Blocks.MOSS_BLOCK)) return false;
-        AABB box = type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        AABB box = type.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         if (!level.isAreaLoaded(pos, 3) || !level.noCollision(box.inflate(0.35, 0, 0.35))
                 || level.containsAnyLiquid(box)) return false;
         int footing = 0;
@@ -162,13 +165,13 @@ public final class LanternTreant extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(ACTION, IDLE);
-        data.define(START, 0L);
-        data.define(AIM, 0F);
-        data.define(LENGTH, 0F);
-        data.define(VITAL, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ACTION, IDLE);
+        this.entityData.define(START, 0L);
+        this.entityData.define(AIM, 0F);
+        this.entityData.define(LENGTH, 0F);
+        this.entityData.define(VITAL, false);
     }
 
     public byte action() { return entityData.get(ACTION); }
@@ -201,7 +204,7 @@ public final class LanternTreant extends Monster {
 
     private void slam() {
         Vec3 direction = Vec3.directionFromRotation(0, aim());
-        playSound(SoundEvents.MACE_SMASH_GROUND, 1.15F, 0.65F);
+        playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.15F, 0.65F);
         playSound(SoundEvents.WOOD_BREAK, 1.2F, 0.74F);
         for (LivingEntity other : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SLAM_RANGE, 1, SLAM_RANGE))) {
             Vec3 delta = other.position().subtract(position());
@@ -384,5 +387,10 @@ public final class LanternTreant extends Monster {
             getNavigation().stop();
             if (action() != IDLE && action() != DORMANT) finish(10);
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 2.72F;
     }
 }

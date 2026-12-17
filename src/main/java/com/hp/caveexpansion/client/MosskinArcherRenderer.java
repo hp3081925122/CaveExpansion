@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Mob;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class MosskinArcherRenderer<T extends Mob> extends HumanoidMobRenderer<T, MosskinArcherModel<T>> {
-    private static final ResourceLocation FREE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/freed_mosskin_archer.png");
-    private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_archer.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/mosskin_archer_glowmask.png");
+    private static final ResourceLocation FREE = new ResourceLocation(MOD_ID, "textures/entity/freed_mosskin_archer.png");
+    private static final ResourceLocation SKIN = new ResourceLocation(MOD_ID, "textures/entity/mosskin_archer.png");
+    private static final ResourceLocation GLOW = new ResourceLocation(MOD_ID, "textures/entity/mosskin_archer_glowmask.png");
 
     private final ResourceLocation skin;
 

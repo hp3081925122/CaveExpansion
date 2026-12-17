@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.common.IShearable;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraftforge.common.IForgeShearable;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.entity.ForestMobs.*;
@@ -90,7 +90,7 @@ public final class RanchGoal extends Goal {
 
     static boolean receiveGift(Mosskin keeper, BoughMonkey monkey, ItemStack gift) {
         if (!belongs(keeper, monkey) || !keeper.getMainHandItem().isEmpty() || keeper.distanceToSqr(monkey) > 64
-                || !keeper.hasLineOfSight(monkey) || !EventHooks.canEntityGrief(keeper.level(), keeper)) return false;
+                || !keeper.hasLineOfSight(monkey) || !ForgeEventFactory.getMobGriefingEvent(keeper.level(), keeper)) return false;
         carry(keeper, gift);
         return true;
     }
@@ -107,7 +107,7 @@ public final class RanchGoal extends Goal {
         if (time >= 12000 && keeper.getMainHandItem().isEmpty()) {
             return select(Job.REST, null, ranch.pos, null);
         }
-        if (!EventHooks.canEntityGrief(level, keeper)) return false;
+        if (!ForgeEventFactory.getMobGriefingEvent(level, keeper)) return false;
         if (!keeper.getMainHandItem().isEmpty()) return select(Job.STORE, null, ranch.pos, null);
         if (!RanchStock.room(barrel)) return false;
 
@@ -119,7 +119,7 @@ public final class RanchGoal extends Goal {
             if (time < 4000 && (target instanceof MossAntlerDeer || target instanceof ParasolCrab)) {
                 var product = target instanceof MossAntlerDeer ? ANTLER_MOSS.get() : AMBER_FUNGUS.get();
                 if (ready(target, Job.SHEAR, ranch.quota) && stock(barrel, product) < 2 * ranch.quota
-                        && ((IShearable)target).isShearable(null, new ItemStack(Items.SHEARS), level, target.blockPosition())) {
+                        && ((IForgeShearable)target).isShearable(new ItemStack(Items.SHEARS), level, target.blockPosition())) {
                     return select(Job.SHEAR, target, null, Items.SHEARS);
                 }
             } else if (time >= 4000 && time < 8000 && target instanceof StarMoth moth && moth.hasPollen()
@@ -204,7 +204,8 @@ public final class RanchGoal extends Goal {
             if ((deadline - keeper.tickCount) % 16 == 0) {
                 BlockPos goal = animal == null ? destination : animal.blockPosition();
                 if (!keeper.level().isAreaLoaded(goal, 2)) { job = null; return; }
-                keeper.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1, 1.0);
+                var path = keeper.getNavigation().createPath(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1);
+                if (path != null) keeper.getNavigation().moveTo(path, 1.0);
             }
             return;
         }
@@ -214,7 +215,7 @@ public final class RanchGoal extends Goal {
         if (action < 14) return;
         keeper.workWith(ItemStack.EMPTY);
         var barrel = keeper.ranch().barrel();
-        if (barrel != null && EventHooks.canEntityGrief(keeper.level(), keeper)
+        if (barrel != null && ForgeEventFactory.getMobGriefingEvent(keeper.level(), keeper)
                 && (job == Job.STORE || RanchStock.room(barrel)) && perform(barrel)) recordWork();
         if (waitUntil == 0) job = null;
     }
@@ -237,9 +238,9 @@ public final class RanchGoal extends Goal {
                 return false;
             }
             case SHEAR -> {
-                var drops = ((IShearable)animal).onSheared(null, tool, level, animal.blockPosition());
+                var drops = ((IForgeShearable)animal).onSheared(null, tool, level, animal.blockPosition(), 0);
                 if (drops.isEmpty()) return false;
-                carry(keeper, drops.getFirst());
+                carry(keeper, drops.get(0));
             }
             case BOTTLE -> {
                 var moth = (StarMoth)animal;

@@ -1,5 +1,7 @@
 package com.hp.caveexpansion;
 
+import net.minecraft.util.Mth;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -115,7 +117,7 @@ final class ForestTerrain {
     }
 
     static double smooth(double t) {
-        t = Math.clamp(t, 0, 1);
+        t = Mth.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
     }
 
@@ -140,7 +142,7 @@ final class ForestTerrain {
         double ridge = noise(x+bendX,z+bendZ,67);
         double terrace = smooth((ridge+0.32)/0.75);
         double slope = 9.0*noise(x,z,43) + 4.0*noise(x,z,23) + 1.5*noise(x,z,10);
-        double valley = Math.clamp(-46 + 14*terrace + slope, MIN_FLOOR, -22);
+        double valley = Mth.clamp(-46 + 14*terrace + slope, MIN_FLOOR, -22);
         return mix(-10, valley, width);
     }
 

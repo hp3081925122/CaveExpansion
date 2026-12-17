@@ -1,5 +1,7 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.EntityDimensions;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -102,9 +104,9 @@ public final class LanternLoach extends AbstractSchoolingFish {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
-        super.defineSynchedData(data);
-        data.define(GRAZING, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(GRAZING, false);
     }
 
     @Override
@@ -149,7 +151,7 @@ public final class LanternLoach extends AbstractSchoolingFish {
         public void start() {
             bites = 0;
             deadline = tickCount + 130;
-            getNavigation().moveTo(feedingSpot.x, feedingSpot.y, feedingSpot.z, 0, 0.92);
+            getNavigation().moveTo(feedingSpot.x, feedingSpot.y, feedingSpot.z, 0.92);
         }
 
         @Override
@@ -188,7 +190,7 @@ public final class LanternLoach extends AbstractSchoolingFish {
                 if (dx * dx + dz * dz < 9) continue;
                 BlockPos spot = algae.offset(dx, 2 + random.nextInt(2), dz);
                 if (!level().isLoaded(spot) || !stillWater(level(), spot) || !stillWater(level(), spot.above())) continue;
-                getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 1.05);
+                getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 1.05);
                 return;
             }
         }
@@ -200,5 +202,10 @@ public final class LanternLoach extends AbstractSchoolingFish {
             algae = null;
             feedingSpot = null;
         }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.17F;
     }
 }

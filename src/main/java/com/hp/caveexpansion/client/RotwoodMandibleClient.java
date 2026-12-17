@@ -1,7 +1,6 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.AetherAmber;
-import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -11,17 +10,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.hp.hpslib.camera.HpsCameraShake;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class RotwoodMandibleClient implements IClientItemExtensions {
     private static final int CLEAVE_TICKS = 8, CANCEL_TICKS = 5;
     private static boolean wasCharging, wasPrimed;
@@ -29,12 +27,8 @@ public final class RotwoodMandibleClient implements IClientItemExtensions {
     private static int cleaveTicks, cancelTicks;
 
     @SubscribeEvent
-    public static void register(RegisterClientExtensionsEvent event) {
-        event.registerItem(new RotwoodMandibleClient(), ForestMobs.ROTWOOD_MANDIBLE.get(), AetherAmber.MANDIBLE.get());
-    }
-
-    @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             wasCharging = false;

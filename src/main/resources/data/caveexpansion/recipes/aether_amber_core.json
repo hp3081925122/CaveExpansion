@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SAS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "A": {
+      "item": "caveexpansion:aether_amber_ingot"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:aether_amber_core",
+    "count": 1
+  }
+}

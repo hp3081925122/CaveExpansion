@@ -11,29 +11,22 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import org.hp.hpslib.camera.HpsCameraShake;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class StarsilverDrakeEffects {
     private static final Map<StarsilverDrake, Long> ACTIVE = new WeakHashMap<>();
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/starsilver_drake.png");
+    private static final ResourceLocation ATLAS = new ResourceLocation(MOD_ID, "textures/effect/starsilver_drake.png");
     // 利用粒子着色器保留像素贴图的彩色暗边，光影下也走粒子目标。
-    private static final RenderType SILVER = RenderType.create("starsilver_drake_vfx", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final RenderType SILVER = CaveRenderTypes.particleTranslucent("starsilver_drake_vfx", ATLAS, 65536);
 
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent event) {
@@ -51,7 +44,7 @@ public final class StarsilverDrakeEffects {
         var mc = Minecraft.getInstance();
         var eye = event.getCamera().getPosition();
         var buffers = mc.renderBuffers().bufferSource();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         for (var entry : ACTIVE.entrySet()) {
             var boss = entry.getKey();
             if (boss.level() != mc.level || !boss.isAlive() || boss.isInvisible() || boss.isNoAi()

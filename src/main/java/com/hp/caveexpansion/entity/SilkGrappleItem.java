@@ -43,7 +43,7 @@ public final class SilkGrappleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         lines.add(Component.translatable("item.caveexpansion.silk_grapple.cast", SilkHook.RANGE).withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable("item.caveexpansion.silk_grapple.arrive", SilkHook.SLOW_FALL_TICKS / 20)

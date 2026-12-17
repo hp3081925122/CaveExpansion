@@ -1,6 +1,6 @@
 {
   "parent": "caveexpansion:item/venom_spear_in_hand",
-  "loader": "neoforge:separate_transforms",
+  "loader": "forge:separate_transforms",
   "base": {
     "parent": "caveexpansion:item/venom_spear_in_hand"
   },
