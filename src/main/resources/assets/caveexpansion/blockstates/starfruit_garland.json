@@ -1,0 +1,53 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland_hook"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland_side",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "caveexpansion:block/starfruit_garland_side",
+        "y": 270
+      }
+    }
+  ]
+}

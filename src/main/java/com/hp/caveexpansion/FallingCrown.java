@@ -1,6 +1,7 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.GloamOwl;
 import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +43,7 @@ public final class FallingCrown extends Entity implements IEntityWithComplexSpaw
         setInvulnerable(true);
     }
 
-    static void breakTree(ServerLevel level, BlockPos root) {
+    static void breakTree(ServerLevel level, BlockPos root, Runnable postpone) {
         var terrain = new ForestTerrain(level.getSeed());
         var tree = terrain.tree(root.getX() >> 5, root.getZ() >> 5);
         if (tree.rooted() || tree.x() != root.getX() || tree.z() != root.getZ()) return;
@@ -106,6 +107,20 @@ public final class FallingCrown extends Entity implements IEntityWithComplexSpaw
             if (drop < 4) return;
         }
         if (moving.isEmpty() || moving.size() > LIMIT || drop == 80) return;
+        if (postpone != null) {
+            boolean warned = false;
+            var canopy = new AABB(cut).inflate(17, y - tree.base() + 12, 17);
+            for (var owl : level.getEntitiesOfClass(GloamOwl.class, canopy)) {
+                if (owl.isAlive() && moving.containsKey(owl.blockPosition().below())) {
+                    owl.warnOfCollapse(cut);
+                    warned = true;
+                }
+            }
+            if (warned) {
+                postpone.run();
+                return;
+            }
+        }
         var crown = new FallingCrown(ForestMobs.FALLING_CROWN.get(), level);
         crown.setPos(Vec3.atBottomCenterOf(cut));
         crown.landingY = y - drop;

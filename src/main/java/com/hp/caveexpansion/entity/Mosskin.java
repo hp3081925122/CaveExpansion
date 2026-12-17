@@ -116,9 +116,12 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     }
 
     public void chooseGoods(RandomSource random) {
-        var goods = getOffers();
-        while (goods.size() > 3) goods.remove(random.nextInt(goods.size()));
+        // 商队在生成时选货，其余居民首次需要货单时选货。补货和读档沿用已有交易。
+        if (offers == null && craft() != Craft.HERDER) {
+            offers = tradeSite.createOffers(craft(), registryAccess(), random);
+        }
     }
+
     BlockPos fruitRack() { return fruitRack; }
     boolean trading() { return customer != null; }
     public int workTicks() { return working; }
@@ -212,7 +215,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     @Override
     public MerchantOffers getOffers() {
         if (craft() == Craft.HERDER && offers == null) return new MerchantOffers();
-        if (offers == null) offers = tradeSite.createOffers(craft(), registryAccess());
+        if (offers == null) chooseGoods(random);
         return offers;
     }
 

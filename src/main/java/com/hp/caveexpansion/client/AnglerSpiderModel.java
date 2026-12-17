@@ -14,6 +14,9 @@ import net.minecraft.util.Mth;
 final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
     private static final String[] PAIRS = {"hook", "fore", "hind", "brace"};
     private static final float[] SPREAD = {50, 19, -19, -50};
+    private static final float[] WALK_BIAS = {1.8F, 0.6F, -0.6F, -1.8F};
+    private static final float[] WALK_AMP = {9.8F, 8.6F, 8.6F, 9.8F};
+    private static final float[] WALK_LIFT = {20.0F, 18.5F, 18.5F, 19.5F};
     private final ModelPart root, mantle, mask, jaws, spool;
     private final ModelPart[] thighs = new ModelPart[8], knees = new ModelPart[8];
     final ModelPart pendant, cocoon;
@@ -100,7 +103,7 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
         float fold = spider.coiled(partial);
         float hang = spider.hanging(partial);
         float flip = 1 - 2 * hang;
-        float walk = spider.anchor() == null ? amount : 0;
+        float walk = spider.anchor() == null ? Math.min(1.0F, amount * 2.1F) * (1.0F - hang) * (1.0F - fold) : 0.0F;
 
         // 地面扑咬与悬吊进食共用的非线性捕食突刺：高抬镰钩张颚 -> 爆发前冲抱杀咬合 -> 平顺回位。
         float biteCoil = 0, biteStrike = 0;
@@ -115,28 +118,60 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
             }
         }
 
-        mantle.zRot = hang * Mth.PI;
-        mantle.xRot = flip * (-0.19F * biteCoil + 0.24F * biteStrike);
-        mantle.y = 17 - walk * Math.abs(Mth.sin(stride * 1.4F)) * 0.7F
+        float biteSuppress = Mth.clamp(biteCoil + biteStrike, 0.0F, 1.0F);
+        float loco = walk * (1.0F - 0.75F * biteSuppress);
+        float strideBase = stride * 1.15F;
+        float pulse2 = Mth.sin(strideBase * 2.0F) * loco;
+        float sway = Mth.cos(strideBase) * loco;
+        float spoolLag = Mth.sin(strideBase * 2.0F - 0.85F) * loco;
+        float spoolSway = Mth.cos(strideBase - 0.70F) * loco;
+
+        mantle.zRot = hang * Mth.PI + 2.0F * sway * Mth.DEG_TO_RAD;
+        mantle.yRot = 2.4F * sway * Mth.DEG_TO_RAD;
+        mantle.xRot = flip * ((1.4F * loco + 1.3F * pulse2) * Mth.DEG_TO_RAD - 0.19F * biteCoil + 0.24F * biteStrike);
+        mantle.y = 17 + 0.25F * loco + 0.42F * pulse2
                 + hang * (-0.7F * biteCoil + 1.6F * biteStrike)
                 + (1 - hang) * (-0.55F * biteCoil + 0.45F * biteStrike);
-        mantle.z = 1.25F * biteCoil - 2.6F * biteStrike;
+        mantle.z = -0.30F * pulse2 + 1.25F * biteCoil - 2.6F * biteStrike;
 
-        mask.yRot = Mth.clamp(yaw, -32, 32) * Mth.DEG_TO_RAD * flip;
+        mask.yRot = (Mth.clamp(yaw, -32, 32) - 1.6F * sway) * Mth.DEG_TO_RAD * flip;
         mask.xRot = Mth.lerp(hang, Mth.clamp(pitch, -15, 32) * Mth.DEG_TO_RAD, -0.32F - 0.18F * fold)
-                + flip * (-0.14F * biteCoil + 0.20F * biteStrike);
+                + flip * ((-1.1F * loco - 1.0F * pulse2) * Mth.DEG_TO_RAD - 0.14F * biteCoil + 0.20F * biteStrike);
+        mask.zRot = -1.2F * sway * Mth.DEG_TO_RAD;
         mask.z = -3.75F + 0.65F * biteCoil - 1.85F * biteStrike;
 
-        jaws.xRot = 0.225F - fold * 0.54F + 0.08F * Mth.sin(age * 0.18F)
+        jaws.xRot = 0.225F - fold * 0.54F + 0.08F * Mth.sin(age * 0.18F) * (1.0F - loco)
+                + 3.8F * Mth.sin(strideBase * 2.0F + 0.5F) * loco * Mth.DEG_TO_RAD
                 - 0.56F * biteCoil + 0.72F * biteStrike;
-        spool.xRot = 0.1745F + 0.04F * Mth.sin(age * 0.12F) + fold * 0.23F
+        pendant.xRot = 0.05F * Mth.sin(age * 0.11F) * (1.0F - loco) + 8.5F * Mth.sin(strideBase * 2.0F - 0.6F) * loco * Mth.DEG_TO_RAD;
+        pendant.zRot = 0.06F * Mth.cos(age * 0.09F) * (1.0F - loco) - 11.0F * Mth.cos(strideBase - 0.5F) * loco * Mth.DEG_TO_RAD;
+
+        spool.xRot = 0.1745F + 0.04F * Mth.sin(age * 0.12F) * (1.0F - loco)
+                + (2.0F * loco + 3.8F * spoolLag) * Mth.DEG_TO_RAD + fold * 0.23F
                 - 0.14F * biteCoil + 0.30F * biteStrike;
+        spool.yRot = -3.2F * spoolSway * Mth.DEG_TO_RAD;
+        spool.zRot = -1.6F * spoolSway * Mth.DEG_TO_RAD;
 
         cocoon.visible = false;
         pendant.visible = spider.captive() == null && spider.lineLength(partial) < 0.1F;
         for (int i = 0; i < 8; i++) {
             int side = i % 2 == 0 ? 1 : -1, row = i / 2;
-            float beat = stride * 1.45F + ((row + i) % 2) * Mth.PI;
+            // 四对步足行波推进配合竖直径向 ZYX 分解：解决左侧反向滑步、同侧步足碰撞与大偏航角桶滚穿地。
+            float phi = strideBase - row * 1.55F + (side > 0 ? 0.0F : Mth.PI);
+            float quick = phi - 0.26F * Mth.cos(phi);
+            float swing = -Mth.cos(quick) * loco;
+            float air = Math.max(0.0F, Mth.sin(quick));
+            float lift = air * air * (3.0F - 2.0F * air) * loco;
+            float stance = Math.max(0.0F, -Mth.sin(quick)) * loco;
+
+            float yawRad = side * (SPREAD[row] + WALK_BIAS[row] * loco + swing * WALK_AMP[row]) * Mth.DEG_TO_RAD;
+            float elevRad = -side * (34.5F + lift * WALK_LIFT[row] - stance * 2.0F) * Mth.DEG_TO_RAD;
+            float sy = Mth.sin(yawRad), cy = Mth.cos(yawRad);
+            float sz = Mth.sin(elevRad), cz = Mth.cos(elevRad);
+            float rx = (float) Math.atan2(sy * sz, cy);
+            float ry = (float) Math.asin(Mth.clamp(sy * cz, -1.0F, 1.0F));
+            float rz = (float) Math.atan2(sz, cy * cz);
+
             float hookYaw = row == 0 ? (0.18F * biteCoil + 0.28F * biteStrike)
                     : row == 1 ? (0.10F * biteCoil + 0.20F * biteStrike)
                     : (0.08F * biteCoil - 0.18F * biteStrike);
@@ -147,10 +182,14 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
                     : row == 1 ? (-0.20F * biteCoil + 0.38F * biteStrike)
                     : (0.10F * biteCoil - 0.12F * biteStrike);
 
-            thighs[i].yRot = side * (SPREAD[row] * Mth.DEG_TO_RAD + hookYaw) + Mth.cos(beat) * 0.34F * walk;
-            thighs[i].zRot = side * (-0.576F - 0.33F * fold - Math.max(0, Mth.sin(beat)) * walk * 0.3F + hookLift);
+            float restY = side * SPREAD[row] * Mth.DEG_TO_RAD;
+            float restZ = -33.0F * side * Mth.DEG_TO_RAD;
+            thighs[i].xRot = rx * loco;
+            thighs[i].yRot = restY + (ry - restY) * loco + side * hookYaw;
+            thighs[i].zRot = restZ + (rz - restZ) * loco + side * (-0.33F * fold + hookLift);
             knees[i].zRot = side * ((row == 0 || row == 3 ? 0.07F : 0.14F) + fold * 1.06F
-                    + hang * Mth.sin(age * 0.13F + row) * 0.07F + tibiaClamp);
+                    + hang * Mth.sin(age * 0.13F + row) * 0.07F + tibiaClamp
+                    + (lift * 12.5F - swing * 5.5F + stance * 2.0F - 2.0F * loco) * Mth.DEG_TO_RAD);
         }
     }
 }

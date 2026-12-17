@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "X": {
+      "item": "caveexpansion:insect_nest_wall"
+    },
+    "O": {
+      "item": "minecraft:honeycomb"
+    }
+  },
+  "pattern": [
+    " X ",
+    "XOX",
+    " X "
+  ],
+  "result": {
+    "id": "caveexpansion:brood_cells",
+    "count": 4
+  }
+}

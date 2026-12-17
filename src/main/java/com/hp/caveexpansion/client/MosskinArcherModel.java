@@ -102,7 +102,8 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
     public void setupAnim(T mob, float stride, float amount, float age, float yaw, float pitch) {
         float partial = age - mob.tickCount;
         float breath = Mth.sin(age * 0.105F + mob.getId());
-        float walk = Mth.cos(stride * 0.85F) * amount;
+        float phase = stride * 0.85F;
+        float walk = Mth.cos(phase) * amount;
         float use = mob.isUsingItem() ? mob.getTicksUsingItem() + partial : 0;
         float lift = quadOut(Mth.clamp(use / 5.0F, 0, 1));
         float draw = ease(Mth.clamp((use - 2.0F) / 18.0F, 0, 1));
@@ -124,28 +125,55 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
         var pull = hold == rightArm ? leftArm : rightArm;
         float side = hold == rightArm ? 1 : -1;
 
-        // 侧身站姿瞄准：持弓肩前探、拉弦肩后撤，双臂肩点随躯干偏航同步移位保证严密衔接。
-        body.yRot = -side * 0.35F * stance + side * 0.08F * releaseKick;
-        body.xRot = 0.06F * stance - 0.08F * releaseKick;
+        // 侧身站姿瞄准与行进步态融合：根节点各直属部件同步沉胯、倾摆与肩位补偿，保证颈肩腰胯严密衔接。
+        float freeWalk = 1.0F - 0.60F * stance;
+        float freeTorso = 1.0F - stance;
+        float gait = Math.min(1.0F, amount * 1.75F) * freeWalk;
+        float walkCos = Mth.cos(phase) * gait;
+        float walkSin = Mth.sin(phase) * gait;
+        float stepSink = (walkCos * walkCos - 0.30F * gait) * 0.52F;
+        float walkPitch = (0.045F * gait + 0.025F * walkCos * walkCos) * freeTorso;
+        float walkRoll = 0.034F * walkSin * freeTorso;
+        float walkYaw = 0.08F * walk * freeTorso;
+
+        body.yRot = -side * 0.35F * stance + side * 0.08F * releaseKick + walkYaw;
+        body.xRot = 0.06F * stance - 0.08F * releaseKick + walkPitch;
+        body.zRot = walkRoll;
+        body.x = 10.0F * walkRoll;
+        body.y = 7.0F + stepSink;
+        body.z = -10.0F * walkPitch;
+
         float cosBody = Mth.cos(body.yRot);
         float sinBody = Mth.sin(body.yRot);
-        rightArm.x = -5.55F * cosBody;
-        rightArm.z = 5.55F * sinBody;
-        leftArm.x = 5.55F * cosBody;
-        leftArm.z = -5.55F * sinBody;
+        rightArm.x = body.x - 5.55F * cosBody;
+        rightArm.y = 9.0F + stepSink + 5.55F * walkRoll;
+        rightArm.z = body.z + 2.0F * walkPitch + 5.55F * sinBody;
+        leftArm.x = body.x + 5.55F * cosBody;
+        leftArm.y = 9.0F + stepSink - 5.55F * walkRoll;
+        leftArm.z = body.z + 2.0F * walkPitch - 5.55F * sinBody;
 
-        head.yRot = Mth.clamp(yaw, -58, 58) * DEG_TO_RAD;
-        head.xRot = Mth.clamp(pitch, -38, 40) * DEG_TO_RAD + (1 - activeLift) * (0.09F + 0.03F * breath) - 0.05F * releaseKick;
-        head.zRot = bound ? (1 - activeLift) * (0.11F + tug) + side * 0.05F * draw : side * 0.04F * draw;
-        leftEar.zRot = 0.09F + 0.06F * breath - tug - 0.14F * releaseKick;
-        rightEar.zRot = bound ? -0.52F + tug + 0.14F * releaseKick : -leftEar.zRot;
+        head.x = body.x;
+        head.y = 7.0F + stepSink;
+        head.z = -0.4F + body.z;
+        head.yRot = Mth.clamp(yaw, -58, 58) * DEG_TO_RAD - 0.60F * walkYaw;
+        head.xRot = Mth.clamp(pitch, -38, 40) * DEG_TO_RAD + (1 - activeLift) * (0.09F + 0.03F * breath) - 0.60F * walkPitch - 0.05F * releaseKick;
+        head.zRot = (bound ? (1 - activeLift) * (0.11F + tug) + side * 0.05F * draw : side * 0.04F * draw) - 0.70F * walkRoll;
+
+        float earBounce = Mth.sin(phase * 2.0F - 0.5F) * 0.075F * gait;
+        leftEar.zRot = 0.09F + 0.06F * breath + earBounce - tug - 0.14F * releaseKick;
+        rightEar.zRot = bound ? -0.52F + tug - earBounce + 0.14F * releaseKick : -leftEar.zRot;
         leftSilk.zRot = -0.04F + 0.035F * breath - tug * 0.46F;
         rightSilk.zRot = 0.06F - 0.04F * breath + tug * 0.57F;
-        leftSilk.xRot = rightSilk.xRot = 0.15F + amount * 0.24F - 0.11F * stance + 0.14F * releaseKick;
-        tail.xRot = -0.23F + breath * 0.04F - 0.10F * stance + 0.14F * releaseKick;
+        leftSilk.xRot = rightSilk.xRot = 0.15F + amount * 0.24F + 0.08F * Math.abs(walkSin) - 0.11F * stance + 0.14F * releaseKick;
+        tail.xRot = -0.23F + breath * 0.04F + 0.14F * Mth.sin(phase * 2.0F - 0.6F) * gait - 0.10F * stance + 0.14F * releaseKick;
+        tail.yRot = -0.24F * walkSin * freeTorso;
 
-        leftLeg.xRot = -walk * 1.08F * (1 - 0.55F * stance) - 0.08F * stance;
-        rightLeg.xRot = walk * 1.08F * (1 - 0.55F * stance) + 0.08F * stance;
+        float leftAir = Math.max(0.0F, -walkSin);
+        float rightAir = Math.max(0.0F, walkSin);
+        leftLeg.y = 17.0F + stepSink - 0.82F * leftAir * leftAir * (3.0F - 2.0F * leftAir);
+        rightLeg.y = 17.0F + stepSink - 0.82F * rightAir * rightAir * (3.0F - 2.0F * rightAir);
+        leftLeg.xRot = -walk * 1.10F * (1 - 0.55F * stance) - 0.08F * stance;
+        rightLeg.xRot = walk * 1.10F * (1 - 0.55F * stance) + 0.08F * stance;
         leftLeg.yRot = -0.10F * stance;
         rightLeg.yRot = 0.10F * stance;
         leftLeg.zRot = -0.06F * stance;
@@ -154,13 +182,13 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
         rightLeg.z = 0.1F + side * 0.85F * stance;
 
         float reach = head.xRot - Mth.HALF_PI;
-        hold.xRot = Mth.lerp(activeLift, -0.57F - side * walk * 0.58F,
+        hold.xRot = Mth.lerp(activeLift, -0.57F - side * walk * 0.62F,
                 reach - 0.08F - 0.05F * draw - 0.22F * releaseKick + aimTremor);
         hold.yRot = Mth.lerp(activeLift, side * 0.78F,
                 head.yRot - side * (0.15F - 0.05F * draw + 0.10F * releaseKick));
         hold.zRot = side * (0.12F - 0.10F * activeLift + 0.08F * releaseKick);
 
-        pull.xRot = Mth.lerp(activeLift, -0.08F + side * walk * 0.6F,
+        pull.xRot = Mth.lerp(activeLift, -0.08F + side * walk * 0.66F,
                 reach - 0.14F * draw - 0.18F * releaseKick - aimTremor);
         pull.yRot = activeLift * (head.yRot + side * (0.96F - 0.50F * draw - 0.36F * releaseKick));
         pull.zRot = -side * (0.15F + 0.10F * draw + 0.18F * releaseKick);

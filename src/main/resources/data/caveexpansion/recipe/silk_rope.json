@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:angler_spider_silk"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:silk_rope",
+    "count": 12
+  }
+}

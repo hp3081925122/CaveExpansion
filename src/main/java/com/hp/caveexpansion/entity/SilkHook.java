@@ -31,12 +31,21 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidType;
 
 public final class SilkHook extends Projectile {
-    static final int RANGE = 64;
-    static final int SLOW_FALL_TICKS = 60;
     private static final int FLIGHT_TICKS = 20;
-    private static final double PULL_SPEED = 1.25;
-    static final int MAX_AGE = FLIGHT_TICKS + (int) Math.ceil(RANGE / PULL_SPEED) + 28;
-    private static final int MAX_SEPARATION = RANGE + 32;
+    private static final int LIVING_FLIGHT_TICKS = 30;
+    private static final int MAX_SEPARATION = 96 + 32;
+    private static final int MAX_AGE = LIVING_FLIGHT_TICKS + (int) Math.ceil(96 / 1.75) + 28;
+
+    static int range(boolean living) {
+        return living ? 96 : 64;
+    }
+
+    static int slowFallTicks(boolean living) {
+        return living ? 120 : 60;
+    }
+
+    private static final EntityDataAccessor<Boolean> LIVING =
+            SynchedEntityData.defineId(SilkHook.class, EntityDataSerializers.BOOLEAN);
     private static final double ARRIVAL_DISTANCE = 0.22;
     private static final double TIP_OFFSET = 0.04;
     private static final EntityDataAccessor<Boolean> OFF_HAND =
@@ -50,6 +59,7 @@ public final class SilkHook extends Projectile {
     private final long expiresAt;
     private UUID trackedOwner;
     private boolean clientRetracted;
+    private boolean brokeOnCast;
     private ItemStack grapple = ItemStack.EMPTY;
     private BlockHitResult anchor;
     private Vec3 clientTarget;
@@ -61,20 +71,35 @@ public final class SilkHook extends Projectile {
         expiresAt = level.getGameTime() + MAX_AGE;
     }
 
-    SilkHook(Player player, InteractionHand hand) {
+    SilkHook(Player player, InteractionHand hand, boolean living) {
         this(ForestMobs.SILK_HOOK.get(), player.level());
         setOwner(player);
         grapple = player.getItemInHand(hand);
+        entityData.set(LIVING, living);
         entityData.set(OFF_HAND, hand == InteractionHand.OFF_HAND);
         moveTo(player.getEyePosition());
         // 原版碰撞检测排除线段终点，略微越过边界才能命中正好位于射程尽头的面。
-        setDeltaMovement(player.getLookAngle().normalize().scale((RANGE + 1.0E-6) / FLIGHT_TICKS));
+        setDeltaMovement(player.getLookAngle().normalize().scale((range(living) + 1.0E-6) / flightTicks()));
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
+        data.define(LIVING, false);
         data.define(OFF_HAND, false);
         data.define(ATTACHED_FACE, (byte) -1);
+    }
+
+    void afterCast() {
+        // 耐久恰好耗尽也允许完成最后一次牵引。
+        brokeOnCast = grapple.isEmpty();
+    }
+
+    public boolean isLivingHook() {
+        return entityData.get(LIVING);
+    }
+
+    private int flightTicks() {
+        return isLivingHook() ? LIVING_FLIGHT_TICKS : FLIGHT_TICKS;
     }
 
     public InteractionHand hand() {
@@ -173,8 +198,7 @@ public final class SilkHook extends Projectile {
             // 收到服务端确认的命中面后，用本地实时位置减速，避免网络延迟让玩家冲过钩头。
             int side = entityData.get(ATTACHED_FACE);
             if (side >= 0 && tickCount < MAX_AGE && getOwner() instanceof Player player && player.isLocalPlayer()
-                    && player.isAlive() && !player.isPassenger() && !player.isSpectator() && !player.isSleeping()
-                    && player.getItemInHand(hand()).is(ForestMobs.SILK_GRAPPLE.get())) {
+                    && player.isAlive() && !player.isPassenger() && !player.isSpectator() && !player.isSleeping()) {
                 Direction face = Direction.from3DDataValue(side);
                 steer(player, position().relative(face, -TIP_OFFSET), face);
             }
@@ -187,13 +211,18 @@ public final class SilkHook extends Projectile {
             return;
         }
         if (player.isPassenger() || player.isSpectator() || player.isSleeping()
-                || grapple.isEmpty() || player.getItemInHand(hand()) != grapple
-                || player.getEyePosition().distanceToSqr(position()) > MAX_SEPARATION * MAX_SEPARATION) {
+                || (!brokeOnCast && (grapple.isEmpty() || player.getItemInHand(hand()) != grapple))
+                || player.getEyePosition().distanceToSqr(position()) > maxDistanceSqr()) {
             retract(player);
             return;
         }
         if (anchor == null) fly(player);
         else pull(player);
+    }
+
+    private int maxDistanceSqr() {
+        int limit = range(isLivingHook()) + 32;
+        return limit * limit;
     }
 
     private void fly(ServerPlayer player) {
@@ -206,7 +235,7 @@ public final class SilkHook extends Projectile {
         BlockHitResult hit = level().clip(new ClipContext(position(), next, ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
         if (hit.getType() == HitResult.Type.MISS) {
-            if (tickCount >= FLIGHT_TICKS) retract(player);
+            if (tickCount >= flightTicks()) retract(player);
             else setPos(next);
             return;
         }
@@ -236,7 +265,7 @@ public final class SilkHook extends Projectile {
         double gapSqr = steer(player, point, face);
         if (gapSqr <= ARRIVAL_DISTANCE * ARRIVAL_DISTANCE) {
             player.connection.send(new ClientboundSetEntityMotionPacket(player));
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, slowFallTicks(isLivingHook())));
             playSound(SoundEvents.FISHING_BOBBER_RETRIEVE, 0.7F, 1.3F);
             retract(player);
             return;
@@ -249,7 +278,7 @@ public final class SilkHook extends Projectile {
         }
     }
 
-    private static double steer(Player player, Vec3 point, Direction face) {
+    private double steer(Player player, Vec3 point, Direction face) {
         AABB body = player.getBoundingBox();
         double gapSqr = body.distanceToSqr(point);
         player.resetFallDistance();
@@ -262,13 +291,15 @@ public final class SilkHook extends Projectile {
         // 对准方块外侧能容纳玩家的位置，靠近时减速，位移沿用原版碰撞处理。
         double radius = (face.getAxis().isVertical() ? player.getBbHeight() : player.getBbWidth()) * 0.5;
         Vec3 offset = point.relative(face, radius + 0.03).subtract(body.getCenter());
-        player.setDeltaMovement(offset.scale(Math.min(0.45, PULL_SPEED / offset.length())));
+        double speed = isLivingHook() ? 1.75 : 1.25;
+        player.setDeltaMovement(offset.scale(Math.min(0.45, speed / Math.max(0.001, offset.length()))));
         return gapSqr;
     }
 
     private void retract(Player player) {
         untrack();
-        player.getCooldowns().addCooldown(ForestMobs.SILK_GRAPPLE.get(), 10);
+        var item = isLivingHook() ? ForestMobs.LIVING_GRAPPLE.get() : ForestMobs.SILK_GRAPPLE.get();
+        player.getCooldowns().addCooldown(item, 10);
         discard();
     }
 

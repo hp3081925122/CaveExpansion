@@ -1,0 +1,10 @@
+{
+  "parent": "caveexpansion:block/starlit_masonry",
+  "textures": {
+    "particle": "caveexpansion:block/gloam_log",
+    "base": "caveexpansion:block/gloam_log",
+    "frame": "minecraft:block/exposed_cut_copper",
+    "gem": "minecraft:block/deepslate_tiles",
+    "core": "caveexpansion:block/gloam_log_top"
+  }
+}

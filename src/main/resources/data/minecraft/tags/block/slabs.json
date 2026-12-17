@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:leaf_mould_slab"
+    "caveexpansion:leaf_mould_slab",
+    "caveexpansion:starsilver_brick_slab"
   ]
 }

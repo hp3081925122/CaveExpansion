@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "X": {
+      "item": "minecraft:packed_mud"
+    },
+    "O": {
+      "item": "minecraft:honeycomb"
+    }
+  },
+  "pattern": [
+    " X ",
+    "XOX",
+    " X "
+  ],
+  "result": {
+    "id": "caveexpansion:insect_nest_wall",
+    "count": 4
+  }
+}

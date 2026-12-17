@@ -1,0 +1,10 @@
+{
+  "parent": "caveexpansion:block/starlit_masonry",
+  "textures": {
+    "particle": "caveexpansion:block/gloam_log",
+    "base": "caveexpansion:block/gloam_log",
+    "frame": "minecraft:block/gold_block",
+    "gem": "minecraft:block/shroomlight",
+    "core": "minecraft:block/sea_lantern"
+  }
+}

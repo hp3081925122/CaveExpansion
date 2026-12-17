@@ -73,7 +73,7 @@ final class HollowLogFeature extends FloorFeature {
                 }
             }
         }
-        // 通道顺坡起伏。两端向外延两格，用深色木阶补齐一格落差，自动跳跃关闭时也能走通。
+        // 通道顺坡起伏。两端向外延两格，用暮青木阶补齐一格落差，自动跳跃关闭时也能走通。
         Direction forward = east ? Direction.EAST : Direction.SOUTH;
         for (int sign : new int[]{-1,1}) {
             int edge = length+2+sign*length;
@@ -96,9 +96,9 @@ final class HollowLogFeature extends FloorFeature {
             boolean back = i > 0 && walkway[i-1].getY() > y;
             boolean ahead = i+1 < walkway.length && walkway[i+1].getY() > y;
             if (back && ahead) {
-                plan.add(walkway[i].above(),Blocks.DARK_OAK_SLAB);
+                plan.add(walkway[i].above(),GLOAM_SLAB.get());
             } else if (back || ahead) {
-                plan.add(walkway[i].above(),Blocks.DARK_OAK_STAIRS.defaultBlockState()
+                plan.add(walkway[i].above(),GLOAM_STAIRS.get().defaultBlockState()
                         .setValue(StairBlock.FACING,ahead ? forward : forward.getOpposite()));
             } else {
                 plan.add(walkway[i].above(),Blocks.CAVE_AIR);

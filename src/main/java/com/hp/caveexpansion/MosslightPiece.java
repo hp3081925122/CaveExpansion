@@ -4,6 +4,10 @@ import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.Mosskin;
 import com.hp.caveexpansion.entity.RanchGoal;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -46,16 +50,16 @@ final class MosslightPiece extends TemplateStructurePiece {
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
-        super(type, 0, manager, id, id.toString(), settings(rotation), pos);
+        super(type, 0, manager, id, id.toString(), settings(rotation, id.getPath()), pos);
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, CompoundTag tag) {
-        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
     }
 
-    private static StructurePlaceSettings settings(Rotation rotation) {
-        return new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+    private static StructurePlaceSettings settings(Rotation rotation, String path) {
+        return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
+                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), path);
     }
 
     @Override
@@ -170,6 +174,39 @@ final class MosslightPiece extends TemplateStructurePiece {
         resident.moveTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
         EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         level.addFreshEntityWithPassengers(resident);
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
+                            RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos origin) {
+        super.postProcess(level, structures, generator, random, clip, chunk, origin);
+        if (templateName.equals(MOD_ID + ":forest_ruin/starsilver_palace")) {
+            // 灯位是模板外的空隙，墙与灯的朝向随整座古殿一起旋转。
+            for (int x : new int[]{10, 34}) {
+                placeLamp(level, clip, x, 17, Direction.NORTH);
+                placeLamp(level, clip, x, 27, Direction.SOUTH);
+            }
+            return;
+        }
+        if (!templateName.equals(MOD_ID + ":canopy_sites/giant_bird_nest")) return;
+        // 仅处理巢内干草垫所在区块，避免跨区块放置时重复生成。
+        BlockPos pos = local(new BlockPos(10, 6, 10));
+        if (!clip.isInside(pos) || random.nextInt(5) == 0 || !level.getBlockState(pos.below()).is(Blocks.HAY_BLOCK)
+                || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return;
+        var resident = ForestMobs.GLOAM_OWL.get().create(level.getLevel());
+        if (resident == null) return;
+        resident.setPersistenceRequired();
+        resident.moveTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
+        EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        level.addFreshEntityWithPassengers(resident);
+    }
+
+    private void placeLamp(WorldGenLevel level, BoundingBox clip, int x, int z, Direction facing) {
+        BlockPos pos = local(new BlockPos(x, 9, z));
+        if (!clip.isInside(pos) || !level.isEmptyBlock(pos)) return;
+        var state = STARSILVER_WALL_LAMP.get().defaultBlockState()
+                .setValue(StarsilverWallLampBlock.FACING, getRotation().rotate(facing));
+        if (state.canSurvive(level, pos)) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
     }
 
     private BlockPos local(BlockPos offset) {

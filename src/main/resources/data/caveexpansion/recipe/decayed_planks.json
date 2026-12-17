@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "caveexpansion:decayed_log"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "caveexpansion:decayed_planks"
+  }
+}

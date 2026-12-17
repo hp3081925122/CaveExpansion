@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "IAI",
+    " I "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:angler_spider_silk"
+    },
+    "I": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "A": {
+      "item": "caveexpansion:aether_amber_shard"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:aether_anchor",
+    "count": 1
+  }
+}

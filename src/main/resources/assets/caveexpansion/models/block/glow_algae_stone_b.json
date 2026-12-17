@@ -1,0 +1,6 @@
+{
+  "parent": "caveexpansion:block/glow_algae_stone",
+  "textures": {
+    "all": "caveexpansion:block/glow_algae_stone_b"
+  }
+}

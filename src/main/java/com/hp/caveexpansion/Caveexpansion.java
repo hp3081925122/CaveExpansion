@@ -1,5 +1,10 @@
 package com.hp.caveexpansion;
 
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.world.level.block.FireBlock;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodConfig;
 import com.hp.caveexpansion.entity.WarriorConfig;
@@ -25,6 +30,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.PushReaction;
@@ -48,6 +55,28 @@ public final class Caveexpansion {
 
     public static final DeferredBlock<RotatedPillarBlock> LOG = BLOCKS.registerBlock("gloam_log",
             RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.OAK_LOG));
+    public static final DeferredBlock<Block> GLOAM_PLANKS = BLOCKS.registerBlock("gloam_planks",
+            Block::new, Properties.ofFullCopy(Blocks.SPRUCE_PLANKS));
+    public static final DeferredBlock<RotatedPillarBlock> STRIPPED_GLOAM_LOG = BLOCKS.registerBlock("stripped_gloam_log",
+            RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.STRIPPED_SPRUCE_LOG));
+    public static final DeferredBlock<StairBlock> GLOAM_STAIRS = BLOCKS.registerBlock("gloam_stairs",
+            p -> new StairBlock(GLOAM_PLANKS.get().defaultBlockState(), p), Properties.ofFullCopy(Blocks.SPRUCE_STAIRS));
+    public static final DeferredBlock<SlabBlock> GLOAM_SLAB = BLOCKS.registerBlock("gloam_slab",
+            SlabBlock::new, Properties.ofFullCopy(Blocks.SPRUCE_SLAB));
+    public static final DeferredBlock<FenceBlock> GLOAM_FENCE = BLOCKS.registerBlock("gloam_fence",
+            FenceBlock::new, Properties.ofFullCopy(Blocks.SPRUCE_FENCE));
+    public static final DeferredBlock<FenceGateBlock> GLOAM_FENCE_GATE = BLOCKS.registerBlock("gloam_fence_gate",
+            p -> new FenceGateBlock(WoodType.SPRUCE, p), Properties.ofFullCopy(Blocks.SPRUCE_FENCE_GATE));
+    public static final DeferredBlock<DoorBlock> GLOAM_DOOR = BLOCKS.registerBlock("gloam_door",
+            p -> new DoorBlock(BlockSetType.SPRUCE, p), Properties.ofFullCopy(Blocks.SPRUCE_DOOR));
+    public static final DeferredBlock<TrapDoorBlock> GLOAM_TRAPDOOR = BLOCKS.registerBlock("gloam_trapdoor",
+            p -> new TrapDoorBlock(BlockSetType.SPRUCE, p), Properties.ofFullCopy(Blocks.SPRUCE_TRAPDOOR));
+    public static final DeferredBlock<Block> DECAYED_PLANKS = BLOCKS.registerBlock("decayed_planks",
+            Block::new, Properties.ofFullCopy(Blocks.SPRUCE_PLANKS));
+    private static final java.util.List<DeferredBlock<? extends Block>> WOOD_SET = java.util.List.of(
+            GLOAM_PLANKS, STRIPPED_GLOAM_LOG, GLOAM_STAIRS, GLOAM_SLAB, GLOAM_FENCE, GLOAM_FENCE_GATE,
+            GLOAM_DOOR, GLOAM_TRAPDOOR, DECAYED_PLANKS);
+
     // 巨树冠远超原版树叶的支撑距离，使用常绿叶块，避免随机刻连锁检查。
     public static final DeferredBlock<Block> LEAVES = BLOCKS.registerSimpleBlock("gloam_leaves",
             Properties.of().strength(0.2F).sound(SoundType.AZALEA_LEAVES).noOcclusion());
@@ -66,6 +95,41 @@ public final class Caveexpansion {
 
     public static final DeferredBlock<Block> TIMBER_CRATE = BLOCKS.registerSimpleBlock("timber_crate",
             Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1.5F));
+    static final DeferredBlock<BroodSacBlock> BROOD_SAC = BLOCKS.registerBlock("brood_sac",
+            BroodSacBlock::new, Properties.of().sound(SoundType.SLIME_BLOCK).instabreak().noOcclusion());
+    static final DeferredBlock<StarsilverWallLampBlock> STARSILVER_WALL_LAMP = BLOCKS.registerBlock("starsilver_wall_lamp",
+            StarsilverWallLampBlock::new, Properties.of().strength(0.5F).sound(SoundType.LANTERN).noOcclusion().noCollission().lightLevel(state -> 15));
+    public static final DeferredBlock<BarrelBlock> GLOAM_BARREL = BLOCKS.registerBlock("gloam_barrel",
+            BarrelBlock::new, Properties.ofFullCopy(Blocks.BARREL));
+    static final DeferredBlock<SilkRopeBlock> SILK_ROPE = BLOCKS.registerBlock("silk_rope",
+            SilkRopeBlock::new, Properties.of().noOcclusion().strength(0.4F).sound(SoundType.WOOL));
+    static final DeferredBlock<StarfruitGarlandBlock> STARFRUIT_GARLAND = BLOCKS.registerBlock("starfruit_garland",
+            StarfruitGarlandBlock::new, Properties.of().noCollission().noOcclusion().strength(0.3F).sound(SoundType.CAVE_VINES).lightLevel(state -> 12));
+    public static final DeferredBlock<LanternBlock> STARFRUIT_LANTERN = BLOCKS.registerBlock("starfruit_lantern",
+            LanternBlock::new, Properties.ofFullCopy(Blocks.LANTERN).lightLevel(state -> 15));
+    public static final DeferredBlock<Block> STARSILVER_BRICKS = BLOCKS.registerBlock("starsilver_bricks",
+            Block::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS));
+    public static final DeferredBlock<StairBlock> STARSILVER_BRICK_STAIRS = BLOCKS.registerBlock("starsilver_brick_stairs",
+            p -> new StairBlock(STARSILVER_BRICKS.get().defaultBlockState(), p), Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_STAIRS));
+    public static final DeferredBlock<SlabBlock> STARSILVER_BRICK_SLAB = BLOCKS.registerBlock("starsilver_brick_slab",
+            SlabBlock::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_SLAB));
+    public static final DeferredBlock<WallBlock> STARSILVER_BRICK_WALL = BLOCKS.registerBlock("starsilver_brick_wall",
+            WallBlock::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL));
+    public static final DeferredBlock<Block> CRACKED_STARSILVER_BRICKS = BLOCKS.registerBlock("cracked_starsilver_bricks",
+            Block::new, Properties.ofFullCopy(Blocks.CRACKED_DEEPSLATE_BRICKS));
+    public static final DeferredBlock<Block> CHISELED_STARSILVER_BRICKS = BLOCKS.registerBlock("chiseled_starsilver_bricks",
+            Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE));
+    public static final DeferredBlock<Block> INSECT_NEST_WALL = BLOCKS.registerBlock("insect_nest_wall",
+            Block::new, Properties.ofFullCopy(Blocks.BROWN_TERRACOTTA));
+    public static final DeferredBlock<Block> BROOD_CELLS = BLOCKS.registerBlock("brood_cells",
+            Block::new, Properties.ofFullCopy(Blocks.HONEYCOMB_BLOCK));
+    public static final DeferredBlock<Block> SILK_COCOON = BLOCKS.registerBlock("silk_cocoon",
+            Block::new, Properties.ofFullCopy(Blocks.WHITE_WOOL));
+    private static final java.util.List<DeferredBlock<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
+            STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
+            CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
+            INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);
+
     public static final DeferredBlock<Block> STAR_TILE = BLOCKS.registerSimpleBlock("starlit_masonry",
             Properties.ofFullCopy(Blocks.TUFF_BRICKS).lightLevel(state -> 8));
     public static final DeferredBlock<RotatedPillarBlock> DECAYED = BLOCKS.registerBlock("decayed_log",
@@ -82,6 +146,9 @@ public final class Caveexpansion {
             RootsBlock::new, plant(11));
     public static final DeferredBlock<RootsBlock> FERN = BLOCKS.registerBlock("ember_fern",
             RootsBlock::new, plant(7));
+    static final DeferredBlock<TowerSeal> TOWER_SEAL = BLOCKS.registerBlock("tower_seal",
+            TowerSeal::new, Properties.ofFullCopy(Blocks.BEDROCK)
+                    .pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(TowerSeal.LIT) ? 13 : 0));
     static final DeferredBlock<LifeEssenceOre> LIFE_ORE = BLOCKS.registerBlock("life_essence_ore",
             LifeEssenceOre::new, Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE)
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> 6));
@@ -106,6 +173,15 @@ public final class Caveexpansion {
         container.registerConfig(ModConfig.Type.SERVER, StarsilverDrakeConfig.SPEC, "caveexpansion-starsilver-drake.toml");
         container.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
         for (var block : BLOCKS.getEntries()) {
+            if (block.getId().equals(SILK_ROPE.getId())) {
+                ITEMS.registerItem("silk_rope", p -> new SilkRopeBlock.RopeItem(SILK_ROPE.get(), p));
+                continue;
+            }
+            if (block == GLOAM_DOOR) {
+                ITEMS.registerItem("gloam_door", p -> new DoubleHighBlockItem(GLOAM_DOOR.get(), p));
+                continue;
+            }
+            if (block == TOWER_SEAL) continue;
             var properties = new Item.Properties();
             if (block == FRUIT) properties.food(Foods.GLOW_BERRIES);
             if (block == ENCHANTED_FRUIT) {
@@ -119,13 +195,19 @@ public final class Caveexpansion {
         }
         ITEMS.registerItem("life_essence", LifeEssenceItem::new);
         ITEMS.registerItem("structure_test_stick", StructureTestStick::new);
+        // 旧存档的支柱方块和物品统一按暮青原木读取。
+        var oldPillar = ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_pillar");
+        BLOCKS.addAlias(oldPillar, LOG.getId());
+        ITEMS.addAlias(oldPillar, LOG.getId());
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceItem.COMPONENTS.register(bus);
         LifeEssenceOre.ENTITIES.register(bus);
+        TowerSeal.ENTITIES.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
         ForestCavern.register(bus);
+        GloamWoodProcessor.TYPES.register(bus);
         LanternWaystation.register(bus);
         MosslightVillage.register(bus);
         MosskinRing.register(bus);
@@ -157,11 +239,34 @@ public final class Caveexpansion {
         FEATURES.register("ore_outcrops", OreOutcropFeature::new);
         FEATURES.register(bus);
         bus.addListener(this::creativeTab);
+        bus.addListener((BlockEntityTypeAddBlocksEvent event) -> event.modify(BlockEntityType.BARREL, GLOAM_BARREL.get()));
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            // 对齐原版木板和去皮原木的燃烧参数，门与活板门不引火。
+            var fire = (FireBlock) Blocks.FIRE;
+            fire.setFlammable(STRIPPED_GLOAM_LOG.get(), 5, 5);
+            for (var wood : java.util.List.of(GLOAM_PLANKS, DECAYED_PLANKS, GLOAM_SLAB, GLOAM_STAIRS, GLOAM_FENCE, GLOAM_FENCE_GATE)) {
+                fire.setFlammable(wood.get(), 5, 20);
+            }
+        }));
     }
 
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            WOOD_SET.forEach(block -> event.accept(block.get()));
+            STRUCTURE_DECOR.forEach(block -> event.accept(block.get()));
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(STARSILVER_WALL_LAMP.get());
+            event.accept(GLOAM_BARREL.get());
+            event.accept(STARFRUIT_LANTERN.get());
+            event.accept(STARFRUIT_GARLAND.get());
+            event.accept(SILK_ROPE.get());
+        } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             for (var block : BLOCKS.getEntries()) {
+                if (WOOD_SET.contains(block) || STRUCTURE_DECOR.contains(block)
+                        || block.getId().equals(STARSILVER_WALL_LAMP.getId()) || block.getId().equals(GLOAM_BARREL.getId())
+                        || block.getId().equals(STARFRUIT_LANTERN.getId()) || block.getId().equals(STARFRUIT_GARLAND.getId())
+                        || block.getId().equals(SILK_ROPE.getId())) continue;
+                if (block == TOWER_SEAL) continue;
                 if (block != FRUIT && block != ENCHANTED_FRUIT) event.accept(block.get());
             }
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {

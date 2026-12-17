@@ -156,12 +156,12 @@ final class GiantInsectNest extends Structure {
         private final BlockPos heart;
 
         Piece(StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
-            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation), pos);
+            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation, id.getPath()), pos);
             heart = marker();
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
             heart = marker();
         }
 
@@ -174,9 +174,10 @@ final class GiantInsectNest extends Structure {
             return null;
         }
 
-        private static StructurePlaceSettings settings(Rotation rotation) {
-            return new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+        private static StructurePlaceSettings settings(Rotation rotation, String path) {
+            return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation)
+                    .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
+                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), path);
         }
 
         @Override

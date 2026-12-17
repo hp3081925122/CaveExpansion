@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:cracked_starsilver_bricks"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "caveexpansion:blocks/cracked_starsilver_bricks"
+}

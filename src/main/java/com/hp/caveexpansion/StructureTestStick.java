@@ -61,7 +61,8 @@ final class StructureTestStick extends Item {
             new Stop("mosskin_ranch", 1713, -42, 2935, -82),
             new Stop("sunken_temple", 1712, -42, 3000, 90),
             new Stop("glowlake_wreck", 2364, -46, -1657, 76),
-            new Stop("giant_insect_nest", 1972, -35, -1336, 90));
+            new Stop("giant_insect_nest", 1972, -35, -1336, 90),
+            new Stop("gloam_battle_tower", -514, -37, -5944, -90));
 
     StructureTestStick(Properties properties) {
         super(properties.stacksTo(1));

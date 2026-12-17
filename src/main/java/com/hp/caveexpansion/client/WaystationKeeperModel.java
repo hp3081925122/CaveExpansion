@@ -114,14 +114,45 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
         var pull = right ? leftArm : rightArm;
         float side = right ? 1 : -1;
 
-        body.yRot = -side * 0.36F * stance + side * 0.08F * releaseKick;
-        body.xRot = 0.05F * stance - 0.07F * releaseKick;
+        float phase = stride * 0.6662F;
+        float freeWalk = 1.0F - 0.60F * stance;
+        float freeTorso = 1.0F - stance;
+        float gait = Math.min(1.0F, amount * 1.75F) * freeWalk;
+        float walkCos = Mth.cos(phase) * gait;
+        float walkSin = Mth.sin(phase) * gait;
+        float walkRaw = Mth.cos(phase) * amount;
+        float stepSink = (walkCos * walkCos - 0.30F * gait) * 0.65F;
+        float walkPitch = (0.04F * gait + 0.025F * walkCos * walkCos) * freeTorso;
+        float walkRoll = 0.028F * walkSin * freeTorso;
+        float walkYaw = 0.075F * walkRaw * freeTorso;
+        float stepNod = Mth.sin(phase * 2.0F - 0.5F) * gait;
+
+        body.yRot = -side * 0.36F * stance + side * 0.08F * releaseKick + walkYaw;
+        body.xRot = 0.05F * stance - 0.07F * releaseKick + walkPitch;
+        body.zRot = walkRoll;
+        body.x = 12.0F * walkRoll;
+        body.y = stepSink;
+        body.z = -12.0F * walkPitch;
+
+        head.x = body.x;
+        head.y = stepSink;
+        head.z = body.z;
+        head.yRot -= 0.60F * walkYaw;
+        head.zRot = -0.70F * walkRoll;
+
         float cosBody = Mth.cos(body.yRot);
         float sinBody = Mth.sin(body.yRot);
-        rightArm.x = -5.0F * cosBody;
-        rightArm.z = 5.0F * sinBody;
-        leftArm.x = 5.0F * cosBody;
-        leftArm.z = -5.0F * sinBody;
+        rightArm.x = body.x - 5.0F * cosBody;
+        rightArm.y = 2.0F + stepSink + 5.0F * walkRoll;
+        rightArm.z = body.z + 2.0F * walkPitch + 5.0F * sinBody;
+        leftArm.x = body.x + 5.0F * cosBody;
+        leftArm.y = 2.0F + stepSink - 5.0F * walkRoll;
+        leftArm.z = body.z + 2.0F * walkPitch - 5.0F * sinBody;
+
+        float leftAir = Math.max(0.0F, -walkSin);
+        float rightAir = Math.max(0.0F, walkSin);
+        leftLeg.y = 12.0F + stepSink - 0.95F * leftAir * leftAir * (3.0F - 2.0F * leftAir);
+        rightLeg.y = 12.0F + stepSink - 0.95F * rightAir * rightAir * (3.0F - 2.0F * rightAir);
 
         if (activeLift > 0) {
             float reach = head.xRot - Mth.HALF_PI;
@@ -144,13 +175,13 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
             rightLeg.zRot = 0;
         }
 
-        head.xRot -= 0.05F * releaseKick;
-        feelers.xRot = 0.21F + breath * 0.07F - 0.26F * stance + 0.22F * releaseKick;
-        leftWing.zRot = -0.04F - 0.26F * stance - 0.22F * releaseKick - 0.035F * breath;
+        head.xRot -= 0.60F * walkPitch + 0.05F * releaseKick;
+        feelers.xRot = 0.21F + breath * 0.07F + 0.09F * stepNod - 0.26F * stance + 0.22F * releaseKick;
+        leftWing.zRot = -0.04F - 0.06F * Math.abs(walkSin) - 0.26F * stance - 0.22F * releaseKick - 0.035F * breath;
         rightWing.zRot = -leftWing.zRot;
-        leftWing.xRot = rightWing.xRot = 0.14F + amount * 0.3F + 0.02F * breath + 0.08F * stance + 0.18F * releaseKick;
-        lamp.zRot = Mth.sin(stride * 0.67F) * amount * 0.18F + 0.045F * breath + side * 0.10F * releaseKick;
-        lamp.xRot = -0.15F * releaseKick;
+        leftWing.xRot = rightWing.xRot = 0.14F + amount * 0.3F + 0.08F * stepNod + 0.02F * breath + 0.08F * stance + 0.18F * releaseKick;
+        lamp.zRot = -0.22F * walkSin + 0.045F * breath + side * 0.10F * releaseKick;
+        lamp.xRot = -0.14F * gait - 0.16F * stepNod - 0.15F * releaseKick;
         coat.xRot = -0.12F - Math.abs(rightLeg.xRot) * 0.95F - 0.08F * stance - 0.10F * releaseKick;
     }
 }

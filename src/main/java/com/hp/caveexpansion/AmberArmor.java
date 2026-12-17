@@ -1,5 +1,7 @@
 package com.hp.caveexpansion;
 
+import com.hp.caveexpansion.entity.GloamMantleItem;
+import net.minecraft.world.entity.player.Player;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -49,23 +51,22 @@ final class AmberArmor extends ArmorItem {
     }
 
     static void fall(LivingIncomingDamageEvent event) {
-        if (event.getSource().is(DamageTypeTags.IS_FALL) && event.getEntity().getItemBySlot(EquipmentSlot.FEET).is(BOOTS.get())) {
+        if (!event.getSource().is(DamageTypeTags.IS_FALL)) return;
+        if (event.getEntity() instanceof Player player && GloamMantleItem.equipped(player)) {
+            event.setAmount(event.getAmount() * 0.6F);
+        }
+        if (event.getEntity().getItemBySlot(EquipmentSlot.FEET).is(BOOTS.get())) {
             event.setAmount(event.getAmount() * 0.25F);
         }
     }
 
-    private static boolean airborne(ServerPlayer p) {
-        return !p.onGround() && p.isAlive() && !p.getAbilities().flying && !p.isSpectator() && !p.isPassenger()
-                && !p.isInWaterOrBubble() && !p.isInLava() && !p.isFallFlying() && !p.onClimbable()
-                && !p.hasEffect(MobEffects.LEVITATION);
-    }
-
     static void input(ServerPlayer p, boolean pressed, boolean inAir) {
-        if (!p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST.get())) return;
+        boolean chest = p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST.get());
+        if (!chest && !GloamMantleItem.equipped(p)) return;
         var flight = FLIGHTS.computeIfAbsent(p, ignored -> new Flight());
         if (flight.held == pressed) return;
         flight.held = pressed;
-        if (!pressed || !inAir || flight.used || !airborne(p) || !p.getItemBySlot(EquipmentSlot.HEAD).is(HELMET.get())
+        if (!chest || !pressed || !inAir || flight.used || !GloamMantleItem.airborne(p) || !p.getItemBySlot(EquipmentSlot.HEAD).is(HELMET.get())
                 || !p.getItemBySlot(EquipmentSlot.LEGS).is(LEGS.get()) || !p.getItemBySlot(EquipmentSlot.FEET).is(BOOTS.get())) return;
         flight.used = true;
         p.jumpFromGround();
@@ -78,12 +79,16 @@ final class AmberArmor extends ArmorItem {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var flight = FLIGHTS.get(p);
         if (flight == null) return;
-        if (!p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST.get())) flight.held = false;
+        boolean chest = p.getItemBySlot(EquipmentSlot.CHEST).is(CHEST.get());
+        boolean mantle = flight.held && GloamMantleItem.equipped(p);
+        if (!chest && !mantle) flight.held = false;
         if (p.onGround()) {
             flight.used = false;
             flight.slowTicks = 0;
             if (!flight.held) FLIGHTS.remove(p);
-        } else if (flight.held && flight.slowTicks < 40 && airborne(p) && p.getKnownMovement().y < 0) {
+        } else if (mantle && GloamMantleItem.airborne(p) && p.getKnownMovement().y < 0 && p.getKnownMovement().y >= -0.22) {
+            p.resetFallDistance();
+        } else if (chest && flight.held && flight.slowTicks < 40 && GloamMantleItem.airborne(p) && p.getKnownMovement().y < 0) {
             if (flight.slowTicks++ % 4 == 0) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 5, 0, true, false, false));
         }
     }

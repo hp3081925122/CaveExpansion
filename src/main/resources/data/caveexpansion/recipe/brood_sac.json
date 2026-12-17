@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "E",
+    "B"
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:silk_cocoon"
+    },
+    "E": {
+      "item": "minecraft:spider_eye"
+    },
+    "B": {
+      "item": "caveexpansion:brood_cells"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:brood_sac",
+    "count": 1
+  }
+}
