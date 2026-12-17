@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "caveexpansion:block/amber_cap"
-    }
+    "": [
+      {"model": "caveexpansion:block/amber_cap"},
+      {"model": "caveexpansion:block/amber_cap", "y": 90},
+      {"model": "caveexpansion:block/amber_cap", "y": 180},
+      {"model": "caveexpansion:block/amber_cap", "y": 270}
+    ]
   }
 }

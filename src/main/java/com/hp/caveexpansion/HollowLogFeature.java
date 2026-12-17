@@ -29,6 +29,8 @@ final class HollowLogFeature extends FloorFeature {
         BlockState rotten = DECAYED.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS,axis);
         int length = 6 + random.nextInt(5);
         Plan plan = new Plan();
+        // 七列横截面分别记录同一高度的上一段木纹，断口与采光窗处断开。
+        BlockState[][] grain = new BlockState[7][7];
         BlockPos cache = null;
         int previous = ground.getY();
         BlockPos[] walkway = new BlockPos[length*2 + 5];
@@ -56,11 +58,16 @@ final class HollowLogFeature extends FloorFeature {
                     if (side == 3 && opening && y >= 2) empty = true;
                     if (side >= 2 && end == 0 && y > 1) empty = true;
                     if (empty) {
+                        grain[j+3][y] = null;
                         plan.add(block,Blocks.CAVE_AIR);
                     } else if (side == 1 && y == top-1 && i % 4 == 0) {
+                        grain[j+3][y] = null;
                         plan.add(block,GILLS.get());
+                    } else if (end < 2) {
+                        plan.add(block,rotten);
                     } else {
-                        plan.add(block,end < 2 || random.nextInt(4) != 0 ? rotten : bark);
+                        grain[j+3][y] = nextLog(random, grain[j+3][y], bark, rotten);
+                        plan.add(block,grain[j+3][y]);
                     }
                 }
                 if (side <= 1 && soil.getY() < base.getY()) {
