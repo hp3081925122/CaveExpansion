@@ -1,23 +1,26 @@
 {
-  "parent": "caveexpansion:item/rotwood_mandible",
-  "textures": {
-    "skin": "caveexpansion:item/aether_mandible"
+  "gui_light": "front",
+  "parent": "caveexpansion:item/aether_mandible_in_hand",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "caveexpansion:item/aether_mandible_in_hand"
   },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [54, -58, 0],
-      "translation": [0, 3.2, 4.1],
-      "scale": [1.05, 1.05, 1.05]
+  "perspectives": {
+    "gui": {
+      "parent": "caveexpansion:item/aether_mandible_gui"
     },
-    "thirdperson_lefthand": {
-      "rotation": [54, -58, 0],
-      "translation": [0, 3.2, 4.1],
-      "scale": [1.05, 1.05, 1.05]
+    "ground": {
+      "parent": "caveexpansion:item/aether_mandible_inventory"
+    },
+    "fixed": {
+      "parent": "caveexpansion:item/aether_mandible_inventory"
     }
   },
   "overrides": [
     {
-      "predicate": { "caveexpansion:primed": 1 },
+      "predicate": {
+        "caveexpansion:primed": 1
+      },
       "model": "caveexpansion:item/aether_mandible_primed"
     }
   ]

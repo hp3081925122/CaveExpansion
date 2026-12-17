@@ -1,6 +1,19 @@
 {
-  "parent": "caveexpansion:item/aether_mandible",
-  "textures": {
-    "skin": "caveexpansion:item/aether_mandible_primed"
+  "gui_light": "front",
+  "parent": "caveexpansion:item/aether_mandible_in_hand_primed",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "caveexpansion:item/aether_mandible_in_hand_primed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "caveexpansion:item/aether_mandible_gui_primed"
+    },
+    "ground": {
+      "parent": "caveexpansion:item/aether_mandible_inventory_primed"
+    },
+    "fixed": {
+      "parent": "caveexpansion:item/aether_mandible_inventory_primed"
+    }
   }
 }
