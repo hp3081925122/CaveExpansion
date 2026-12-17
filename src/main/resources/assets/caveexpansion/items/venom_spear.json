@@ -5,7 +5,15 @@
     "cases": [
       {
         "when": [
-          "gui",
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "caveexpansion:item/venom_spear_gui"
+        }
+      },
+      {
+        "when": [
           "ground",
           "fixed"
         ],

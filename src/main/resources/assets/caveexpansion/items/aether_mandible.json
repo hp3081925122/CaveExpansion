@@ -3,12 +3,62 @@
     "type": "minecraft:condition",
     "property": "caveexpansion:primed",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "caveexpansion:item/aether_mandible_primed"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "caveexpansion:item/aether_mandible_gui_primed"
+          }
+        },
+        {
+          "when": [
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "caveexpansion:item/aether_mandible_inventory_primed"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "caveexpansion:item/aether_mandible_in_hand_primed"
+      }
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "caveexpansion:item/aether_mandible"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "gui"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "caveexpansion:item/aether_mandible_gui"
+          }
+        },
+        {
+          "when": [
+            "ground",
+            "fixed"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "caveexpansion:item/aether_mandible_inventory"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "caveexpansion:item/aether_mandible_in_hand"
+      }
     }
   }
 }
