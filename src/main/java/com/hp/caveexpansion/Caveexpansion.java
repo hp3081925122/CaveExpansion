@@ -181,7 +181,7 @@ public final class Caveexpansion {
     public static final RegistryObject<RootsBlock> FERN = BLOCKS.register("ember_fern",
             () -> new RootsBlock(plant(7)));
     static final RegistryObject<TowerSeal> TOWER_SEAL = BLOCKS.register("tower_seal",
-            () -> new TowerSeal(Properties.copy(Blocks.BEDROCK)
+            () -> new TowerSeal(Properties.copy(Blocks.BEDROCK).noOcclusion()
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(TowerSeal.LIT) ? 13 : 0)));
     static final RegistryObject<LifeEssenceOre> LIFE_ORE = BLOCKS.register("life_essence_ore",
             () -> new LifeEssenceOre(Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)

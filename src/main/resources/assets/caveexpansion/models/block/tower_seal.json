@@ -1,10 +1,53 @@
 {
-  "parent": "caveexpansion:block/starlit_masonry",
+  "parent": "minecraft:block/cube_bottom_top",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "caveexpansion:block/gloam_log",
-    "base": "caveexpansion:block/gloam_log",
-    "frame": "minecraft:block/exposed_cut_copper",
-    "gem": "minecraft:block/deepslate_tiles",
-    "core": "caveexpansion:block/gloam_log_top"
-  }
+    "side": "caveexpansion:block/tower_seal_side",
+    "top": "caveexpansion:block/tower_seal_top",
+    "bottom": "caveexpansion:block/tower_seal_bottom"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"texture": "#side", "cullface": "north"},
+        "south": {"texture": "#side", "cullface": "south"},
+        "east": {"texture": "#side", "cullface": "east"},
+        "west": {"texture": "#side", "cullface": "west"},
+        "up": {"texture": "#top", "cullface": "up"},
+        "down": {"texture": "#bottom", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 0, 0.01],
+      "to": [16, 16, 0.01],
+      "faces": {"south": {"uv": [16, 0, 0, 16], "texture": "#side"}}
+    },
+    {
+      "from": [0, 0, 15.99],
+      "to": [16, 16, 15.99],
+      "faces": {"north": {"uv": [16, 0, 0, 16], "texture": "#side"}}
+    },
+    {
+      "from": [0.01, 0, 0],
+      "to": [0.01, 16, 16],
+      "faces": {"east": {"uv": [16, 0, 0, 16], "texture": "#side"}}
+    },
+    {
+      "from": [15.99, 0, 0],
+      "to": [15.99, 16, 16],
+      "faces": {"west": {"uv": [16, 0, 0, 16], "texture": "#side"}}
+    },
+    {
+      "from": [0, 0.01, 0],
+      "to": [16, 0.01, 16],
+      "faces": {"up": {"uv": [0, 16, 16, 0], "texture": "#bottom"}}
+    },
+    {
+      "from": [0, 15.99, 0],
+      "to": [16, 15.99, 16],
+      "faces": {"down": {"uv": [0, 16, 16, 0], "texture": "#top"}}
+    }
+  ]
 }
