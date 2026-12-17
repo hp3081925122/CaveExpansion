@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "caveexpansion:block/gloam_tile_slab"
+    },
+    "type=double": {
+      "model": "caveexpansion:block/gloam_tiles"
+    },
+    "type=top": {
+      "model": "caveexpansion:block/gloam_tile_slab_top"
+    }
+  }
+}

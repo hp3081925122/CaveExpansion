@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "X": {
+      "item": "minecraft:deepslate_tiles"
+    },
+    "O": {
+      "item": "caveexpansion:glow_algae_stone"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "XOX",
+    "XXX"
+  ],
+  "result": {
+    "item": "caveexpansion:gloam_tiles",
+    "count": 8
+  }
+}

@@ -45,6 +45,13 @@ abstract class FloorFeature extends Feature<NoneFeatureConfiguration> {
         return state.is(HUMUS.get()) || state.is(Blocks.MOSS_BLOCK);
     }
 
+    // 沿木纹延续前一格，四分之一的概率重选。每格仍只取一次随机数，完好原木的期望占比保持四分之一。
+    static BlockState nextLog(RandomSource random, BlockState previous, BlockState bark, BlockState rotten) {
+        int roll = random.nextInt(16);
+        if (previous != null && roll >= 4) return previous;
+        return roll % 4 == 0 ? bark : rotten;
+    }
+
     static boolean soft(BlockState state) {
         return state.isAir() || state.is(BANK.get()) || state.is(MOONBELL.get()) || state.is(FERN.get())
                 || state.is(Blocks.MOSS_CARPET) || state.is(LITTER.get());

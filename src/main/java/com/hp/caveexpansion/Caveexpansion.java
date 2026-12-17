@@ -134,6 +134,12 @@ public final class Caveexpansion {
             () -> new StarfruitGarlandBlock(Properties.of().noCollission().noOcclusion().strength(0.3F).sound(SoundType.CAVE_VINES).lightLevel(state -> 12)));
     public static final RegistryObject<LanternBlock> STARFRUIT_LANTERN = BLOCKS.register("starfruit_lantern",
             () -> new LanternBlock(Properties.copy(Blocks.LANTERN).lightLevel(state -> 15)));
+    public static final RegistryObject<Block> GLOAM_TILES = BLOCKS.register("gloam_tiles",
+            () -> new Block(Properties.copy(Blocks.DEEPSLATE_BRICKS)));
+    public static final RegistryObject<StairBlock> GLOAM_TILE_STAIRS = BLOCKS.register("gloam_tile_stairs",
+            () -> new StairBlock(() -> GLOAM_TILES.get().defaultBlockState(), Properties.copy(Blocks.DEEPSLATE_BRICK_STAIRS)));
+    public static final RegistryObject<SlabBlock> GLOAM_TILE_SLAB = BLOCKS.register("gloam_tile_slab",
+            () -> new SlabBlock(Properties.copy(Blocks.DEEPSLATE_BRICK_SLAB)));
     public static final RegistryObject<Block> STARSILVER_BRICKS = BLOCKS.register("starsilver_bricks",
             () -> new Block(Properties.copy(Blocks.DEEPSLATE_BRICKS)));
     public static final RegistryObject<StairBlock> STARSILVER_BRICK_STAIRS = BLOCKS.register("starsilver_brick_stairs",
@@ -153,6 +159,7 @@ public final class Caveexpansion {
     public static final RegistryObject<Block> SILK_COCOON = BLOCKS.register("silk_cocoon",
             () -> new Block(Properties.copy(Blocks.WHITE_WOOL)));
     private static final java.util.List<RegistryObject<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
+            GLOAM_TILES, GLOAM_TILE_STAIRS, GLOAM_TILE_SLAB,
             STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
             CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
             INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);

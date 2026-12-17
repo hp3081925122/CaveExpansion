@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:starsilver_brick_stairs"
+    "caveexpansion:starsilver_brick_stairs",
+    "caveexpansion:gloam_tile_stairs"
   ]
 }

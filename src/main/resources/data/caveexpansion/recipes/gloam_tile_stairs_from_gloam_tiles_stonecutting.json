@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "caveexpansion:gloam_tiles"
+  },
+  "result": "caveexpansion:gloam_tile_stairs"
+}
