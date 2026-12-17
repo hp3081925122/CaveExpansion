@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "caveexpansion:starsilver_bricks"
+  },
+  "result": "caveexpansion:starsilver_brick_stairs"
+}

@@ -33,13 +33,14 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook> {
     @Override
     public void render(SilkHook hook, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (hook.isClientRetracted() || !(hook.getOwner() instanceof Player player)) return;
+        boolean living = hook.isLivingHook();
         Vec3 toHand = handPosition(player, hook.hand(), partial).subtract(hook.getPosition(partial));
         Vec3 normal = toHand.normalize();
         var thread = buffers.getBuffer(RenderType.lines());
         var matrix = pose.last();
-        thread.vertex(matrix.pose(), 0, 0, 0).color(0xFFFBE9C8)
+        thread.vertex(matrix.pose(), 0, 0, 0).color(living ? 0xFFD9FF8E : 0xFFFBE9C8)
                 .normal(matrix.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
-        thread.vertex(matrix.pose(), (float) toHand.x, (float) toHand.y, (float) toHand.z).color(0xFFE3DBF4)
+        thread.vertex(matrix.pose(), (float) toHand.x, (float) toHand.y, (float) toHand.z).color(living ? 0xFF4BCA6A : 0xFFE3DBF4)
                 .normal(matrix.normal(), (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
 
         pose.pushPose();

@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Broodling extends Spider {
     private ForestBroodmother mother;
+    private Player intruder;
 
     public Broodling(EntityType<? extends Broodling> type, Level level) {
         super(type, level);
@@ -29,6 +30,11 @@ public final class Broodling extends Spider {
     void bind(ForestBroodmother owner, Vec3 at) {
         mother = owner;
         moveTo(at.x, at.y, at.z, owner.getYRot(), 0);
+    }
+
+    public void hatch(Player attacker, Vec3 at) {
+        intruder = attacker;
+        moveTo(at.x, at.y, at.z, attacker.getYRot(), 0);
     }
 
     @Override
@@ -50,14 +56,25 @@ public final class Broodling extends Spider {
     @Override
     public void tick() {
         if (!level().isClientSide) {
-            if (mother == null || !mother.isAlive() || mother.level() != level()
-                    || tickCount >= 400 || distanceToSqr(mother) > 30 * 30) {
-                discard();
-                return;
+            // 卵囊幼蛛独立追击破囊者，不占用巢母的召唤名额。
+            if (intruder != null) {
+                if (!intruder.isAlive() || intruder.level() != level() || tickCount >= 400
+                        || distanceToSqr(intruder) > 48 * 48) {
+                    discard();
+                    return;
+                }
+                var target = intruder.isCreative() || intruder.isSpectator() ? null : intruder;
+                if (getTarget() != target) setTarget(target);
+            } else {
+                if (mother == null || !mother.isAlive() || mother.level() != level()
+                        || tickCount >= 400 || distanceToSqr(mother) > 30 * 30) {
+                    discard();
+                    return;
+                }
+                var focus = mother.getTarget();
+                if (!(focus instanceof Player player) || !mother.opponent(player)) focus = null;
+                if (focus != getTarget()) setTarget(focus);
             }
-            var focus = mother.getTarget();
-            if (!(focus instanceof Player player) || !mother.opponent(player)) focus = null;
-            if (focus != getTarget()) setTarget(focus);
         }
         super.tick();
     }

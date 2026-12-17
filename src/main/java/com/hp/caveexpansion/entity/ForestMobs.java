@@ -49,6 +49,9 @@ public final class ForestMobs {
     public static final RegistryObject<EntityType<BoughMonkey>> BOUGH_MONKEY = TYPES.register("bough_monkey",
             () -> EntityType.Builder.of(BoughMonkey::new, MobCategory.CREATURE)
                     .sized(0.62F, 0.94F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":bough_monkey"));
+    public static final RegistryObject<EntityType<GloamOwl>> GLOAM_OWL = TYPES.register("gloam_owl",
+            () -> EntityType.Builder.of(GloamOwl::new, MobCategory.CREATURE)
+                    .sized(0.78F, 1.1F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":gloam_owl"));
     public static final RegistryObject<EntityType<MossAntlerDeer>> MOSS_ANTLER_DEER = TYPES.register("moss_antler_deer",
             () -> EntityType.Builder.of(MossAntlerDeer::new, MobCategory.CREATURE)
                     .sized(1.02F, 1.71F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":moss_antler_deer"));
@@ -120,7 +123,7 @@ public final class ForestMobs {
                     .sized(2.75F, 2.3F).clientTrackingRange(10).build(MOD_ID + ":starsilver_drake"));
     public static final RegistryObject<EntityType<SilkHook>> SILK_HOOK = TYPES.register("silk_hook",
             () -> EntityType.Builder.<SilkHook>of(SilkHook::new, MobCategory.MISC).noSave().noSummon()
-                    .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(1).build(MOD_ID + ":silk_hook"));
+                    .sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(1).build(MOD_ID + ":silk_hook"));
     public static final RegistryObject<EntityType<RotwoodPulse>> ROTWOOD_PULSE = TYPES.register("rotwood_pulse",
             () -> EntityType.Builder.<RotwoodPulse>of(RotwoodPulse::new, MobCategory.MISC).noSave().noSummon()
                     .sized(0.1F, 0.1F).clientTrackingRange(6).build(MOD_ID + ":rotwood_pulse"));
@@ -158,10 +161,14 @@ public final class ForestMobs {
             () -> new ClimbingGlovesItem(new Item.Properties().rarity(Rarity.RARE), 2));
     public static final RegistryObject<MosskinQuiverItem> QUIVER = MOB_ITEMS.register("mosskin_quiver",
             () -> new MosskinQuiverItem(new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_FEATHER = MOB_ITEMS.register("gloam_feather", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<GloamMantleItem> GLOAM_MANTLE = MOB_ITEMS.register("gloam_mantle", () -> new GloamMantleItem(new Item.Properties()));
     public static final RegistryObject<Item> TREANT_HEART = MOB_ITEMS.register("treant_heart",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<AetherweaveKnotItem> AETHERWEAVE_KNOT = MOB_ITEMS.register("aetherweave_knot",
             () -> new AetherweaveKnotItem(new Item.Properties()));
+    public static final RegistryObject<AetherAnchorItem> AETHER_ANCHOR = MOB_ITEMS.register("aether_anchor",
+            () -> new AetherAnchorItem(new Item.Properties()));
     public static final RegistryObject<Item> ROTWOOD_PLATE = MOB_ITEMS.register("rotwood_plate", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BROKEN_MANDIBLE = MOB_ITEMS.register("broken_mandible", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> VENOM_WEAVER_FANG = MOB_ITEMS.register("venom_weaver_fang", () -> new Item(new Item.Properties()));
@@ -176,7 +183,9 @@ public final class ForestMobs {
     public static final RegistryObject<Item> BROODMOTHER_SILK = MOB_ITEMS.register("broodmother_silk",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<SilkGrappleItem> SILK_GRAPPLE = MOB_ITEMS.register("silk_grapple",
-            () -> new SilkGrappleItem(new Item.Properties()));
+            () -> new SilkGrappleItem(new Item.Properties(), false));
+    public static final RegistryObject<SilkGrappleItem> LIVING_GRAPPLE = MOB_ITEMS.register("living_grapple",
+            () -> new SilkGrappleItem(new Item.Properties().rarity(Rarity.EPIC), true));
     public static final RegistryObject<ParasiticBowItem> PARASITIC_BOW = MOB_ITEMS.register("parasitic_bow",
             () -> new ParasiticBowItem(new Item.Properties()));
     public static final RegistryObject<MobBucketItem> LOACH_BUCKET = MOB_ITEMS.register("lantern_loach_bucket",
@@ -192,6 +201,7 @@ public final class ForestMobs {
         ForestSounds.EVENTS.register(bus);
         TYPES.register(bus);
         MOB_ITEMS.register("bough_monkey_spawn_egg", () -> new ForgeSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, new Item.Properties()));
+        MOB_ITEMS.register("gloam_owl_spawn_egg", () -> new ForgeSpawnEggItem(GLOAM_OWL, 0x183B46, 0xFFB841, new Item.Properties()));
         MOB_ITEMS.register("moss_antler_deer_spawn_egg", () -> new ForgeSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, new Item.Properties()));
         MOB_ITEMS.register("tuftail_spawn_egg", () -> new ForgeSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, new Item.Properties()));
         MOB_ITEMS.register("parasol_crab_spawn_egg", () -> new ForgeSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, new Item.Properties()));
@@ -213,6 +223,8 @@ public final class ForestMobs {
         MOB_ITEMS.register("lantern_treant_spawn_egg", () -> new ForgeSpawnEggItem(LANTERN_TREANT, 0x30474A, 0x58DFC1, new Item.Properties()));
         MOB_ITEMS.register(bus);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
+        MinecraftForge.EVENT_BUS.addListener(AetherAnchorItem::onBreakSpeed);
+        MinecraftForge.EVENT_BUS.addListener(SilkGrappleItem::onPlayerTick);
         ParasitismEffect.register(bus);
         ParryStun.register(bus);
         bus.addListener(ForestMobs::attributes);
@@ -249,6 +261,7 @@ public final class ForestMobs {
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(STAR_MOTH.get(), StarMoth.createAttributes().build());
+        event.put(GLOAM_OWL.get(), GloamOwl.createAttributes().build());
         event.put(BOUGH_MONKEY.get(), BoughMonkey.createAttributes().build());
         event.put(MOSS_ANTLER_DEER.get(), MossAntlerDeer.createAttributes().build());
         event.put(TUFTAIL.get(), Tuftail.createAttributes().build());
@@ -277,6 +290,8 @@ public final class ForestMobs {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StarMoth::canSpawn, REPLACE);
         event.register(BOUGH_MONKEY.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BoughMonkey::canSpawn, REPLACE);
+        event.register(GLOAM_OWL.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GloamOwl::canSpawn, REPLACE);
         event.register(MOSS_ANTLER_DEER.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MossAntlerDeer::canSpawn, REPLACE);
         event.register(TUFTAIL.get(), SpawnPlacements.Type.ON_GROUND,
@@ -313,18 +328,22 @@ public final class ForestMobs {
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(LOACH_BUCKET.get());
             event.accept(SILK_GRAPPLE.get());
+            event.accept(LIVING_GRAPPLE.get());
             event.accept(ECHO_DETECTOR.get());
             event.accept(CLIMBING_GLOVES.get());
             event.accept(BROODMOTHER_SILK_GLOVES.get());
             event.accept(QUIVER.get());
+            event.accept(GLOAM_MANTLE.get());
             event.accept(TREANT_HEART.get());
             event.accept(AETHERWEAVE_KNOT.get());
+            event.accept(AETHER_ANCHOR.get());
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(AMBER_STEW.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ANTLER_MOSS.get());
             event.accept(AMBER_FUNGUS.get());
             event.accept(MOTH_DUST.get());
+            event.accept(GLOAM_FEATHER.get());
             event.accept(ANGLER_SPIDER_SILK.get());
             event.accept(BROODMOTHER_SILK.get());
             event.accept(ECHO_MEMBRANE.get());

@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "caveexpansion:block/gloam_leaves"
-    }
+    "": [
+      { "model": "caveexpansion:block/gloam_leaves" },
+      { "model": "caveexpansion:block/gloam_leaves", "y": 90 },
+      { "model": "caveexpansion:block/gloam_leaves", "y": 180 },
+      { "model": "caveexpansion:block/gloam_leaves", "y": 270 },
+      { "model": "caveexpansion:block/gloam_leaves_b" },
+      { "model": "caveexpansion:block/gloam_leaves_b", "y": 90 },
+      { "model": "caveexpansion:block/gloam_leaves_b", "y": 180 },
+      { "model": "caveexpansion:block/gloam_leaves_b", "y": 270 }
+    ]
   }
 }

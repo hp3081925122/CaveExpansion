@@ -36,6 +36,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
             ENTITIES.register("life_essence_ore", () -> BlockEntityType.Builder.of(Core::new, LIFE_ORE.get()).build(null));
     private static final int RADIUS = 16;
     public static final int WARNING_RADIUS = RADIUS + 2;
+    private static final String WARNED = "CaveOwlWarned";
     private static final String ROOT = "CaveLifeRoot";
     private static final BlockPos[] SECTION_OFFSETS = sectionOffsets();
 
@@ -122,7 +123,17 @@ public final class LifeEssenceOre extends BaseEntityBlock {
             // 每棵树只判定一次，即使重载区块或继续吸收也不重抽。
             getPersistentData().remove(ROOT);
             setChanged();
-            if (level.random.nextInt(4) == 0) FallingCrown.breakTree(level, root);
+            // 有鸮预警时延后一轮再断树，区块重载后也不重新抽取概率。
+            if (getPersistentData().contains(WARNED)) {
+                getPersistentData().remove(WARNED);
+                FallingCrown.breakTree(level, root, null);
+            } else if (level.random.nextInt(4) == 0) {
+                FallingCrown.breakTree(level, root, () -> {
+                    getPersistentData().putLong(ROOT, root.asLong());
+                    getPersistentData().putBoolean(WARNED, true);
+                    setChanged();
+                });
+            }
         }
 
         private boolean witherLog(ServerLevel level, BlockPos pos) {

@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/spruce_planks",
-    "base": "minecraft:block/spruce_planks",
-    "frame": "minecraft:block/stripped_dark_oak_log",
+    "particle": "caveexpansion:block/gloam_planks",
+    "base": "caveexpansion:block/gloam_planks",
+    "frame": "caveexpansion:block/stripped_gloam_log",
     "band": "caveexpansion:block/gloam_log"
   },
   "elements": [

@@ -153,7 +153,7 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
             shield.z += 2.6F;
             shield.xRot -= 25.0F * DEG_TO_RAD;
             shield.yRot -= 59.0F * DEG_TO_RAD;
-            applyLocomotion(walk, breath, 0);
+            applyLocomotion(stride, amount, breath, 0);
             return;
         }
 
@@ -193,7 +193,7 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
             spear.zRot += (-16.0F * wind + 14.0F * strike) * DEG_TO_RAD;
 
             applySecondaryInertia(wind, strike, 1.0F);
-            applyLocomotion(walk, breath, blend);
+            applyLocomotion(stride, amount, breath, blend);
         } else if (state == THRUST) {
             float wind = meleeWind(t);
             float strike = meleeStrike(t);
@@ -229,7 +229,7 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
             spear.zRot += (10.0F * wind + 10.0F * strike) * DEG_TO_RAD;
 
             applySecondaryInertia(wind, strike * 1.12F, 1.0F);
-            applyLocomotion(walk, breath, blend);
+            applyLocomotion(stride, amount, breath, blend);
         } else if (state == THROW) {
             float aim = t < 9.0F ? quadOut(t / 9.0F) : t < 11.0F ? 1.0F - snapOut((t - 9.0F) / 2.0F) : 0.0F;
             float hurl = t < 9.0F ? 0.0F : t < 11.0F ? snapOut((t - 9.0F) / 2.0F)
@@ -276,7 +276,7 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
 
             applySecondaryInertia(aim, hurl, 1.0F);
             ribbon.zRot += 18.0F * draw * DEG_TO_RAD;
-            applyLocomotion(walk, breath, blend);
+            applyLocomotion(stride, amount, breath, blend);
         } else if (state == BLOCK || state == PARRY) {
             boolean parry = state == PARRY;
             float guard;
@@ -331,9 +331,9 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
             spear.zRot += (6.0F * guard + 10.0F * bash) * DEG_TO_RAD;
 
             applySecondaryInertia(0.0F, bash, -1.0F);
-            applyLocomotion(walk, breath, blend);
+            applyLocomotion(stride, amount, breath, blend);
         } else {
-            applyLocomotion(walk, breath, 0.0F);
+            applyLocomotion(stride, amount, breath, 0.0F);
         }
     }
 
@@ -351,19 +351,46 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
         ribbon.zRot += (22.0F * wind - 34.0F * strike) * DEG_TO_RAD;
     }
 
-    private void applyLocomotion(float walk, float breath, float combatBlend) {
+    private void applyLocomotion(float stride, float amount, float breath, float combatBlend) {
         float free = 1.0F - combatBlend;
-        body.y -= breath * 0.11F + Math.abs(walk) * 0.30F * free;
-        body.yRot += 0.06F * walk * free;
-        leftEar.zRot += breath * 0.045F;
-        rightEar.zRot -= breath * 0.045F;
-        plume.xRot += breath * 0.04F;
-        leftLeg.xRot += -walk * free;
-        rightLeg.xRot += walk * free;
-        tail.xRot += 0.15F * walk * free + 0.08F * breath;
-        sash.xRot -= 0.28F * Math.abs(walk) * free;
-        right.xRot += (-0.28F * walk + 0.03F * breath) * free;
-        left.xRot += (0.23F * walk - 0.03F * breath) * free;
-        ribbon.zRot += breath * 0.12F + walk * 0.26F * free;
+        float phase = stride * 0.82F;
+        float walk = Mth.cos(phase) * amount;
+        float gait = Math.min(1.0F, amount * 1.75F) * free;
+        float walkCos = Mth.cos(phase) * gait;
+        float walkSin = Mth.sin(phase) * gait;
+        float stepSink = (walkCos * walkCos - 0.30F * gait) * 0.62F;
+        float marchPitchDeg = 2.6F * gait + 1.4F * walkCos * walkCos;
+        float marchRoll = 2.0F * walkSin * DEG_TO_RAD;
+        float marchYaw = 0.10F * walk * free;
+        float stepPulse = Mth.sin(phase * 2.0F - 0.5F) * gait;
+
+        applyTorsoPitch(marchPitchDeg, stepSink, 0.0F);
+        body.y -= breath * 0.11F;
+        body.x += 11.0F * Mth.sin(marchRoll);
+        body.yRot += marchYaw;
+        body.zRot += marchRoll;
+
+        head.xRot -= 0.65F * marchPitchDeg * DEG_TO_RAD;
+        head.yRot -= 0.70F * marchYaw;
+        head.zRot -= 0.70F * marchRoll;
+
+        leftEar.zRot += breath * 0.045F + 0.08F * stepPulse;
+        rightEar.zRot -= breath * 0.045F + 0.08F * stepPulse;
+        plume.xRot += breath * 0.04F - 0.14F * stepPulse - 0.10F * gait;
+
+        float leftAir = Math.max(0.0F, -walkSin);
+        float rightAir = Math.max(0.0F, walkSin);
+        leftLeg.y += stepSink - 0.95F * leftAir * leftAir * (3.0F - 2.0F * leftAir);
+        rightLeg.y += stepSink - 0.95F * rightAir * rightAir * (3.0F - 2.0F * rightAir);
+        leftLeg.xRot += -1.05F * walk * free;
+        rightLeg.xRot += 1.05F * walk * free;
+
+        tail.xRot += 0.16F * stepPulse + 0.08F * breath;
+        tail.yRot += -0.22F * walkSin;
+        sash.xRot -= 0.14F * gait + 0.22F * Math.abs(walkSin);
+        sash.zRot += -0.10F * walkSin;
+        right.xRot += (-0.36F * walk + 0.03F * breath) * free;
+        left.xRot += (0.30F * walk - 0.03F * breath) * free;
+        ribbon.zRot += breath * 0.12F + walk * 0.32F * free;
     }
 }

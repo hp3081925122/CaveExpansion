@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "caveexpansion:block/starfruit_garland",
+    "tie": "caveexpansion:block/starfruit_garland"
+  },
+  "elements": [
+    {
+      "from": [7.5, 13, 6.75],
+      "to": [8.5, 15.25, 7.5],
+      "faces": {
+        "north": { "texture": "#tie", "uv": [12, 8, 13, 10] },
+        "south": { "texture": "#tie", "uv": [12, 8, 13, 10] },
+        "west": { "texture": "#tie", "uv": [13, 8, 14, 10] },
+        "east": { "texture": "#tie", "uv": [13, 8, 14, 10] }
+      }
+    },
+    {
+      "from": [7.5, 13, 8.5],
+      "to": [8.5, 15.25, 9.25],
+      "faces": {
+        "north": { "texture": "#tie", "uv": [13, 8, 14, 10] },
+        "south": { "texture": "#tie", "uv": [13, 8, 14, 10] },
+        "west": { "texture": "#tie", "uv": [14, 8, 15, 10] },
+        "east": { "texture": "#tie", "uv": [14, 8, 15, 10] }
+      }
+    },
+    {
+      "from": [7.5, 15.25, 6.75],
+      "to": [8.5, 16, 9.25],
+      "faces": {
+        "north": { "texture": "#tie", "uv": [12, 8, 13, 9] },
+        "south": { "texture": "#tie", "uv": [12, 8, 13, 9] },
+        "west": { "texture": "#tie", "uv": [12, 0, 15, 1] },
+        "east": { "texture": "#tie", "uv": [12, 0, 15, 1] },
+        "up": { "texture": "#tie", "uv": [12, 8, 13, 11] },
+        "down": { "texture": "#tie", "uv": [13, 8, 14, 11] }
+      }
+    }
+  ]
+}

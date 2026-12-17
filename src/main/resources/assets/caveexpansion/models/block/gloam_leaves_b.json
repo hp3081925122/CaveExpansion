@@ -1,0 +1,7 @@
+{
+  "parent": "caveexpansion:block/gloam_leaves",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "caveexpansion:block/gloam_leaves_b"
+  }
+}

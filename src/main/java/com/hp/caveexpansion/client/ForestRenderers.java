@@ -25,6 +25,8 @@ public final class ForestRenderers {
             new ResourceLocation(MOD_ID, "star_moth"), "main");
     static final ModelLayerLocation BOUGH_MONKEY = new ModelLayerLocation(
             new ResourceLocation(MOD_ID, "bough_monkey"), "main");
+    static final ModelLayerLocation GLOAM_OWL = new ModelLayerLocation(
+            new ResourceLocation(MOD_ID, "gloam_owl"), "main");
     static final ModelLayerLocation MOSS_ANTLER_DEER = new ModelLayerLocation(
             new ResourceLocation(MOD_ID, "moss_antler_deer"), "main");
     static final ModelLayerLocation TUFTAIL = new ModelLayerLocation(
@@ -64,13 +66,16 @@ public final class ForestRenderers {
 
     @SubscribeEvent
     public static void creativeFilters(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
+                ForestMobs.GLOAM_MANTLE.get(), GloamMantleRenderer::new));
         event.enqueueWork(() -> HpsCreativeTabFilters.register(new ResourceLocation(MOD_ID, "main"),
                 HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
-                HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
+                HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(),
+                        ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
-                        ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(),
+                        ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
-                        ForestMobs.AETHERWEAVE_KNOT.get())));
+                        ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get())));
     }
 
     @SubscribeEvent
@@ -97,6 +102,7 @@ public final class ForestRenderers {
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(STAR_MOTH, StarMothModel::layer);
         event.registerLayerDefinition(BOUGH_MONKEY, BoughMonkeyModel::layer);
+        event.registerLayerDefinition(GLOAM_OWL, GloamOwlModel::layer);
         event.registerLayerDefinition(MOSS_ANTLER_DEER, MossAntlerDeerModel::layer);
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
@@ -122,6 +128,7 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.FALLING_CROWN.get(), FallingCrownRenderer::new);
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
         event.registerEntityRenderer(ForestMobs.BOUGH_MONKEY.get(), BoughMonkeyRenderer::new);
+        event.registerEntityRenderer(ForestMobs.GLOAM_OWL.get(), GloamOwlRenderer::new);
         event.registerEntityRenderer(ForestMobs.MOSS_ANTLER_DEER.get(), MossAntlerDeerRenderer::new);
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);

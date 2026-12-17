@@ -1,16 +1,18 @@
 {
   "variants": {
-    "axis=y": {
-      "model": "caveexpansion:block/decayed_log"
-    },
-    "axis=x": {
-      "model": "caveexpansion:block/decayed_log",
-      "x": 90,
-      "y": 90
-    },
-    "axis=z": {
-      "model": "caveexpansion:block/decayed_log",
-      "x": 90
-    }
+    "axis=y": [
+      { "model": "caveexpansion:block/decayed_log" },
+      { "model": "caveexpansion:block/decayed_log", "y": 90 },
+      { "model": "caveexpansion:block/decayed_log", "y": 180 },
+      { "model": "caveexpansion:block/decayed_log", "y": 270 }
+    ],
+    "axis=x": [
+      { "model": "caveexpansion:block/decayed_log", "x": 90, "y": 90 },
+      { "model": "caveexpansion:block/decayed_log_rotated", "x": 90, "y": 90 }
+    ],
+    "axis=z": [
+      { "model": "caveexpansion:block/decayed_log", "x": 90 },
+      { "model": "caveexpansion:block/decayed_log_rotated", "x": 90 }
+    ]
   }
 }

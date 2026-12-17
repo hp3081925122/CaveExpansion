@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "PCP",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "caveexpansion:gloam_planks"
+    },
+    "S": {
+      "item": "caveexpansion:gloam_slab"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:gloam_barrel",
+    "count": 1
+  }
+}

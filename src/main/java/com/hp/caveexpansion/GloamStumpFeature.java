@@ -65,7 +65,7 @@ final class GloamStumpFeature extends FloorFeature {
                 for (int y = base.getY()-deck+1; y <= top; y++) {
                     if (entry && y > 0 && y <= 4) continue;
                     if (y == 0 && inside && x*x+z*z <= 2) plan.add(col,Blocks.MOSS_BLOCK);
-                    else if (y == 0 && entry) plan.add(col,Blocks.DARK_OAK_PLANKS);
+                    else if (y == 0 && entry) plan.add(col,GLOAM_PLANKS.get());
                     else plan.add(col.above(y),random.nextInt(4)==0 ? LOG.get() : DECAYED.get());
                 }
                 if (wall && !inside && !entry && random.nextInt(3)==0) plan.add(col.above(top+1),Blocks.MOSS_CARPET);
@@ -86,9 +86,9 @@ final class GloamStumpFeature extends FloorFeature {
             if (z > 7 && base.getY() >= previous) break;
             int path = z <= 5 ? deck : Math.max(previous-1,base.getY());
             if (base.getY() > path || path > previous || (path != base.getY() && z==10)) return false;
-            for (int y = base.getY()+1; y <= path; y++) plan.add(col.atY(y),Blocks.DARK_OAK_PLANKS);
+            for (int y = base.getY()+1; y <= path; y++) plan.add(col.atY(y),GLOAM_PLANKS.get());
             plan.add(col.atY(path+1),path < previous
-                    ? Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,front.getOpposite())
+                    ? GLOAM_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING,front.getOpposite())
                     : Blocks.CAVE_AIR.defaultBlockState());
             plan.add(col.atY(path+2),Blocks.CAVE_AIR);
             if (z >= 7 && path == base.getY() && previous == path) break;
@@ -113,14 +113,14 @@ final class GloamStumpFeature extends FloorFeature {
             var step = frame.at(u,1+i/2,v);
             if (i%2 == 0) {
                 Direction heading = i < 6 ? front.getOpposite() : i < 12 ? frame.side.getOpposite() : front;
-                plan.add(step,Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,heading));
+                plan.add(step,GLOAM_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING,heading));
             } else {
                 plan.add(step,CAP.get());
             }
             if (i >= 2) plan.add(step.below(),i%4==3 ? GILLS.get() : DECAYED.get());
         }
         for (int u = -2; u <= 2; u++) {
-            for (int v = 2; v <= 3; v++) plan.add(frame.at(u,9,v),Blocks.DARK_OAK_PLANKS);
+            for (int v = 2; v <= 3; v++) plan.add(frame.at(u,9,v),GLOAM_PLANKS.get());
         }
         BlockPos cache = frame.at(1,10,3);
         plan.add(cache,Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING,Direction.UP));

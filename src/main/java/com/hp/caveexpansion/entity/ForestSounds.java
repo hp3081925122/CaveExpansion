@@ -11,6 +11,9 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 final class ForestSounds {
     static final DeferredRegister<SoundEvent> EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
 
+    static final RegistryObject<SoundEvent> OWL_HOOT = sound("gloam_owl.hoot");
+    static final RegistryObject<SoundEvent> OWL_ALARM = sound("gloam_owl.alarm");
+    static final RegistryObject<SoundEvent> OWL_CALL = sound("gloam_owl.call");
     static final RegistryObject<SoundEvent> DRAKE_AWAKEN = sound("starsilver_drake.awaken");
     static final RegistryObject<SoundEvent> DRAKE_BITE_WINDUP = sound("starsilver_drake.bite_windup");
     static final RegistryObject<SoundEvent> DRAKE_BITE = sound("starsilver_drake.bite");

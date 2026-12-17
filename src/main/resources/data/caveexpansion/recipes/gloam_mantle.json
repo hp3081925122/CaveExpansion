@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SAS",
+    "FFF",
+    "FFF"
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:angler_spider_silk"
+    },
+    "A": {
+      "item": "caveexpansion:aether_amber_shard"
+    },
+    "F": {
+      "item": "caveexpansion:gloam_feather"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:gloam_mantle",
+    "count": 1
+  }
+}

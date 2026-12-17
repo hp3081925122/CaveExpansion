@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "L",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "L": {
+      "item": "caveexpansion:starfruit_lantern"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:starsilver_wall_lamp",
+    "count": 1
+  }
+}

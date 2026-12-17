@@ -1,5 +1,20 @@
 package com.hp.caveexpansion;
 
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.ToolAction;
+import net.minecraftforge.common.ToolActions;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import com.hp.caveexpansion.mixin.FireBlockAccess;
 import com.hp.caveexpansion.entity.BroodConfig;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodConfig;
@@ -26,6 +41,8 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.RootsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -34,6 +51,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -42,6 +60,7 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 @Mod(Caveexpansion.MOD_ID)
@@ -54,7 +73,37 @@ public final class Caveexpansion {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final RegistryObject<RotatedPillarBlock> LOG = BLOCKS.register("gloam_log",
-            () -> new RotatedPillarBlock(Properties.copy(Blocks.OAK_LOG)));
+            () -> new RotatedPillarBlock(Properties.copy(Blocks.OAK_LOG)) {
+                @Override
+                public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction action, boolean simulate) {
+                    if (action == ToolActions.AXE_STRIP && context.getItemInHand().canPerformAction(action)) {
+                        return STRIPPED_GLOAM_LOG.get().withPropertiesOf(state);
+                    }
+                    return super.getToolModifiedState(state, context, action, simulate);
+                }
+            });
+    public static final RegistryObject<Block> GLOAM_PLANKS = BLOCKS.register("gloam_planks",
+            () -> new Block(Properties.copy(Blocks.SPRUCE_PLANKS)));
+    public static final RegistryObject<RotatedPillarBlock> STRIPPED_GLOAM_LOG = BLOCKS.register("stripped_gloam_log",
+            () -> new RotatedPillarBlock(Properties.copy(Blocks.STRIPPED_SPRUCE_LOG)));
+    public static final RegistryObject<StairBlock> GLOAM_STAIRS = BLOCKS.register("gloam_stairs",
+            () -> new StairBlock(() -> GLOAM_PLANKS.get().defaultBlockState(), Properties.copy(Blocks.SPRUCE_STAIRS)));
+    public static final RegistryObject<SlabBlock> GLOAM_SLAB = BLOCKS.register("gloam_slab",
+            () -> new SlabBlock(Properties.copy(Blocks.SPRUCE_SLAB)));
+    public static final RegistryObject<FenceBlock> GLOAM_FENCE = BLOCKS.register("gloam_fence",
+            () -> new FenceBlock(Properties.copy(Blocks.SPRUCE_FENCE)));
+    public static final RegistryObject<FenceGateBlock> GLOAM_FENCE_GATE = BLOCKS.register("gloam_fence_gate",
+            () -> new FenceGateBlock(Properties.copy(Blocks.SPRUCE_FENCE_GATE), WoodType.SPRUCE));
+    public static final RegistryObject<DoorBlock> GLOAM_DOOR = BLOCKS.register("gloam_door",
+            () -> new DoorBlock(Properties.copy(Blocks.SPRUCE_DOOR), BlockSetType.SPRUCE));
+    public static final RegistryObject<TrapDoorBlock> GLOAM_TRAPDOOR = BLOCKS.register("gloam_trapdoor",
+            () -> new TrapDoorBlock(Properties.copy(Blocks.SPRUCE_TRAPDOOR), BlockSetType.SPRUCE));
+    public static final RegistryObject<Block> DECAYED_PLANKS = BLOCKS.register("decayed_planks",
+            () -> new Block(Properties.copy(Blocks.SPRUCE_PLANKS)));
+    private static final java.util.List<RegistryObject<? extends Block>> WOOD_SET = java.util.List.of(
+            GLOAM_PLANKS, STRIPPED_GLOAM_LOG, GLOAM_STAIRS, GLOAM_SLAB, GLOAM_FENCE, GLOAM_FENCE_GATE,
+            GLOAM_DOOR, GLOAM_TRAPDOOR, DECAYED_PLANKS);
+
     // 巨树冠远超原版树叶的支撑距离，使用常绿叶块，避免随机刻连锁检查。
     public static final RegistryObject<Block> LEAVES = BLOCKS.register("gloam_leaves",
             () -> new Block(Properties.of().strength(0.2F).sound(SoundType.AZALEA_LEAVES).noOcclusion()));
@@ -73,6 +122,41 @@ public final class Caveexpansion {
 
     public static final RegistryObject<Block> TIMBER_CRATE = BLOCKS.register("timber_crate",
             () -> new Block(Properties.copy(Blocks.OAK_PLANKS).strength(1.5F)));
+    static final RegistryObject<BroodSacBlock> BROOD_SAC = BLOCKS.register("brood_sac",
+            () -> new BroodSacBlock(Properties.of().sound(SoundType.SLIME_BLOCK).instabreak().noOcclusion()));
+    static final RegistryObject<StarsilverWallLampBlock> STARSILVER_WALL_LAMP = BLOCKS.register("starsilver_wall_lamp",
+            () -> new StarsilverWallLampBlock(Properties.of().strength(0.5F).sound(SoundType.LANTERN).noOcclusion().noCollission().lightLevel(state -> 15)));
+    public static final RegistryObject<BarrelBlock> GLOAM_BARREL = BLOCKS.register("gloam_barrel",
+            () -> new BarrelBlock(Properties.copy(Blocks.BARREL)));
+    static final RegistryObject<SilkRopeBlock> SILK_ROPE = BLOCKS.register("silk_rope",
+            () -> new SilkRopeBlock(Properties.of().noOcclusion().strength(0.4F).sound(SoundType.WOOL)));
+    static final RegistryObject<StarfruitGarlandBlock> STARFRUIT_GARLAND = BLOCKS.register("starfruit_garland",
+            () -> new StarfruitGarlandBlock(Properties.of().noCollission().noOcclusion().strength(0.3F).sound(SoundType.CAVE_VINES).lightLevel(state -> 12)));
+    public static final RegistryObject<LanternBlock> STARFRUIT_LANTERN = BLOCKS.register("starfruit_lantern",
+            () -> new LanternBlock(Properties.copy(Blocks.LANTERN).lightLevel(state -> 15)));
+    public static final RegistryObject<Block> STARSILVER_BRICKS = BLOCKS.register("starsilver_bricks",
+            () -> new Block(Properties.copy(Blocks.DEEPSLATE_BRICKS)));
+    public static final RegistryObject<StairBlock> STARSILVER_BRICK_STAIRS = BLOCKS.register("starsilver_brick_stairs",
+            () -> new StairBlock(() -> STARSILVER_BRICKS.get().defaultBlockState(), Properties.copy(Blocks.DEEPSLATE_BRICK_STAIRS)));
+    public static final RegistryObject<SlabBlock> STARSILVER_BRICK_SLAB = BLOCKS.register("starsilver_brick_slab",
+            () -> new SlabBlock(Properties.copy(Blocks.DEEPSLATE_BRICK_SLAB)));
+    public static final RegistryObject<WallBlock> STARSILVER_BRICK_WALL = BLOCKS.register("starsilver_brick_wall",
+            () -> new WallBlock(Properties.copy(Blocks.DEEPSLATE_BRICK_WALL)));
+    public static final RegistryObject<Block> CRACKED_STARSILVER_BRICKS = BLOCKS.register("cracked_starsilver_bricks",
+            () -> new Block(Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
+    public static final RegistryObject<Block> CHISELED_STARSILVER_BRICKS = BLOCKS.register("chiseled_starsilver_bricks",
+            () -> new Block(Properties.copy(Blocks.CHISELED_DEEPSLATE)));
+    public static final RegistryObject<Block> INSECT_NEST_WALL = BLOCKS.register("insect_nest_wall",
+            () -> new Block(Properties.copy(Blocks.BROWN_TERRACOTTA)));
+    public static final RegistryObject<Block> BROOD_CELLS = BLOCKS.register("brood_cells",
+            () -> new Block(Properties.copy(Blocks.HONEYCOMB_BLOCK)));
+    public static final RegistryObject<Block> SILK_COCOON = BLOCKS.register("silk_cocoon",
+            () -> new Block(Properties.copy(Blocks.WHITE_WOOL)));
+    private static final java.util.List<RegistryObject<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
+            STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
+            CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
+            INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);
+
     public static final RegistryObject<Block> STAR_TILE = BLOCKS.register("starlit_masonry",
             () -> new Block(Properties.copy(Blocks.TUFF).lightLevel(state -> 8)));
     public static final RegistryObject<RotatedPillarBlock> DECAYED = BLOCKS.register("decayed_log",
@@ -89,6 +173,9 @@ public final class Caveexpansion {
             () -> new RootsBlock(plant(11)));
     public static final RegistryObject<RootsBlock> FERN = BLOCKS.register("ember_fern",
             () -> new RootsBlock(plant(7)));
+    static final RegistryObject<TowerSeal> TOWER_SEAL = BLOCKS.register("tower_seal",
+            () -> new TowerSeal(Properties.copy(Blocks.BEDROCK)
+                    .pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(TowerSeal.LIT) ? 13 : 0)));
     static final RegistryObject<LifeEssenceOre> LIFE_ORE = BLOCKS.register("life_essence_ore",
             () -> new LifeEssenceOre(Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> 6)));
@@ -120,6 +207,15 @@ public final class Caveexpansion {
         ctx.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
 
         for (var block : BLOCKS.getEntries()) {
+            if (block.getId().equals(SILK_ROPE.getId())) {
+                ITEMS.register("silk_rope", () -> new SilkRopeBlock.RopeItem(SILK_ROPE.get(), new Item.Properties()));
+                continue;
+            }
+            if (block.getId().equals(GLOAM_DOOR.getId())) {
+                ITEMS.register("gloam_door", () -> new DoubleHighBlockItem(GLOAM_DOOR.get(), new Item.Properties()));
+                continue;
+            }
+            if (block.getId().equals(TOWER_SEAL.getId())) continue;
             if (block.getId().equals(CRYPT_VAULT.getId())) continue;
             var properties = new Item.Properties();
             if (block.getId().equals(FRUIT.getId())) properties.food(Foods.GLOW_BERRIES);
@@ -142,13 +238,25 @@ public final class Caveexpansion {
         ITEMS.register("life_essence", () -> new LifeEssenceItem(new Item.Properties()));
         ITEMS.register("structure_test_stick", () -> new StructureTestStick(new Item.Properties()));
 
+        // 旧存档的支柱方块和物品统一按暮青原木读取。
+        var oldPillar = new ResourceLocation(MOD_ID, "gloam_pillar");
+        MinecraftForge.EVENT_BUS.addListener((MissingMappingsEvent event) -> {
+            for (var mapping : event.getMappings(Registries.BLOCK, MOD_ID)) {
+                if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get());
+            }
+            for (var mapping : event.getMappings(Registries.ITEM, MOD_ID)) {
+                if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get().asItem());
+            }
+        });
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceOre.ENTITIES.register(bus);
+        TowerSeal.ENTITIES.register(bus);
         CryptVaultBlock.ENTITIES.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
         ForestCavern.register(bus);
+        GloamWoodProcessor.TYPES.register(bus);
         LanternWaystation.register(bus);
         MosslightVillage.register(bus);
         MosskinRing.register(bus);
@@ -183,11 +291,33 @@ public final class Caveexpansion {
         FEATURES.register("ore_outcrops", OreOutcropFeature::new);
         FEATURES.register(bus);
         bus.addListener(this::creativeTab);
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            // 对齐原版木板和去皮原木的燃烧参数，门与活板门不引火。
+            var fire = (FireBlockAccess) Blocks.FIRE;
+            fire.caveexpansion$setFlammable(STRIPPED_GLOAM_LOG.get(), 5, 5);
+            for (var wood : java.util.List.of(GLOAM_PLANKS, DECAYED_PLANKS, GLOAM_SLAB, GLOAM_STAIRS, GLOAM_FENCE, GLOAM_FENCE_GATE)) {
+                fire.caveexpansion$setFlammable(wood.get(), 5, 20);
+            }
+        }));
     }
 
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            WOOD_SET.forEach(block -> event.accept(block.get()));
+            STRUCTURE_DECOR.forEach(block -> event.accept(block.get()));
+        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(STARSILVER_WALL_LAMP.get());
+            event.accept(GLOAM_BARREL.get());
+            event.accept(STARFRUIT_LANTERN.get());
+            event.accept(STARFRUIT_GARLAND.get());
+            event.accept(SILK_ROPE.get());
+        } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             for (var block : BLOCKS.getEntries()) {
+                if (WOOD_SET.contains(block) || STRUCTURE_DECOR.contains(block)
+                        || block.getId().equals(STARSILVER_WALL_LAMP.getId()) || block.getId().equals(GLOAM_BARREL.getId())
+                        || block.getId().equals(STARFRUIT_LANTERN.getId()) || block.getId().equals(STARFRUIT_GARLAND.getId())
+                        || block.getId().equals(SILK_ROPE.getId())) continue;
+                if (block.getId().equals(TOWER_SEAL.getId())) continue;
                 if (!block.getId().equals(FRUIT.getId()) && !block.getId().equals(ENCHANTED_FRUIT.getId())
                         && !block.getId().equals(CRYPT_VAULT.getId())) event.accept(block.get());
             }

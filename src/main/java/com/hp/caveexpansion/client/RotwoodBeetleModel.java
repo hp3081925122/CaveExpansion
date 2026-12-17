@@ -13,6 +13,9 @@ import net.minecraft.util.Mth;
 
 final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
     private static final float RAD = Mth.DEG_TO_RAD;
+    private static final float[] LEG_ANGLES = {42.0F, 4.0F, -39.0F};
+    private static final float[] WALK_AMP = {11.5F, 10.0F, 11.5F};
+    private static final float[] WALK_LIFT = {19.0F, 17.5F, 18.5F};
     private final ModelPart root, body, collar, head;
     private final ModelPart[] parts;
     private final ModelPart[] jaws = new ModelPart[2], shells = new ModelPart[2], feelers = new ModelPart[2];
@@ -217,62 +220,90 @@ final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
         }
         float biteBlend = Math.min(1, wind + lunge + thud);
         walk *= 1 - 0.78F * biteBlend;
-        float breath = idle ? Mth.sin(age * Mth.PI / 30) * (1 - walk) * (1 - biteBlend) : 0;
+        float gait = Math.min(1.0F, walk);
+        float walkOnly = rush ? 0.0F : gait;
+        float stepPulse = Mth.sin(beat * 2.0F) * gait;
+        float sway = Mth.cos(beat) * gait;
+        float breath = idle ? Mth.sin(age * Mth.PI / 30) * (1 - gait) * (1 - biteBlend) : 0;
 
-        body.y += 2.1F * brace + 0.18F * tremor + (rush ? 1.15F + 0.55F * surge : 0)
+        body.y += 0.28F * walkOnly + 0.36F * stepPulse * (rush ? 0.0F : 1.0F)
+                + 2.1F * brace + 0.18F * tremor + (rush ? 1.15F + 0.55F * surge : 0)
                 - 1.3F * toss + 0.9F * plant - 0.8F * recoil + 1.75F * stun
                 + 1.35F * wind - 1.1F * lunge + 0.6F * thud;
-        body.z += 4.2F * brace + (rush ? Mth.lerp(1 - launch, 3.2F, -3.6F) : 0)
+        body.z += -0.25F * stepPulse * (rush ? 0.0F : 1.0F)
+                + 4.2F * brace + (rush ? Mth.lerp(1 - launch, 3.2F, -3.6F) : 0)
                 - 4.6F * toss + 1.4F * plant + 5.4F * recoil + 1.0F * stun
                 + 3.1F * wind - 5.2F * lunge;
-        body.yRot += (9 * wind - 8 * lunge + 4 * thud) * RAD;
-        body.zRot += (4 * wind - 5 * lunge + 3 * plant) * RAD;
-        body.xRot += (8.5F * brace + 0.9F * tremor + (rush ? 6.5F + 2.5F * surge : 0)
+        body.yRot += ((rush ? 2.8F : 2.2F) * sway + 9 * wind - 8 * lunge + 4 * thud) * RAD;
+        body.zRot += ((rush ? 2.4F : 1.8F) * sway + 4 * wind - 5 * lunge + 3 * plant) * RAD;
+        body.xRot += (1.2F * walkOnly + 1.3F * stepPulse * (rush ? 0.0F : 1.0F)
+                + 8.5F * brace + 0.9F * tremor + (rush ? 6.5F + 2.5F * surge : 0)
                 - 13.0F * toss + 3.5F * plant - 11.0F * recoil + 4.5F * stun
                 + 7.5F * wind - 11.5F * lunge + 2.0F * thud) * RAD;
-        if (rush) body.zRot += 2.2F * Mth.cos(beat) * RAD;
 
-        collar.xRot += (breath * 1.4F + chew * 4 + 10.0F * brace + 1.2F * tremor
+        collar.xRot += (0.9F * stepPulse * (rush ? 0.0F : 1.0F)
+                + breath * 1.4F + chew * 4 + 10.0F * brace + 1.2F * tremor
                 + (rush ? 7.0F - 1.8F * surge : 0) - 16.0F * toss + 4.0F * plant
                 - 8.0F * recoil + 7.0F * stun + 10.5F * wind - 14.0F * lunge + 2.5F * thud) * RAD;
 
         head.xRot = (idle ? Mth.clamp(pitch, -16, 16) * 0.45F * (1 - biteBlend)
+                - 0.8F * walkOnly - 1.0F * stepPulse
                 + 12.0F * wind - 19.0F * lunge + 3.0F * thud
                 : action == RotwoodBeetle.GNAW ? 5 + chew * 12
                 : 4.0F * brace - 1.0F * tremor + (rush ? -5.0F - 2.0F * surge : 0)
                 - 22.0F * toss + 5.0F * plant + 16.0F * stun - 42.0F * recoil) * RAD;
-        head.yRot = (idle ? Mth.clamp(yaw, -22, 22) * 0.6F * (1 - 0.5F * biteBlend)
-                : stun * Mth.sin(time * 1.25F) * 9) * RAD;
-        head.zRot = stun * Mth.cos(time * 0.9F) * 6 * RAD;
+        head.yRot = (idle ? Mth.clamp(yaw, -22, 22) * 0.6F * (1 - 0.5F * biteBlend) - 1.4F * sway
+                : rush ? -1.4F * sway : stun * Mth.sin(time * 1.25F) * 9) * RAD;
+        head.zRot = ((idle || rush) ? -0.9F * sway : stun * Mth.cos(time * 0.9F) * 6) * RAD;
 
         float heave = lunge + toss;
         for (int side = 0; side < 2; side++) {
             int s = side == 0 ? 1 : -1;
+            float walkJaw = walkOnly * (-2.5F + 2.8F * Mth.sin(beat * 2.0F + 0.5F)) * (1 - biteBlend);
             float jaw = action == RotwoodBeetle.GNAW ? -12 + 25 * chew
-                    : -28.0F * brace + 2.5F * tremor + (rush ? -18.0F + 4.0F * surge : 0)
+                    : walkJaw - 28.0F * brace + 2.5F * tremor + (rush ? -18.0F + 4.0F * surge : 0)
                     + 22.0F * toss - 4.0F * plant - (18.0F * stun + 2.0F * recoil)
                     - 30.0F * wind + 22.0F * lunge;
             jaws[side].yRot += s * jaw * RAD;
-            feelers[side].xRot += (7 * breath - 8 * chew - 48.0F * brace - (rush ? 58.0F : 0)
+            feelers[side].xRot += (7 * breath - 4.0F * walkOnly + 6.5F * Mth.sin(beat * 2.0F + side * 0.9F) * walkOnly
+                    - 8 * chew - 48.0F * brace - (rush ? 58.0F : 0)
                     - 46.0F * toss - 32.0F * stun - 30.0F * wind - 44.0F * lunge) * RAD;
-            feelers[side].yRot += s * breath * 4 * RAD;
-            feelers[side].zRot += s * (12.0F * brace + (rush ? 14.0F : 0) + 16.0F * toss
+            feelers[side].yRot += s * (breath * 4 + (rush ? 3.0F : 4.5F) * sway) * RAD;
+            feelers[side].zRot += s * (2.5F * walkOnly + 12.0F * brace + (rush ? 14.0F : 0) + 16.0F * toss
                     + 20.0F * stun + 10.0F * wind + 14.0F * lunge) * RAD;
             shells[side].yRot += s * (11 * wind + 7 * lunge + 15 * recoil + 10 * toss) * RAD;
-            shells[side].xRot += (-1.3F * breath + (9.5F * brace + 1.8F * Math.abs(tremor))
+            shells[side].xRot += (-1.3F * breath + 0.8F * Math.abs(stepPulse) * (rush ? 0.0F : 1.0F)
+                    + (9.5F * brace + 1.8F * Math.abs(tremor))
                     + (rush ? 8.0F + 2.5F * Math.abs(surge) : 0) + 13.0F * toss + 2.5F * plant
                     + 8.0F * stun + 14.0F * recoil + 5.0F * wind + 10.5F * lunge + 3.0F * thud) * RAD;
-            shells[side].zRot += (6.5F * brace + 1.2F * Math.abs(tremor) + (rush ? 5.5F : 0)
+            shells[side].zRot += (0.7F * Math.abs(stepPulse) * (rush ? 0.0F : 1.0F)
+                    + 6.5F * brace + 1.2F * Math.abs(tremor) + (rush ? 5.5F : 0)
                     + 8.5F * toss + 10.0F * stun + 6.0F * recoil + 3.5F * wind + 7.5F * lunge) * s * RAD;
 
-            // 同侧前后足与对侧中足交替支撑，扑掀时前足探爪、中后足蹬地推进。
+            // 交替三角步态配合非对称占空比与竖直径向分解：腾空期快速提膝前摆，支撑期沉稳抓地后蹬且无桶滚侧撇。
             for (int i = 0; i < 3; i++) {
                 int index = side * 3 + i;
-                float phase = beat + i * Mth.PI;
-                float lift = Math.max(0, Mth.sin(phase) * s) * walk;
+                float phi = beat + ((side + i) % 2 == 0 ? 0.0F : Mth.PI);
+                float quick = phi - 0.24F * Mth.cos(phi);
+                float swing = -Mth.cos(quick) * walk;
+                float air = Math.max(0.0F, Mth.sin(quick));
+                float lift = air * air * (3.0F - 2.0F * air) * gait;
+                float stance = Math.max(0.0F, -Mth.sin(quick)) * gait;
+
+                float bias = i == 2 ? -1.5F : 0.0F;
+                float yawRad = s * (LEG_ANGLES[i] + bias * gait + swing * WALK_AMP[i]) * RAD;
+                float elevRad = -s * (15.0F + lift * WALK_LIFT[i] - stance * 2.0F) * RAD;
+                float sy = Mth.sin(yawRad), cy = Mth.cos(yawRad);
+                float sz = Mth.sin(elevRad), cz = Mth.cos(elevRad);
+                float rx = (float) Math.atan2(sy * sz, cy);
+                float ry = (float) Math.asin(Mth.clamp(sy * cz, -1.0F, 1.0F));
+                float rz = (float) Math.atan2(sz, cy * cz);
+
+                float restY = s * LEG_ANGLES[i] * RAD;
+                float restZ = -15.0F * s * RAD;
                 float legForward = 0;
-                float legRoll = -10 * lift - 10 * stun;
-                float shinRoll = -6 * lift;
+                float legRoll = -10 * stun;
+                float shinRoll = lift * 13.5F - swing * 4.2F + stance * 2.0F;
                 if (i == 0) {
                     legForward = -18 * brace - 14 * wind + 18 * lunge + 20 * toss;
                     legRoll += -12 * brace - 9 * wind + 12 * lunge + 14 * toss - 5 * plant;
@@ -285,8 +316,9 @@ final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
                     legForward = 14 * brace + 8 * wind - 14 * lunge - 15 * toss;
                     legRoll += -7 * brace - 7 * wind - 10 * lunge - 11 * toss - 4 * (plant + thud);
                 }
-                legs[index].yRot += (Mth.cos(phase) * 15 * walk + s * legForward) * RAD;
-                legs[index].zRot += s * legRoll * RAD;
+                legs[index].xRot += rx * gait;
+                legs[index].yRot += (ry - restY) * gait + s * legForward * RAD;
+                legs[index].zRot += (rz - restZ) * gait + s * legRoll * RAD;
                 shins[index].zRot += s * shinRoll * RAD;
             }
         }

@@ -95,6 +95,7 @@ final class ForestLayout {
         HOMES("forest_homes", 11),
         RELICS("forest_relics", 13),
         REMAINS("forest_remains", 7),
+        TOWER("gloam_battle_tower", 10),
         PALACE("starsilver_palace", 22);
 
         final String id;

@@ -22,6 +22,7 @@ final class ForestFloorSpawner {
     static final int KEEP_DISTANCE_SQUARED = 64 * 64;
     private static final int TUFTAIL_LIMIT = 8;
     private static final int CRAB_LIMIT = 6;
+    private static final int OWL_LIMIT = 4;
     private static final int MONKEY_LIMIT = 7;
     private static final int DEER_LIMIT = 4;
 
@@ -50,14 +51,15 @@ final class ForestFloorSpawner {
         var nearby = player.getBoundingBox().inflate(72);
         int tuftails = TUFTAIL_LIMIT - level.getEntitiesOfClass(Tuftail.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
         int crabs = CRAB_LIMIT - level.getEntitiesOfClass(ParasolCrab.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
+        int owls = OWL_LIMIT - level.getEntitiesOfClass(GloamOwl.class, nearby, owl -> !owl.isTame()).size();
         int monkeys = MONKEY_LIMIT - level.getEntitiesOfClass(BoughMonkey.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
         int deer = DEER_LIMIT - level.getEntitiesOfClass(MossAntlerDeer.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
         boolean needFloor = tuftails > 0 || crabs > 0 || deer > 0;
-        if (!needFloor && monkeys <= 0) return 0;
+        if (!needFloor && monkeys <= 0 && owls <= 0) return 0;
         var random = level.getRandom();
         var cursor = new BlockPos.MutableBlockPos();
-        int[] born = new int[4];
-        boolean needCanopy = monkeys > 0;
+        int[] born = new int[5];
+        boolean needCanopy = monkeys > 0 || owls > 0;
         for (int attempt = 0; attempt < 6 && (needCanopy || needFloor); attempt++) {
             float angle = random.nextFloat() * Mth.TWO_PI;
             int radius = 29 + random.nextInt(19);
@@ -69,10 +71,11 @@ final class ForestFloorSpawner {
                 var perch = findSite(level, chunk, cursor, true);
                 if (perch != null) {
                     NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, perch,
-                            (type, pos, source) -> type == ForestMobs.BOUGH_MONKEY.get()
-                                    && born[2] < monkeys && level.isNaturalSpawningAllowed(pos),
-                            (mob, source) -> born[2]++);
-                    needCanopy = born[2] == 0;
+                            (type, pos, source) -> (type == ForestMobs.BOUGH_MONKEY.get() && born[2] < monkeys
+                                    || type == ForestMobs.GLOAM_OWL.get() && born[4] < owls)
+                                    && level.isNaturalSpawningAllowed(pos),
+                            (mob, source) -> born[mob instanceof GloamOwl ? 4 : 2]++);
+                    needCanopy = born[2] + born[4] == 0;
                 }
             }
             if (needFloor) {
@@ -87,10 +90,10 @@ final class ForestFloorSpawner {
                 needFloor = born[0] + born[1] + born[3] == 0;
             }
         }
-        int total = born[0] + born[1] + born[2] + born[3];
+        int total = born[0] + born[1] + born[2] + born[3] + born[4];
         if (total > 0) {
-            LOGGER.debug("Forest animal replenishment near {}: tuftails={}, crabs={}, monkeys={}, deer={}",
-                    player.blockPosition(), born[0], born[1], born[2], born[3]);
+            LOGGER.debug("Forest animal replenishment near {}: tuftails={}, crabs={}, monkeys={}, deer={}, owls={}",
+                    player.blockPosition(), born[0], born[1], born[2], born[3], born[4]);
         }
         return total;
     }

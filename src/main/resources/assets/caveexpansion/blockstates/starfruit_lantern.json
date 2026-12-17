@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "caveexpansion:block/starfruit_lantern"
+    },
+    "hanging=true": {
+      "model": "caveexpansion:block/starfruit_lantern_hanging"
+    }
+  }
+}

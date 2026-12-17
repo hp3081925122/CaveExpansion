@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "X": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "O": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "XOX",
+    "XXX"
+  ],
+  "result": {
+    "item": "caveexpansion:starsilver_bricks",
+    "count": 8
+  }
+}

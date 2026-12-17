@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.entity.GloamMantleItem;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
 import com.hp.caveexpansion.CaveNetwork;
@@ -42,6 +43,13 @@ public final class AmberEffects {
     private static final List<Flash> FLASHES = new ArrayList<>();
     private static final Vec3 X = new Vec3(1, 0, 0), Y = new Vec3(0, 1, 0), Z = new Vec3(0, 0, 1);
     private static boolean jumpDown;
+
+    static boolean spreadingMantle(Player player) {
+        if (!GloamMantleItem.airborne(player)) return false;
+        if (Minecraft.getInstance().player == player) return jumpDown && player.getDeltaMovement().y < 0;
+        double descent = player.yOld - player.getY();
+        return descent > 0.01 && descent < 0.16;
+    }
     private final Matrix4f pose;
     private final VertexConsumer out;
     private final Vec3 left, up;
@@ -125,7 +133,10 @@ public final class AmberEffects {
     public static void input(MovementInputUpdateEvent event) {
         // 在本刻执行普通跳跃之前记录按键边沿，服务端再独立检查装备和空中状态。
         Player player = event.getEntity();
-        boolean key = event.getInput().jumping && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
+        boolean pressed = event.getInput().jumping;
+        boolean mantle = pressed && GloamMantleItem.equipped(player);
+        boolean key = mantle || pressed && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
+        if (mantle) GloamMantleItem.glide(player);
         if (key != jumpDown) {
             jumpDown = key;
             CaveNetwork.sendToServer(new AmberMotion.Jump(key, !player.onGround()));

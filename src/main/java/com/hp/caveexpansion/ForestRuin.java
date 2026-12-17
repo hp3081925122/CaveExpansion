@@ -33,6 +33,7 @@ final class ForestRuin extends Structure {
         MUSHROOM_COTTAGE("mushroom_cottage", 5, 6, 11, SiteGroup.HOMES),
         LOGGING_CAMP("logging_camp", 8, 9, 10, SiteGroup.HOMES),
         FOREST_WATCHTOWER("forest_watchtower", 4, 4, 16, SiteGroup.HOMES),
+        GLOAM_BATTLE_TOWER("gloam_battle_tower", 10, 10, 55, SiteGroup.TOWER),
         TRAVELING_CARAVAN("traveling_caravan", 7, 6, 9, SiteGroup.HOMES),
         MOSSKIN_RANCH("mosskin_ranch", 11, 10, 11, SiteGroup.HOMES),
         ABANDONED_CAMP("abandoned_camp", 4, 5, 7, SiteGroup.REMAINS),

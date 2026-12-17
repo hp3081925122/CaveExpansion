@@ -14,6 +14,15 @@
     "caveexpansion:starvine_silver_block",
     "caveexpansion:starvine_silver_furnace",
     "caveexpansion:aether_amber_ore",
-    "caveexpansion:aether_amber_core"
+    "caveexpansion:aether_amber_core",
+    "caveexpansion:starfruit_lantern",
+    "caveexpansion:starsilver_bricks",
+    "caveexpansion:cracked_starsilver_bricks",
+    "caveexpansion:chiseled_starsilver_bricks",
+    "caveexpansion:insect_nest_wall",
+    "caveexpansion:starsilver_brick_stairs",
+    "caveexpansion:starsilver_brick_slab",
+    "caveexpansion:starsilver_brick_wall",
+    "caveexpansion:starsilver_wall_lamp"
   ]
 }

@@ -114,6 +114,8 @@ public final class VenomWeaver extends Monster {
 
     public static boolean canSpawn(EntityType<VenomWeaver> type, LevelAccessor level, MobSpawnType reason,
                                    BlockPos pos, RandomSource random) {
+        // 只将自然生成尝试减半，保留刷怪表中其他生物的抽取概率。
+        if (reason == MobSpawnType.NATURAL && random.nextBoolean()) return false;
         if (!VenomWeaverConfig.SPAWN.get() || level.getDifficulty() == Difficulty.PEACEFUL
                 || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.below(2))
                 || branchAbove(level, pos, 7) == null || !level.getBiome(pos).is(FOREST)
