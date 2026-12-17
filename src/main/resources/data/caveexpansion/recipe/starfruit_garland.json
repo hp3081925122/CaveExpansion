@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "FFF"
+  ],
+  "key": {
+    "R": "caveexpansion:silk_rope",
+    "F": "caveexpansion:starfruit"
+  },
+  "result": {
+    "id": "caveexpansion:starfruit_garland",
+    "count": 3
+  }
+}

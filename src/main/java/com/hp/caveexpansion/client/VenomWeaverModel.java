@@ -24,6 +24,9 @@ final class VenomWeaverModel extends EntityModel<VenomWeaverModel.State> {
     }
 
     private static final int[] SPREAD = {53, 20, -16, -49};
+    private static final float[] WALK_BIAS = {2.0F, 0.6F, -0.6F, -2.0F};
+    private static final float[] WALK_AMP = {10.2F, 9.0F, 9.0F, 10.0F};
+    private static final float[] WALK_LIFT = {20.5F, 19.0F, 19.0F, 20.0F};
     private final ModelPart body, sac, head, left, right;
     private final ModelPart[] legs = new ModelPart[8], shins = new ModelPart[8];
 
@@ -131,42 +134,74 @@ final class VenomWeaverModel extends EntityModel<VenomWeaverModel.State> {
 
         float coil = silkCoil + 1.35F * venomCoil;
         float spit = silkSpit + 1.45F * venomSpit;
+        float combatSuppress = Mth.clamp(coil + spit, 0, 1);
+        float walk = Math.min(1.0F, amount * 2.1F) * (1 - hang) * (1 - 0.75F * combatSuppress);
+        float strideBase = stride * 0.92F;
+        float pulse2 = Mth.sin(strideBase * 2.0F) * walk;
+        float sway = Mth.cos(strideBase) * walk;
+        float sacLag = Mth.sin(strideBase * 2.0F - 0.85F) * walk;
+        float sacSway = Mth.cos(strideBase - 0.70F) * walk;
 
-        body.zRot = Mth.PI * hang;
-        // 蓄压时后缩压腹，吐射瞬间整躯猛然前扑并带动腹囊急剧收缩挤压。
-        body.xRot += flip * (-10.0F * coil + 13.0F * spit) * DEG_TO_RAD;
-        body.y += flip * (0.9F * coil - 0.6F * spit);
-        body.z += 1.85F * coil - 2.65F * spit;
+        body.zRot = Mth.PI * hang + 2.0F * sway * DEG_TO_RAD;
+        // 行走时躯干微沉起伏并带捕食侧倾，蓄压后缩压腹，吐射瞬间猛然前扑。
+        body.xRot += flip * (1.5F * walk + 1.4F * pulse2 - 10.0F * coil + 13.0F * spit) * DEG_TO_RAD;
+        body.yRot += 2.5F * sway * DEG_TO_RAD;
+        body.y += flip * (0.35F * walk + 0.45F * pulse2 + 0.9F * coil - 0.6F * spit);
+        body.z += -0.35F * pulse2 + 1.85F * coil - 2.65F * spit;
 
-        head.xRot = flip * (Mth.clamp(pitch, -22, 35) * DEG_TO_RAD + (-15.0F * coil + 18.0F * spit) * DEG_TO_RAD);
-        head.yRot = flip * (Mth.clamp(yaw, -25, 25) * DEG_TO_RAD + 2.5F * churn * DEG_TO_RAD);
+        head.xRot = flip * (Mth.clamp(pitch, -22, 35) - 1.2F * walk - 1.1F * pulse2 - 15.0F * coil + 18.0F * spit) * DEG_TO_RAD;
+        head.yRot = flip * (Mth.clamp(yaw, -25, 25) - 1.7F * sway + 2.5F * churn) * DEG_TO_RAD;
+        head.zRot = -1.2F * sway * DEG_TO_RAD;
         head.z += 0.9F * coil - 1.35F * spit;
 
         float jawSpread = (36.0F * silkCoil - 14.0F * silkSpit + 48.0F * venomCoil - 20.0F * venomSpit + 4.0F * churn) * DEG_TO_RAD;
-        left.zRot -= jawSpread + 0.045F * breath;
-        right.zRot += jawSpread + 0.045F * breath;
-        left.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD;
-        right.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD;
+        float walkJaw = (2.8F * walk + 3.0F * Mth.sin(strideBase * 2.0F + 0.6F) * walk) * DEG_TO_RAD;
+        float walkJawPitch = 2.4F * Mth.sin(strideBase + 0.4F) * walk * DEG_TO_RAD;
+        left.zRot -= jawSpread + walkJaw + 0.045F * breath * (1 - walk);
+        right.zRot += jawSpread + walkJaw + 0.045F * breath * (1 - walk);
+        left.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD + walkJawPitch;
+        right.xRot += (-14.0F * coil + 18.0F * spit) * DEG_TO_RAD - walkJawPitch;
 
-        sac.xRot += 0.035F * breath + (14.0F * silkCoil - 10.0F * silkSpit + 24.0F * venomCoil - 22.0F * venomSpit + 3.5F * churn) * DEG_TO_RAD;
-        float sacPulse = 0.025F * breath + 0.11F * silkCoil - 0.10F * silkSpit + 0.25F * venomCoil + 0.04F * churn - 0.16F * venomSpit;
+        sac.xRot += 0.035F * breath * (1 - walk)
+                + (2.2F * walk + 4.2F * sacLag + 14.0F * silkCoil - 10.0F * silkSpit + 24.0F * venomCoil - 22.0F * venomSpit + 3.5F * churn) * DEG_TO_RAD;
+        sac.yRot = -3.4F * sacSway * DEG_TO_RAD;
+        sac.zRot = -1.8F * sacSway * DEG_TO_RAD;
+        float sacPulse = 0.025F * breath * (1 - walk) + 0.024F * sacLag
+                + 0.11F * silkCoil - 0.10F * silkSpit + 0.25F * venomCoil + 0.04F * churn - 0.16F * venomSpit;
         sac.xScale = sac.yScale = 1 + sacPulse;
         sac.zScale = 1 + 0.55F * sacPulse;
 
-        float combatSuppress = Mth.clamp(coil + spit, 0, 1);
         for (int i = 0; i < 8; i++) {
             int side = i % 2 == 0 ? 1 : -1;
             int pair = i / 2;
-            float beat = stride * 1.5F + (pair + i) % 2 * Mth.PI;
-            float walkAmt = amount * (1 - hang) * (1 - 0.7F * combatSuppress);
-            float lift = Math.max(0, Mth.sin(beat)) * walkAmt;
+            // 四对步足行波相位与非对称占空比：空中快速提膝前摆，落地沉稳抓地后蹬。
+            float phi = strideBase - pair * 1.55F + (side > 0 ? 0.0F : Mth.PI);
+            float quick = phi - 0.26F * Mth.cos(phi);
+            float swing = -Mth.cos(quick) * walk;
+            float air = Math.max(0.0F, Mth.sin(quick));
+            float lift = air * air * (3.0F - 2.0F * air) * walk;
+            float stance = Math.max(0.0F, -Mth.sin(quick)) * walk;
 
-            // 前两对步足在蓄力时高举张开、吐射时向前猛扑；后两对步足同步屈膝蹬撑缓冲后坐力。
+            // 先绕竖直轴偏航、再在步足自身竖直径向平面内抬升，精确分解为 ZYX 欧拉角以消除桶滚穿模。
+            float yawRad = side * (SPREAD[pair] + WALK_BIAS[pair] * walk + swing * WALK_AMP[pair]) * DEG_TO_RAD;
+            float elevRad = -side * (21.0F + lift * WALK_LIFT[pair] - stance * 2.2F) * DEG_TO_RAD;
+            float sy = Mth.sin(yawRad), cy = Mth.cos(yawRad);
+            float sz = Mth.sin(elevRad), cz = Mth.cos(elevRad);
+            float rx = (float) Math.atan2(sy * sz, cy);
+            float ry = (float) Math.asin(Mth.clamp(sy * cz, -1.0F, 1.0F));
+            float rz = (float) Math.atan2(sz, cy * cz);
+
+            float restY = side * SPREAD[pair] * DEG_TO_RAD;
+            float restZ = -26.0F * side * DEG_TO_RAD;
             float foreWeight = pair == 0 ? 1.0F : pair == 1 ? 0.55F : -0.35F;
-            legs[i].yRot += Mth.cos(beat) * walkAmt * 0.36F
+
+            legs[i].xRot += rx * walk;
+            legs[i].yRot += (ry - restY) * walk
                     + side * (22.0F * coil * foreWeight - 18.0F * spit * foreWeight) * DEG_TO_RAD;
-            legs[i].zRot -= side * (lift * 0.34F + (24.0F * coil * Math.max(0.2F, foreWeight) - 16.0F * spit * foreWeight) * DEG_TO_RAD);
-            shins[i].zRot += side * (0.42F * lift + (30.0F * coil * Math.max(0.25F, foreWeight) - 22.0F * spit * foreWeight) * DEG_TO_RAD);
+            legs[i].zRot += (rz - restZ) * walk
+                    - side * (24.0F * coil * Math.max(0.2F, foreWeight) - 16.0F * spit * foreWeight) * DEG_TO_RAD;
+            shins[i].zRot += side * ((lift * 11.5F - swing * 6.0F + stance * 2.5F - 3.0F * walk)
+                    + (30.0F * coil * Math.max(0.25F, foreWeight) - 22.0F * spit * foreWeight)) * DEG_TO_RAD;
         }
     }
 }

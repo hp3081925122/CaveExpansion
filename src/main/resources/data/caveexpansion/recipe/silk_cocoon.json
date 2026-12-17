@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "X": "minecraft:string",
+    "O": "caveexpansion:angler_spider_silk"
+  },
+  "pattern": [
+    " X ",
+    "XOX",
+    " X "
+  ],
+  "result": {
+    "id": "caveexpansion:silk_cocoon",
+    "count": 1
+  }
+}

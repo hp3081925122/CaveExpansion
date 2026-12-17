@@ -1,4 +1,22 @@
 {
+  "entity.gloam_owl.hoot": {
+    "subtitle": "subtitles.caveexpansion.entity.gloam_owl.hoot",
+    "sounds": [
+      "caveexpansion:entity/gloam_owl/hoot"
+    ]
+  },
+  "entity.gloam_owl.alarm": {
+    "subtitle": "subtitles.caveexpansion.entity.gloam_owl.alarm",
+    "sounds": [
+      "caveexpansion:entity/gloam_owl/alarm"
+    ]
+  },
+  "entity.gloam_owl.call": {
+    "subtitle": "subtitles.caveexpansion.entity.gloam_owl.call",
+    "sounds": [
+      "caveexpansion:entity/gloam_owl/call"
+    ]
+  },
   "entity.starsilver_drake.awaken": {
     "subtitle": "subtitles.caveexpansion.entity.starsilver_drake.awaken",
     "sounds": [

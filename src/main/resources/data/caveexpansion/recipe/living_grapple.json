@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "caveexpansion:broodmother_silk",
+    "I": "caveexpansion:starvine_silver_ingot",
+    "G": "caveexpansion:silk_grapple",
+    "S": "caveexpansion:angler_spider_silk",
+    "L": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "caveexpansion:life_essence",
+      "components": {
+        "caveexpansion:vitality": 100.0
+      }
+    }
+  },
+  "pattern": [
+    "BIB",
+    "IGI",
+    "SLS"
+  ],
+  "result": {
+    "id": "caveexpansion:living_grapple",
+    "count": 1
+  }
+}

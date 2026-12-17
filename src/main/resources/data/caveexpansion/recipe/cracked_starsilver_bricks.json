@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": "caveexpansion:starsilver_bricks",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "result": {
+    "id": "caveexpansion:cracked_starsilver_bricks",
+    "count": 1
+  }
+}

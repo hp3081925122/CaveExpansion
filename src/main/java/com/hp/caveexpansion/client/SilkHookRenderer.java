@@ -28,6 +28,7 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook, SilkHookRenderer.S
         boolean visible;
         Vec3 toHand = Vec3.ZERO;
         float lineWidth = 1.0F;
+        boolean living;
     }
 
     SilkHookRenderer(EntityRendererProvider.Context context) {
@@ -53,6 +54,7 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook, SilkHookRenderer.S
             return;
         }
         state.visible = true;
+        state.living = hook.isLivingHook();
         state.toHand = handPosition(player, hook.hand(), partial).subtract(hook.getPosition(partial));
         state.lineWidth = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
     }
@@ -69,10 +71,11 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook, SilkHookRenderer.S
         float ty = (float) toHand.y;
         float tz = (float) toHand.z;
         float lineWidth = state.lineWidth;
+        boolean living = state.living;
         collector.submitCustomGeometry(pose, RenderTypes.lines(), (matrix, thread) -> {
-            thread.addVertex(matrix, 0, 0, 0).setColor(0xFFFBE9C8)
+            thread.addVertex(matrix, 0, 0, 0).setColor(living ? 0xFFD9FF8E : 0xFFFBE9C8)
                     .setNormal(matrix, nx, ny, nz).setLineWidth(lineWidth);
-            thread.addVertex(matrix, tx, ty, tz).setColor(0xFFE3DBF4)
+            thread.addVertex(matrix, tx, ty, tz).setColor(living ? 0xFF4BCA6A : 0xFFE3DBF4)
                     .setNormal(matrix, nx, ny, nz).setLineWidth(lineWidth);
         });
 

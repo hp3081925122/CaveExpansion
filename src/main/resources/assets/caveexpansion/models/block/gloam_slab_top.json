@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "caveexpansion:block/gloam_planks",
+    "side": "caveexpansion:block/gloam_planks",
+    "top": "caveexpansion:block/gloam_planks"
+  }
+}

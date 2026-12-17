@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "caveexpansion:block/starsilver_brick_slab"
+    },
+    "type=double": {
+      "model": "caveexpansion:block/starsilver_bricks"
+    },
+    "type=top": {
+      "model": "caveexpansion:block/starsilver_brick_slab_top"
+    }
+  }
+}

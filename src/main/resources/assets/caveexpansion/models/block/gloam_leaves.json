@@ -1,7 +1,21 @@
 {
   "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:cutout",
   "textures": {
     "all": "caveexpansion:block/gloam_leaves"
   },
-  "render_type": "minecraft:cutout"
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "up":    { "texture": "#all", "cullface": "up" },
+        "down":  { "texture": "#all", "cullface": "down", "rotation": 180 },
+        "north": { "texture": "#all", "cullface": "north" },
+        "east":  { "texture": "#all", "cullface": "east", "rotation": 90 },
+        "south": { "texture": "#all", "cullface": "south", "rotation": 180 },
+        "west":  { "texture": "#all", "cullface": "west", "rotation": 270 }
+      }
+    }
+  ]
 }

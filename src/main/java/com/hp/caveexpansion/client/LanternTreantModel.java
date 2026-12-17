@@ -180,7 +180,10 @@ final class LanternTreantModel extends EntityModel<LanternTreantModel.State> {
         float breath = Mth.sin(age * Mth.PI / 28);
         float sleep = action == LanternTreant.DORMANT ? 1 : action == LanternTreant.WAKING ? 1 - ease(t / 22) : 0;
         breath *= 1 - 0.8F * sleep;
-        float walk = action == LanternTreant.IDLE ? Mth.sin(stride * 0.55F) * Math.min(1, amount * 1.65F) : 0;
+        float walkAmt = action == LanternTreant.IDLE ? Math.min(1.0F, amount * 1.75F) : 0.0F;
+        float walkPhase = stride * 0.55F;
+        float walk = Mth.sin(walkPhase) * walkAmt;
+        float walkCos = Mth.cos(walkPhase) * walkAmt;
 
         float lift = 0, strike = 0, hookCoil = 0, hookShoot = 0, hookYank = 0, rooted = 0, stun = 0;
         switch (action) {
@@ -212,18 +215,24 @@ final class LanternTreantModel extends EntityModel<LanternTreantModel.State> {
         float hipDrop = 0.9F * lift + 2.5F * strike + 1.2F * hookCoil + 1.8F * hookShoot + 1.4F * hookYank
                 + 2.5F * rooted + 2.0F * stun + 2.4F * sleep;
         float hipZ = 0.8F * lift - 2.4F * strike + 1.1F * hookCoil - 2.3F * hookShoot + 1.5F * hookYank;
+        // 双腿大跨步分叉时沉胯下压（+Y），单腿直立越顶时微抬（-Y），树干与支撑腿同步沉降避免腰胯脱节。
+        float stepSink = (walk * walk - 0.25F * walkAmt) * 1.30F;
+        float trunkWalkYaw = 5.2F * walk;
+        float trunkWalkRoll = 2.8F * walkCos;
 
-        trunk.xRot = (3 + breath * 1.3F - 18 * lift + 48 * strike - 14 * hookCoil + 19 * hookShoot - 11 * hookYank
+        trunk.xRot = (3 + breath * 1.3F * (1 - 0.5F * walkAmt) + 2.2F * walkAmt + 1.6F * walk * walk
+                - 18 * lift + 48 * strike - 14 * hookCoil + 19 * hookShoot - 11 * hookYank
                 + 9 * rooted + 24 * stun + 10 * sleep) * DEG;
-        trunk.yRot = (4 * walk - 5 * lift + 4 * strike) * DEG;
-        trunk.zRot = (4 * stun - 2.5F * lift + 2.0F * strike) * DEG;
-        // 树干与双腿共用 y=10 髋线，沉胯时一同下移（+Y）以保证根部与双腿严密咬合。
-        trunk.y += 0.34F * breath + hipDrop - Math.abs(walk) * 0.65F;
+        trunk.yRot = (trunkWalkYaw - 5 * lift + 4 * strike) * DEG;
+        trunk.zRot = (trunkWalkRoll + 4 * stun - 2.5F * lift + 2.0F * strike) * DEG;
+        trunk.y += 0.34F * breath * (1 - 0.4F * walkAmt) + hipDrop + stepSink;
         trunk.z += hipZ;
 
-        head.xRot = (-4 + breath * 1.6F + 8 * lift - 24 * strike + 7 * hookCoil - 14 * hookShoot + 6 * hookYank
+        head.xRot = (-4 + breath * 1.6F * (1 - 0.5F * walkAmt) - 1.4F * walkAmt - 0.8F * walk * walk
+                + 8 * lift - 24 * strike + 7 * hookCoil - 14 * hookShoot + 6 * hookYank
                 - 15 * rooted + 15 * stun + 21 * sleep) * DEG;
-        head.yRot = -trunk.yRot;
+        head.yRot = -0.82F * trunk.yRot;
+        head.zRot = -0.55F * trunkWalkRoll * DEG;
         if (action == LanternTreant.IDLE) {
             head.yRot += Mth.clamp(yaw, -27, 27) * DEG;
             head.xRot += Mth.clamp(pitch, -15, 16) * DEG * 0.65F;
@@ -232,10 +241,11 @@ final class LanternTreantModel extends EntityModel<LanternTreantModel.State> {
         float sway = Mth.sin(age * Mth.PI / 14);
         float lanternBounce = strike > 0 && t >= LanternTreant.IMPACT
                 ? Mth.sin((t - LanternTreant.IMPACT) * 1.35F) * 10 * strike : 0;
-        lantern.xRot = (6 * sway + 18 * lift - 38 * strike + lanternBounce + 14 * hookCoil - 24 * hookShoot + 12 * hookYank + 10 * rooted) * DEG;
-        lantern.zRot = (31 + 5 * sway + 9 * walk + 8 * strike) * DEG;
-        beard.xRot = (-9 + 4 * breath + 10 * lift - 18 * strike + 8 * hookCoil - 22 * hookShoot + 10 * hookYank) * DEG;
-        beard.zRot = 2 * walk * DEG;
+        lantern.xRot = (6 * sway * (1 - 0.35F * walkAmt) - 7.5F * walkCos - 3.5F * walkAmt
+                + 18 * lift - 38 * strike + lanternBounce + 14 * hookCoil - 24 * hookShoot + 12 * hookYank + 10 * rooted) * DEG;
+        lantern.zRot = (31 + 5 * sway * (1 - 0.3F * walkAmt) + 11.0F * walk - 5.5F * walkCos + 8 * strike) * DEG;
+        beard.xRot = (-9 + 4 * breath + 3.0F * walk * walk + 10 * lift - 18 * strike + 8 * hookCoil - 22 * hookShoot + 10 * hookYank) * DEG;
+        beard.zRot = 2.8F * walk * DEG;
 
         float chestOpen = hookCoil + hookShoot + 0.45F * hookYank;
         float pulse = Math.max(0, Mth.cos((t - 22) * Mth.PI / 5));
@@ -245,25 +255,27 @@ final class LanternTreantModel extends EntityModel<LanternTreantModel.State> {
 
         for (int i = 0; i < 2; i++) {
             int s = i == 0 ? 1 : -1;
+            float swingAir = Math.max(0.0F, -s * walkCos);
+            float footLift = swingAir * swingAir * (3.0F - 2.0F * swingAir) * 2.35F;
             // 重砸略带左右先后错位，钩藤蓄力与射出时双臂外张敞开胸腔甲片、回收时后拽。
-            arms[i].xRot = (4 - s * walk * 26 + 2 * breath - (145 - 4 * s) * lift - (84 + 3 * s) * strike
+            arms[i].xRot = (4 - s * walk * 27 + 2.0F * walkAmt + 2 * breath - (145 - 4 * s) * lift - (84 + 3 * s) * strike
                     - 42 * hookCoil - 78 * hookShoot - 28 * hookYank - 7 * rooted - 14 * stun) * DEG;
-            arms[i].yRot = s * (-8 * lift + 10 * strike - 22 * hookCoil - 14 * hookShoot - 14 * hookYank) * DEG;
-            arms[i].zRot = s * (-9 - 3 * breath + 36 * lift + 6 * strike - 28 * hookCoil - 14 * hookShoot
+            arms[i].yRot = s * (-3.5F * walk - 8 * lift + 10 * strike - 22 * hookCoil - 14 * hookShoot - 14 * hookYank) * DEG;
+            arms[i].zRot = s * (-9 - 3 * breath - 2.2F * swingAir + 36 * lift + 6 * strike - 28 * hookCoil - 14 * hookShoot
                     - 20 * hookYank - 11 * rooted + 8 * stun) * DEG;
-            fists[i].xRot = (-15 + 5 * s * walk - 22 * lift + 14 * strike - 18 * hookCoil - 12 * hookShoot
+            fists[i].xRot = (-15 + 6.5F * s * walk - 4.0F * Math.max(0.0F, s * walk) - 22 * lift + 14 * strike - 18 * hookCoil - 12 * hookShoot
                     - 26 * hookYank + 6 * rooted) * DEG;
             fists[i].zRot = s * (7 + 12 * hookShoot - 10 * rooted) * DEG;
 
-            // 攻击时双腿一前一后弓步屈膝沉胯，脚掌反向找平紧贴地面。
+            // 前摆腾空期平滑提足并微垂树趾，支撑期脚掌反向找平紧咬地面。
             float stepPitch = s * (12 * lift - 20 * strike - 10 * hookCoil + 16 * hookShoot - 14 * hookYank);
-            legs[i].xRot = (s * walk * 24 + stepPitch - 5 * rooted - 8 * stun) * DEG;
+            legs[i].xRot = (s * walk * 25 + stepPitch - 5 * rooted - 8 * stun) * DEG;
             legs[i].yRot = -s * (5 + 4 * strike + 4 * hookShoot + 5 * rooted) * DEG;
-            legs[i].zRot = -s * (4 * strike + 6 * (hookCoil + hookShoot)) * DEG;
-            feet[i].xRot = (-s * walk * 12 - stepPitch + 5 * rooted + 8 * stun) * DEG;
+            legs[i].zRot = (-0.35F * trunkWalkRoll - s * (4 * strike + 6 * (hookCoil + hookShoot))) * DEG;
+            feet[i].xRot = (-s * walk * 13.5F + 9.5F * swingAir - stepPitch + 5 * rooted + 8 * stun) * DEG;
             feet[i].zRot = -legs[i].zRot;
-            legs[i].y += hipDrop - Math.max(0, s * walk) * 1.9F;
-            legs[i].z += hipZ - s * (0.9F * lift - 1.6F * strike + 1.2F * hookShoot - 1.1F * hookYank);
+            legs[i].y += hipDrop + stepSink - footLift;
+            legs[i].z += hipZ - s * walk * 0.45F - s * (0.9F * lift - 1.6F * strike + 1.2F * hookShoot - 1.1F * hookYank);
 
             plates[i].yRot = s * (3 - 43 * rooted - 38 * hookCoil - 42 * hookShoot - 20 * hookYank - 12 * stun) * DEG;
             plates[i].zRot = -s * (4 + 11 * rooted + 8 * chestOpen) * DEG;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "caveexpansion:block/tower_seal_on"
+    },
+    "lit=false": {
+      "model": "caveexpansion:block/tower_seal"
+    }
+  }
+}

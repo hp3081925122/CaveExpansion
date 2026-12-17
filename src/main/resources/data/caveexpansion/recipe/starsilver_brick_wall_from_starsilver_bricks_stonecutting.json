@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "caveexpansion:starsilver_bricks",
+  "result": {
+    "id": "caveexpansion:starsilver_brick_wall"
+  }
+}

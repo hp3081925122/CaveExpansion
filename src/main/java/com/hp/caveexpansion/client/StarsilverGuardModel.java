@@ -87,8 +87,10 @@ final class StarsilverGuardModel extends EntityModel<StarsilverGuardModel.State>
         float age = state.ageInTicks;
         float yaw = state.yRot;
         float pitch = state.xRot;
-        float walk = Mth.cos(stride * 0.62F) * amount;
+        float phase = stride * 0.62F;
+        float walk = Mth.cos(phase) * amount;
         float idle = Mth.sin(age * 0.07F);
+        float idleCos = Mth.cos(age * 0.07F);
         float ready = state.aggressive ? 0.35F : 0;
 
         float strike = state.strikeTime;
@@ -111,31 +113,47 @@ final class StarsilverGuardModel extends EntityModel<StarsilverGuardModel.State>
             }
         }
         float strikeBlend = Math.min(1, wind + smash);
+        float free = 1.0F - strikeBlend;
+        float gait = Math.min(1.0F, amount * 1.65F) * free;
+        float walkSin = Mth.sin(phase) * gait;
+        float walkCos = Mth.cos(phase) * gait;
+        float patrolSink = (walkCos * walkCos - 0.30F * gait) * 0.95F;
+        float patrolPitchDeg = 2.2F * gait + 1.4F * walkCos * walkCos;
+        float patrolRollDeg = 1.6F * walkSin;
+        float patrolYaw = 0.085F * walk * free;
+
         int hand = state.leftStrike ? -1 : 1;
-        // 蓄力时收回出拳侧肩膀，落拳时向前压肩，头部反向转动以保持视线。
+        // 巡逻时沉腰压肩并围绕髋线补偿横向与前后位移，出拳时收回蓄力肩并向前压肩。
         float turn = hand * (17.0F * wind - 21.0F * smash) * DEG_TO_RAD;
 
-        body.y += 1.0F * wind + 2.1F * smash;
-        body.z += 1.1F * wind - 2.4F * smash;
-        body.xRot += (-11.0F * wind + 24.0F * smash) * DEG_TO_RAD;
-        body.yRot += 0.035F * walk * (1 - strikeBlend) + turn;
-        body.zRot += hand * (4.0F * wind - 5.0F * smash) * DEG_TO_RAD;
+        body.x += 0.34F * walkSin;
+        body.y += -0.22F * idle * (1.0F - gait) * free + patrolSink + 1.0F * wind + 2.1F * smash;
+        body.z += -0.55F * gait + 1.1F * wind - 2.4F * smash;
+        body.xRot += (1.2F * idle * (1.0F - gait) * free + patrolPitchDeg - 11.0F * wind + 24.0F * smash) * DEG_TO_RAD;
+        body.yRot += patrolYaw + turn;
+        body.zRot += (patrolRollDeg + hand * (4.0F * wind - 5.0F * smash)) * DEG_TO_RAD;
 
-        head.yRot += Mth.clamp(yaw, -45, 45) * DEG_TO_RAD - 0.78F * turn;
-        head.xRot += Mth.clamp(pitch, -22, 19) * DEG_TO_RAD + (10.0F * wind - 14.0F * smash) * DEG_TO_RAD;
+        head.yRot += Mth.clamp(yaw, -45, 45) * DEG_TO_RAD - 0.76F * patrolYaw - 0.78F * turn;
+        head.xRot += Mth.clamp(pitch, -22, 19) * DEG_TO_RAD
+                + (-0.9F * idle * (1.0F - gait) * free - 0.65F * patrolPitchDeg + 10.0F * wind - 14.0F * smash) * DEG_TO_RAD;
+        head.zRot += -0.75F * patrolRollDeg * DEG_TO_RAD;
 
-        float earSpread = idle * 0.025F + ready * 0.45F + (16.0F * wind + 24.0F * smash) * DEG_TO_RAD;
+        float earSpread = idle * 0.028F + 1.8F * Math.abs(walkSin) * DEG_TO_RAD + ready * 0.45F + (16.0F * wind + 24.0F * smash) * DEG_TO_RAD;
+        leftEar.xRot += 2.2F * walkCos * DEG_TO_RAD;
+        rightEar.xRot -= 2.2F * walkCos * DEG_TO_RAD;
         leftEar.zRot += earSpread;
         rightEar.zRot -= earSpread;
         leftEar.yRot -= 14.0F * smash * DEG_TO_RAD;
         rightEar.yRot += 14.0F * smash * DEG_TO_RAD;
 
-        // 大拳套在抬臂时需要绕开胸甲边缘。
-        float armClearance = ready > 0 ? 0.45F : 0.45F * strikeBlend;
+        // 巡逻与战斗抬臂时均外移肩位，让大拳套绕开宽阔胸甲边缘。
+        float armClearance = Math.max(ready > 0 ? 0.45F : 0.35F * gait, 0.45F * strikeBlend);
         leftArm.x += armClearance;
         rightArm.x -= armClearance;
-        leftArm.xRot += (0.54F * walk - 0.08F - ready + idle * 0.023F) * (1 - strikeBlend);
-        rightArm.xRot += (-0.54F * walk - 0.08F - ready - idle * 0.023F) * (1 - strikeBlend);
+        leftArm.xRot += (0.58F * walk - 0.08F - ready + idle * 0.026F) * free;
+        rightArm.xRot += (-0.58F * walk - 0.08F - ready - idle * 0.026F) * free;
+        leftArm.zRot += (-1.5F * (1.0F - gait) - 1.2F * idle * (1.0F - gait) - 2.0F * gait - 1.5F * Math.max(0.0F, walkCos)) * free * DEG_TO_RAD;
+        rightArm.zRot += (1.5F * (1.0F - gait) + 1.2F * idle * (1.0F - gait) + 2.0F * gait + 1.5F * Math.max(0.0F, -walkCos)) * free * DEG_TO_RAD;
 
         ModelPart strikeArm = hand > 0 ? rightArm : leftArm;
         ModelPart offArm = hand > 0 ? leftArm : rightArm;
@@ -149,8 +167,14 @@ final class StarsilverGuardModel extends EntityModel<StarsilverGuardModel.State>
         offArm.yRot += hand * (7.0F * wind + 5.0F * smash) * DEG_TO_RAD;
         offArm.zRot += hand * (-8.0F * wind - 7.0F * smash) * DEG_TO_RAD;
 
-        leftLeg.xRot += -0.83F * walk * (1 - strikeBlend);
-        rightLeg.xRot += 0.83F * walk * (1 - strikeBlend);
+        float leftAir = Math.max(0.0F, -walkSin);
+        float rightAir = Math.max(0.0F, walkSin);
+        leftLeg.y += patrolSink - 1.25F * leftAir * leftAir * (3.0F - 2.0F * leftAir);
+        rightLeg.y += patrolSink - 1.25F * rightAir * rightAir * (3.0F - 2.0F * rightAir);
+        leftLeg.z += -0.35F * leftAir;
+        rightLeg.z += -0.35F * rightAir;
+        leftLeg.xRot += -0.85F * walk * free;
+        rightLeg.xRot += 0.85F * walk * free;
         ModelPart leadLeg = hand > 0 ? leftLeg : rightLeg;
         ModelPart trailLeg = hand > 0 ? rightLeg : leftLeg;
         float hipDrop = 0.65F * wind + 1.15F * smash;
@@ -161,7 +185,10 @@ final class StarsilverGuardModel extends EntityModel<StarsilverGuardModel.State>
         trailLeg.z += 1.6F * wind + 0.4F * smash;
         trailLeg.xRot += (18.0F * wind + 26.0F * smash) * DEG_TO_RAD;
 
-        mantle.xRot += 0.045F * idle + 0.28F * amount * (1 - 0.5F * strikeBlend)
+        mantle.xRot += (3.5F * idle + 1.8F * idleCos) * (1.0F - gait) * free * DEG_TO_RAD
+                + (0.28F * amount + 0.12F * Math.abs(walkSin)) * (1 - 0.5F * strikeBlend)
                 + (-4.0F * wind + 46.0F * smash + 22.0F * capeLag) * DEG_TO_RAD;
+        mantle.yRot += -2.5F * walkCos * DEG_TO_RAD;
+        mantle.zRot += -1.8F * walkSin * DEG_TO_RAD;
     }
 }

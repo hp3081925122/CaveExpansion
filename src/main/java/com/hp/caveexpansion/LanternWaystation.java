@@ -12,9 +12,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -51,6 +55,8 @@ final class LanternWaystation extends Structure {
     private static final Identifier BEACON = template("beacon");
     private static final Identifier BRIDGE = template("bridge");
     private static final Identifier WORKSHOP = template("workshop");
+    private static final Identifier WAYSTONE = Identifier.fromNamespaceAndPath("waystones", "waystone");
+    private static final BlockPos WAYSTONE_POS = new BlockPos(3, 11, 6);
     private static final int TURN_HEIGHT = 12;
     private static final BlockPos ENTRY_CENTER = new BlockPos(6, 0, 6);
     private static final BlockPos PATH_OFFSET = new BlockPos(0, 0, 8);
@@ -190,12 +196,12 @@ final class LanternWaystation extends Structure {
     static final class Piece extends TemplateStructurePiece {
         Piece(StructureTemplateManager manager, Identifier id, BlockPos origin,
               Rotation rotation, int dx, int dy, int dz) {
-            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation),
+            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation, id.getPath()),
                     origin.offset(new BlockPos(dx, dy, dz).rotate(rotation)));
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getStringOr("Rot", "NONE"))));
+            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getStringOr("Rot", "NONE")), id.getPath()));
         }
 
         boolean isEntry() {
@@ -210,16 +216,32 @@ final class LanternWaystation extends Structure {
             return towerBase().offset(PATH_OFFSET.rotate(getRotation()));
         }
 
-        private static StructurePlaceSettings settings(Rotation rotation) {
-            return new StructurePlaceSettings().setRotation(rotation)
+        private static StructurePlaceSettings settings(Rotation rotation, String path) {
+            return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), path);
         }
 
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putString("Rot", getRotation().name());
+        }
+
+        @Override
+        public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
+                                RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos origin) {
+            super.postProcess(level, structures, generator, random, clip, chunk, origin);
+            if (!WORKSHOP.toString().equals(templateName)) return;
+
+            BlockPos pos = templatePosition.offset(WAYSTONE_POS.rotate(getRotation()));
+            if (!clip.isInside(pos) || !clip.isInside(pos.above())) return;
+            // 由传送石碑自身的地物放置上下两格并登记传送点，未安装时跳过。
+            var waystone = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOptional(WAYSTONE);
+            if (waystone.isEmpty() || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return;
+            BlockPos floor = pos.below();
+            if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) return;
+            waystone.get().place(level, generator, RandomSource.create(level.getSeed() ^ pos.asLong()), pos);
         }
 
         @Override

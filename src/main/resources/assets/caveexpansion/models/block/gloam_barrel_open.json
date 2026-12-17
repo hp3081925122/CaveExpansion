@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "caveexpansion:block/gloam_barrel_bottom",
+    "side": "caveexpansion:block/gloam_barrel_side",
+    "top": "caveexpansion:block/gloam_barrel_top_open"
+  }
+}
