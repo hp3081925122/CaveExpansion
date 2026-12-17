@@ -1,10 +1,9 @@
 {
-  "parent": "caveexpansion:block/starlit_masonry",
+  "parent": "minecraft:block/trial_spawner_active",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "caveexpansion:block/gloam_log",
-    "base": "caveexpansion:block/gloam_log",
-    "frame": "minecraft:block/gold_block",
-    "gem": "minecraft:block/shroomlight",
-    "core": "minecraft:block/sea_lantern"
+    "side": "caveexpansion:block/tower_seal_side_on",
+    "top": "caveexpansion:block/tower_seal_top_on",
+    "bottom": "caveexpansion:block/tower_seal_bottom"
   }
 }

@@ -162,7 +162,7 @@ public final class Caveexpansion {
     public static final DeferredBlock<NetherRootsBlock> FERN = BLOCKS.registerBlock("ember_fern",
             p -> new NetherRootsBlock(BlockTags.SUPPORTS_CRIMSON_ROOTS, p), () -> plant(7));
     static final DeferredBlock<TowerSeal> TOWER_SEAL = BLOCKS.registerBlock("tower_seal",
-            TowerSeal::new, () -> Properties.ofFullCopy(Blocks.BEDROCK)
+            TowerSeal::new, () -> Properties.ofFullCopy(Blocks.BEDROCK).noOcclusion()
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(TowerSeal.LIT) ? 13 : 0));
     static final DeferredBlock<LifeEssenceOre> LIFE_ORE = BLOCKS.registerBlock("life_essence_ore",
             LifeEssenceOre::new, () -> Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE)
