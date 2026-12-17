@@ -1,0 +1,6 @@
+{
+  "parent": "caveexpansion:item/rotwood_mandible_in_hand",
+  "textures": {
+    "layer0": "caveexpansion:item/aether_mandible"
+  }
+}

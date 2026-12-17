@@ -6,7 +6,7 @@
   },
   "perspectives": {
     "gui": {
-      "parent": "caveexpansion:item/venom_spear_inventory"
+      "parent": "caveexpansion:item/venom_spear_gui"
     },
     "ground": {
       "parent": "caveexpansion:item/venom_spear_inventory"
