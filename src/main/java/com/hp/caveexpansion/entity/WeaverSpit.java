@@ -3,6 +3,7 @@ package com.hp.caveexpansion.entity;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -25,7 +26,8 @@ public final class WeaverSpit extends ThrowableProjectile {
     }
 
     WeaverSpit(VenomWeaver spider, boolean venom) {
-        super(ForestMobs.WEAVER_SPIT.get(), spider, spider.level());
+        super(ForestMobs.WEAVER_SPIT.get(), spider.getX(), spider.getEyeY() - 0.1, spider.getZ(), spider.level());
+        setOwner(spider);
         entityData.set(VENOM, venom);
         double scale = venom ? VenomWeaverConfig.VENOM.get() : VenomWeaverConfig.SILK.get();
         damage = (float)(spider.getAttributeValue(Attributes.ATTACK_DAMAGE) * scale);
@@ -52,19 +54,19 @@ public final class WeaverSpit extends ThrowableProjectile {
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
-        if (level().isClientSide || !(getOwner() instanceof VenomWeaver spider) || !spider.isAlive()
+        if (!(level() instanceof ServerLevel server) || !(getOwner() instanceof VenomWeaver spider) || !spider.isAlive()
                 || !(hit.getEntity() instanceof LivingEntity victim) || !spider.canAttack(victim)
                 || spider.isAlliedTo(victim)) return;
-        if (!victim.hurt(damageSources().thrown(this, spider), damage)) return;
+        if (!victim.hurtServer(server, damageSources().thrown(this, spider), damage)) return;
         int ticks = venom() ? VenomWeaverConfig.POISON.get() : VenomWeaverConfig.SLOW.get();
         if (ticks > 0) victim.addEffect(venom() ? new MobEffectInstance(MobEffects.POISON, ticks)
-                : new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 3), spider);
+                : new MobEffectInstance(MobEffects.SLOWNESS, ticks, 3), spider);
     }
 
     @Override
     protected void onHit(HitResult hit) {
         super.onHit(hit);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             playSound(venom() ? SoundEvents.SLIME_SQUISH : SoundEvents.TRIPWIRE_CLICK_ON, 0.85F, 1.15F);
             discard();
         }
@@ -73,7 +75,7 @@ public final class WeaverSpit extends ThrowableProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && (tickCount >= 70 || !(getOwner() instanceof VenomWeaver spider)
+        if (!level().isClientSide() && (tickCount >= 70 || !(getOwner() instanceof VenomWeaver spider)
                 || !spider.isAlive())) discard();
     }
 }

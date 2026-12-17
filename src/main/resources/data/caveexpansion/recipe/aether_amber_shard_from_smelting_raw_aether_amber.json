@@ -3,9 +3,7 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 1.5,
-  "ingredient": {
-    "item": "caveexpansion:raw_aether_amber"
-  },
+  "ingredient": "caveexpansion:raw_aether_amber",
   "result": {
     "id": "caveexpansion:aether_amber_shard"
   }

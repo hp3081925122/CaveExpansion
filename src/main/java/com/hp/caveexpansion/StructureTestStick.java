@@ -2,6 +2,7 @@ package com.hp.caveexpansion;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,12 +12,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -69,49 +70,51 @@ final class StructureTestStick extends Item {
     }
 
     private static int next(ItemStack stack) {
-        int index = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt(NEXT);
+        int index = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(NEXT, 0);
         return Math.floorMod(index, ROUTE.size());
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> lines, TooltipFlag flag) {
         int index = next(stack);
-        lines.add(Component.translatable("item.caveexpansion.structure_test_stick.hint", SEED).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.caveexpansion.structure_test_stick.next",
+        lines.accept(Component.translatable("item.caveexpansion.structure_test_stick.hint", SEED).withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("item.caveexpansion.structure_test_stick.next",
                 index + 1, ROUTE.size(), ROUTE.get(index).name()).withStyle(ChatFormatting.AQUA));
     }
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
         Player player = context.getPlayer();
-        return player == null ? InteractionResult.PASS : use(context.getLevel(), player, context.getHand()).getResult();
+        return player == null ? InteractionResult.PASS : use(context.getLevel(), player, context.getHand());
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+        if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.FAIL;
         if (level instanceof ServerLevel server && player instanceof ServerPlayer tester) {
             if (server.dimension() != Level.OVERWORLD || server.getSeed() != SEED) {
-                tester.displayClientMessage(Component.translatable("message.caveexpansion.structure_test_stick.world", SEED), true);
-                return InteractionResultHolder.fail(stack);
+                tester.sendOverlayMessage(Component.translatable("message.caveexpansion.structure_test_stick.world", SEED));
+                return InteractionResult.FAIL;
             }
             int index = next(stack);
             Stop stop = ROUTE.get(index);
             BlockPos pos = landing(server, stop);
             if (pos == null || !tester.teleportTo(server, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                    Set.of(), stop.yaw(), 0)) {
-                tester.displayClientMessage(Component.translatable("message.caveexpansion.structure_test_stick.blocked", stop.name()), true);
-                return InteractionResultHolder.fail(stack);
+                    Set.of(), stop.yaw(), 0, false)) {
+                tester.sendOverlayMessage(Component.translatable("message.caveexpansion.structure_test_stick.blocked", stop.name()));
+                return InteractionResult.FAIL;
             }
             tester.setDeltaMovement(Vec3.ZERO);
             tester.resetFallDistance();
             CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(NEXT, (index + 1) % ROUTE.size()));
-            tester.getCooldowns().addCooldown(this, 10);
-            tester.displayClientMessage(Component.translatable("message.caveexpansion.structure_test_stick.arrive",
-                    index + 1, ROUTE.size(), stop.name(), pos.getX(), pos.getY(), pos.getZ()), true);
+            tester.getCooldowns().addCooldown(stack, 10);
+            tester.sendOverlayMessage(Component.translatable("message.caveexpansion.structure_test_stick.arrive",
+                    index + 1, ROUTE.size(), stop.name(), pos.getX(), pos.getY(), pos.getZ()));
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     // 落点可能已被玩家改建，优先用原位，受阻时只搜索附近三格。

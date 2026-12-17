@@ -2,25 +2,30 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.StarsilverGuard;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class StarsilverGuardModel extends HierarchicalModel<StarsilverGuard> {
-    private final ModelPart root, body, head, leftEar, rightEar, mantle;
+final class StarsilverGuardModel extends EntityModel<StarsilverGuardModel.State> {
+    static final class State extends LivingEntityRenderState {
+        boolean aggressive;
+        float strikeTime;
+        boolean leftStrike;
+    }
+
+    private final ModelPart body, head, leftEar, rightEar, mantle;
     private final ModelPart leftArm, rightArm, leftLeg, rightLeg;
-    private final ModelPart[] parts;
 
     StarsilverGuardModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("body");
         head = body.getChild("head");
         leftEar = head.getChild("left_ear");
@@ -75,18 +80,18 @@ final class StarsilverGuardModel extends HierarchicalModel<StarsilverGuard> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(StarsilverGuard mob, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
         float walk = Mth.cos(stride * 0.62F) * amount;
         float idle = Mth.sin(age * 0.07F);
-        float ready = mob.isAggressive() ? 0.35F : 0;
+        float ready = state.aggressive ? 0.35F : 0;
 
-        float strike = mob.strikeTime(age - mob.tickCount);
+        float strike = state.strikeTime;
         float wind = 0, smash = 0, capeLag = 0;
         if (strike > 0 && strike < StarsilverGuard.STRIKE_TICKS) {
             if (strike < 5.0F) {
@@ -106,7 +111,7 @@ final class StarsilverGuardModel extends HierarchicalModel<StarsilverGuard> {
             }
         }
         float strikeBlend = Math.min(1, wind + smash);
-        int hand = mob.leftStrike() ? -1 : 1;
+        int hand = state.leftStrike ? -1 : 1;
         // 蓄力时收回出拳侧肩膀，落拳时向前压肩，头部反向转动以保持视线。
         float turn = hand * (17.0F * wind - 21.0F * smash) * DEG_TO_RAD;
 

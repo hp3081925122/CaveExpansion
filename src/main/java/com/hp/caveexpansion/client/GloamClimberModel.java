@@ -1,27 +1,36 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.GloamClimber;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
+final class GloamClimberModel extends EntityModel<GloamClimberModel.State> {
+    static final class State extends LivingEntityRenderState {
+        float display;
+        float leaping;
+        float attackTime;
+        float tiltSign = 1.0F;
+        Direction wall = Direction.DOWN;
+        boolean alive = true;
+    }
+
     private static final float RAD = Mth.DEG_TO_RAD;
     private static final float ARM_REST_YAW = -10, LEG_REST_YAW = 12;
     private static final float HIND_PAD_YAW = 130;
-    private final ModelPart root, saddle, skull, dewlap, rump, coil, tip;
+    private final ModelPart saddle, skull, dewlap, rump, coil, tip;
     private final ModelPart[] fans = new ModelPart[2], arms = new ModelPart[2], legs = new ModelPart[2];
     private final ModelPart[] wrists = new ModelPart[2], ankles = new ModelPart[2];
     private final ModelPart[] heels = new ModelPart[2], hindPads = new ModelPart[2];
 
     GloamClimberModel(ModelPart root) {
-        this.root = root;
+        super(root);
         saddle = root.getChild("saddle");
         skull = saddle.getChild("skull");
         dewlap = skull.getChild("dewlap");
@@ -94,11 +103,6 @@ final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float ease(float t) {
         float u = Mth.clamp(t, 0, 1);
         return u * u * (3 - 2 * u);
@@ -115,10 +119,16 @@ final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
     }
 
     @Override
-    public void setupAnim(GloamClimber lizard, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - lizard.tickCount;
-        float flare = lizard.display(partial);
-        float leap = lizard.leaping(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float attackTime = state.attackTime;
+        float flare = state.display;
+        float leap = state.leaping;
         float walk = amount * (1 - leap) * (1 - flare);
         float beat = stride * 1.18F;
         float bend = Mth.sin(beat) * walk;
@@ -136,7 +146,7 @@ final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
                 biteSnap = 1 - ease((attackTime - 0.52F) / 0.48F);
             }
         }
-        float tiltSign = ((lizard.getId() + (lizard.tickCount - lizard.swingTime)) & 1) == 0 ? 1 : -1;
+        float tiltSign = state.tiltSign;
         float fanOpen = Math.max(flare, 0.78F * biteCoil + 0.96F * biteSnap);
         float threatFlutter = Mth.sin(age * 1.45F) * (5.5F * flare + 4.0F * biteSnap);
 
@@ -148,7 +158,7 @@ final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
 
         skull.z = -4.5F + 0.55F * biteCoil - 1.25F * biteSnap;
         skull.yRot = Mth.clamp(yaw, -38, 38) * RAD - saddle.yRot + tiltSign * (9 * biteCoil - 13 * biteSnap) * RAD;
-        skull.xRot = (lizard.wall() == Direction.DOWN ? Mth.clamp(pitch, -22, 17) * RAD - 0.34F * flare
+        skull.xRot = (state.wall == Direction.DOWN ? Mth.clamp(pitch, -22, 17) * RAD - 0.34F * flare
                 : -0.32F - 0.38F * flare) - 0.25F * biteCoil + 0.36F * biteSnap;
         skull.zRot = tiltSign * (-13 * biteCoil + 20 * biteSnap) * RAD;
 

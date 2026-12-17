@@ -1,20 +1,26 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.MossAntlerDeer;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class MossAntlerDeerModel extends HierarchicalModel<MossAntlerDeer> {
+final class MossAntlerDeerModel extends EntityModel<MossAntlerDeerModel.State> {
+    static final class State extends LivingEntityRenderState {
+        boolean mossy;
+        boolean fleeing;
+        float grazing;
+        boolean alarmed;
+    }
+
     private static final float DEG = Mth.DEG_TO_RAD;
-    private final ModelPart base, body, neck, head, tail;
-    private final ModelPart[] parts;
+    private final ModelPart body, neck, head, tail;
     private final ModelPart[] growth;
     private final Side left, right;
 
@@ -46,8 +52,7 @@ final class MossAntlerDeerModel extends HierarchicalModel<MossAntlerDeer> {
     }
 
     MossAntlerDeerModel(ModelPart base) {
-        this.base = base;
-        parts = base.getAllParts().toArray(ModelPart[]::new);
+        super(base);
         body = base.getChild("body");
         neck = body.getChild("neck");
         head = neck.getChild("head");
@@ -151,18 +156,18 @@ final class MossAntlerDeerModel extends HierarchicalModel<MossAntlerDeer> {
     }
 
     @Override
-    public ModelPart root() {
-        return base;
-    }
-
-    @Override
-    public void setupAnim(MossAntlerDeer deer, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        for (ModelPart part : growth) part.visible = deer.mossy();
-        boolean baby = deer.isBaby();
-        boolean running = deer.fleeing();
-        float graze = deer.grazing(Mth.clamp(age - deer.tickCount, 0, 1));
-        float guard = deer.alarmed() ? 1 : 0;
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        for (ModelPart part : growth) part.visible = state.mossy;
+        boolean baby = state.isBaby;
+        boolean running = state.fleeing;
+        float graze = state.grazing;
+        float guard = state.alarmed ? 1 : 0;
         float breath = Mth.sin(age * Mth.PI / 24);
         float twitch = Mth.sin(age * Mth.PI / 12);
         float speed = Math.min(1, amount * 1.65F) * (1 - graze);

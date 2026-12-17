@@ -5,9 +5,8 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
@@ -22,8 +21,8 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,6 +36,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import static com.hp.caveexpansion.Caveexpansion.ENCHANTED_FRUIT;
 import static com.hp.caveexpansion.Caveexpansion.FRUIT;
@@ -44,7 +45,7 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 public final class WaystationKeeper extends ForestMerchant implements RangedAttackMob {
     private static final TagKey<Structure> VILLAGE_MAPS = TagKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_mosslight_village_maps"));
+            Identifier.fromNamespaceAndPath(MOD_ID, "on_mosslight_village_maps"));
     private static final String VILLAGE_MARKER = MOD_ID + ":mosslight_village";
     private BlockPos post;
     private long lastStockDay = -1;
@@ -75,12 +76,12 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         goalSelector.addGoal(4, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, true,
-                mob -> mob instanceof Enemy && !isTrading()));
+                (mob, level) -> mob instanceof Enemy && !isTrading()));
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         // 站长被推离柜台后才寻路回岗，避免在吊桥边随机游荡。
         if (post != null && tickCount % 40 == 0 && !isTrading() && getTarget() == null
                 && getNavigation().isDone() && !post.closerToCenterThan(position(), 1.5)) {
@@ -94,7 +95,7 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
             return InteractionResult.PASS;
         }
         if (level() instanceof ServerLevel server) {
-            long day = server.getDayTime() / 24000;
+            long day = server.getOverworldClockTime() / 24000;
             if (day != lastStockDay) {
                 getOffers().forEach(MerchantOffer::resetUses);
                 offerVillageMap(server);
@@ -103,11 +104,11 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
             setTradingPlayer(player);
             openTradingScreen(player, getDisplayName(), 1);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void updateTrades() {
+    protected void updateTrades(ServerLevel level) {
         sell(4, new ItemStack(Items.COAL, 6), 8);
         sell(5, new ItemStack(Items.RAW_COPPER, 5), 8);
         sell(8, new ItemStack(Items.RAW_IRON, 3), 8);
@@ -115,10 +116,10 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         sell(6, new ItemStack(Items.REDSTONE, 8), 8);
         sell(10, new ItemStack(Items.RAW_GOLD, 2), 8);
         sell(48, new ItemStack(ForestMobs.PARASITIC_BOW.get()), 1);
-        var enchantments = registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var enchantments = registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var bow = new ItemStack(ForestMobs.PARASITIC_BOW.get());
-        bow.enchant(enchantments.getHolderOrThrow(Enchantments.POWER), 3);
-        bow.enchant(enchantments.getHolderOrThrow(Enchantments.UNBREAKING), 2);
+        bow.enchant(enchantments.getOrThrow(Enchantments.POWER), 3);
+        bow.enchant(enchantments.getOrThrow(Enchantments.UNBREAKING), 2);
         getOffers().add(new MerchantOffer(new ItemCost(ENCHANTED_FRUIT.get(), 4),
                 Optional.of(new ItemCost(FRUIT.get(), 24)), bow, 1, 0, 0));
     }
@@ -170,17 +171,17 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (post != null) tag.putLong("KeeperPost", post.asLong());
-        tag.putLong("LastStockDay", lastStockDay);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (post != null) output.putLong("KeeperPost", post.asLong());
+        output.putLong("LastStockDay", lastStockDay);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("KeeperPost")) post = BlockPos.of(tag.getLong("KeeperPost"));
-        if (tag.contains("LastStockDay")) lastStockDay = tag.getLong("LastStockDay");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("KeeperPost").ifPresent(pos -> post = BlockPos.of(pos));
+        lastStockDay = input.getLongOr("LastStockDay", lastStockDay);
     }
 
     @Override

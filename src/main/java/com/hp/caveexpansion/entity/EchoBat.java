@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -12,8 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -49,7 +50,7 @@ public final class EchoBat extends Monster {
                 .add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.ATTACK_KNOCKBACK, 0);
     }
 
-    public static boolean canSpawn(EntityType<EchoBat> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<EchoBat> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || pos.getY() > 5
                 || !level.isEmptyBlock(pos) || !level.getBiome(pos).is(FOREST)
@@ -84,7 +85,7 @@ public final class EchoBat extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         byte mode = entityData.get(FLIGHT);
         lastBank = bank;
         lastCall = call;
@@ -102,20 +103,20 @@ public final class EchoBat extends Monster {
     public float coast(float partial) { return Mth.lerp(partial, lastCoast, coast); }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (center == null) {
             startCircle(Vec3.directionFromRotation(0, getYRot()), cruiseHeight());
             huntAgain = tickCount + 55;
         }
         byte mode = entityData.get(FLIGHT);
-        if (isInWaterOrBubble() || isInLava()) {
+        if (isInWater() || isInLava()) {
             if (mode != CLIMB) climb();
             setDeltaMovement(0, 0.22, 0);
             return;
         }
         if (mode == CALL || mode == DIVE) {
-            attack(mode);
+            attack(level, mode);
         } else if (mode == GLIDE) {
             if (tickCount >= until || horizontalCollision || verticalCollision || !clear(glide, 0.7)) {
                 climb();
@@ -221,7 +222,7 @@ public final class EchoBat extends Monster {
                 && !player.isCreative() && !player.isInvisible() && !isAlliedTo(player) && canAttack(player);
     }
 
-    private void attack(byte mode) {
+    private void attack(ServerLevel level, byte mode) {
         if (!(getTarget() instanceof Player prey) || !valid(prey) || distanceToSqr(prey) > 26 * 26
                 || !hasLineOfSight(prey)) {
             climb();
@@ -252,7 +253,7 @@ public final class EchoBat extends Monster {
         boolean contact = getBoundingBox().inflate(0.09).intersects(prey.getBoundingBox());
         if (contact || delta.lengthSqr() <= 0.08) {
             // 咬中或扑空都会先掠过一小段；离开俯冲状态后不再判伤。
-            if (contact) doHurtTarget(prey);
+            if (contact) doHurtTarget(level, prey);
             setTarget(null);
             strike = null;
             glide = Vec3.directionFromRotation(0, getYRot());

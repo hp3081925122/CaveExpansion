@@ -1,70 +1,112 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.StarvineSilver;
-import com.hp.caveexpansion.entity.AetherAxe;
+import com.hp.caveexpansion.entity.EchoPulse;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodBulwarkItem;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.hp.hpslib.creative.HpsCreativeTabFilters;
+import org.jspecify.annotations.Nullable;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class ForestRenderers {
     static final ModelLayerLocation STAR_MOTH = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "star_moth"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "star_moth"), "main");
     static final ModelLayerLocation BOUGH_MONKEY = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "bough_monkey"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "bough_monkey"), "main");
     static final ModelLayerLocation MOSS_ANTLER_DEER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "moss_antler_deer"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "moss_antler_deer"), "main");
     static final ModelLayerLocation TUFTAIL = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "tuftail"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "tuftail"), "main");
     static final ModelLayerLocation PARASOL_CRAB = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "parasol_crab"), "main");
     static final ModelLayerLocation LANTERN_LOACH = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "lantern_loach"), "main");
     static final ModelLayerLocation VENOM_WEAVER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "venom_weaver"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "venom_weaver"), "main");
     static final ModelLayerLocation ANGLER_SPIDER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "angler_spider"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "angler_spider"), "main");
     static final ModelLayerLocation GLOAM_CLIMBER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_climber"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "gloam_climber"), "main");
     static final ModelLayerLocation ROTWOOD_BEETLE = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "rotwood_beetle"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "rotwood_beetle"), "main");
     static final ModelLayerLocation BROODMOTHER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "forest_broodmother"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "forest_broodmother"), "main");
     static final ModelLayerLocation LANTERN_MIMIC = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_mimic"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "lantern_mimic"), "main");
     static final ModelLayerLocation ECHO_BAT = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "echo_bat"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "echo_bat"), "main");
     static final ModelLayerLocation LANTERN_TREANT = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "lantern_treant"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "lantern_treant"), "main");
     static final ModelLayerLocation WAYSTATION_KEEPER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "waystation_keeper"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "waystation_keeper"), "main");
     static final ModelLayerLocation MOSSKIN = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "mosskin"), "main");
     static final ModelLayerLocation ARCHER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin_archer"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "mosskin_archer"), "main");
     static final ModelLayerLocation WARRIOR = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "mosskin_warrior"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "mosskin_warrior"), "main");
     static final ModelLayerLocation STARSILVER_GUARD = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_guard"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "starsilver_guard"), "main");
     static final ModelLayerLocation STARSILVER_DRAKE = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_drake"), "main");
+            Identifier.fromNamespaceAndPath(MOD_ID, "starsilver_drake"), "main");
+
+    private record ResinChargeProperty() implements RangeSelectItemModelProperty {
+        private static final MapCodec<ResinChargeProperty> MAP_CODEC = MapCodec.unit(new ResinChargeProperty());
+
+        @Override
+        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+            return RotwoodBulwarkItem.charge(stack) / 3.0F;
+        }
+
+        @Override
+        public MapCodec<ResinChargeProperty> type() {
+            return MAP_CODEC;
+        }
+    }
+
+    private record PrimedMandibleProperty() implements ConditionalItemModelProperty {
+        private static final MapCodec<PrimedMandibleProperty> MAP_CODEC = MapCodec.unit(new PrimedMandibleProperty());
+
+        @Override
+        public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity user,
+                           int seed, ItemDisplayContext displayContext) {
+            // 投掷飞行的悬珀重斧采用 NONE 展示上下文，蓄满或飞行中均切换至激活态模型。
+            return displayContext == ItemDisplayContext.NONE
+                    || user != null && user.isUsingItem() && user.getUseItem() == stack
+                    && user.getTicksUsingItem() >= RotwoodMandibleItem.WINDUP;
+        }
+
+        @Override
+        public MapCodec<PrimedMandibleProperty> type() {
+            return MAP_CODEC;
+        }
+    }
 
     @SubscribeEvent
     public static void creativeFilters(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> HpsCreativeTabFilters.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"),
+        event.enqueueWork(() -> HpsCreativeTabFilters.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"),
                 HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
                 HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
@@ -74,23 +116,18 @@ public final class ForestRenderers {
     }
 
     @SubscribeEvent
-    public static void itemProperties(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            for (var bow : java.util.List.of(ForestMobs.PARASITIC_BOW.get(), AetherAmber.BOW.get())) {
-                ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
-                        user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
-                ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, user, seed) ->
-                        user != null && user.getUseItem() == stack ? user.getTicksUsingItem() / 20.0F : 0);
-            }
-            ItemProperties.register(ForestMobs.ROTWOOD_BULWARK.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "resin"),
-                    (stack, level, user, seed) -> RotwoodBulwarkItem.charge(stack) / 3.0F);
-            for (var mandible : java.util.List.of(ForestMobs.ROTWOOD_MANDIBLE.get(), AetherAmber.MANDIBLE.get())) {
-                ItemProperties.register(mandible, ResourceLocation.fromNamespaceAndPath(MOD_ID, "primed"),
-                        (stack, level, user, seed) -> stack.getEntityRepresentation() instanceof AetherAxe
-                                || user != null && user.getUseItem() == stack
-                                && user.getTicksUsingItem() >= RotwoodMandibleItem.WINDUP ? 1 : 0);
-            }
-        });
+    public static void rangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(MOD_ID, "resin"), ResinChargeProperty.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void conditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(MOD_ID, "primed"), PrimedMandibleProperty.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void clientPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(EchoPulse.TYPE, EchoPulse::receive);
     }
 
     @SubscribeEvent

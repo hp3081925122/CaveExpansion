@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/moss_antler_deer_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9851700
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 9541713
+      }
+    ]
+  }
+}

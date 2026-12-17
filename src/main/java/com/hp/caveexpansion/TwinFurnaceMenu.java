@@ -38,7 +38,7 @@ public final class TwinFurnaceMenu extends AbstractContainerMenu {
         addSlot(new Slot(furnace, FUEL, 80, 50) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(Items.BUCKET) || stack.getBurnTime(RecipeType.SMELTING) > 0;
+                return stack.is(Items.BUCKET) || stack.getBurnTime(RecipeType.SMELTING, level.fuelValues()) > 0;
             }
 
             @Override
@@ -106,7 +106,7 @@ public final class TwinFurnaceMenu extends AbstractContainerMenu {
             int second = matchRight ? INPUT_A : INPUT_B;
             moveItemStackTo(stack, first, first + 1, false);
             if (!stack.isEmpty()) moveItemStackTo(stack, second, second + 1, false);
-        } else if (stack.getBurnTime(RecipeType.SMELTING) > 0) {
+        } else if (stack.getBurnTime(RecipeType.SMELTING, level.fuelValues()) > 0) {
             if (!moveItemStackTo(stack, FUEL, FUEL + 1, false)) return ItemStack.EMPTY;
         } else if (index < SIZE + 27) {
             if (!moveItemStackTo(stack, SIZE + 27, SIZE + 36, false)) return ItemStack.EMPTY;

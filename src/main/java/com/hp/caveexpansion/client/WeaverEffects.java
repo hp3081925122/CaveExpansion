@@ -2,20 +2,16 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.VenomWeaver;
 import com.hp.caveexpansion.entity.WeaverSpit;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -35,15 +31,8 @@ public final class WeaverEffects {
     private static final Set<VenomWeaver> WEAVERS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<WeaverSpit> SPITS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final List<ImpactBurst> IMPACTS = new ArrayList<>();
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/venom_weaver.png");
-    private static final RenderType WEAVER_FX = RenderType.create("venom_weaver_fx", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 16384, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(MOD_ID, "textures/effect/venom_weaver.png");
+    private static final RenderType WEAVER_FX = CaveVfxPipelines.translucent("venom_weaver_fx", ATLAS, 16384);
 
     private record Tile(int x, int y, int w, int h) {}
     private record ImpactBurst(Vec3 pos, Vec3 dir, boolean venom, long bornTick) {}
@@ -72,14 +61,14 @@ public final class WeaverEffects {
 
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide) return;
+        if (!event.getLevel().isClientSide()) return;
         if (event.getEntity() instanceof VenomWeaver weaver) WEAVERS.add(weaver);
         else if (event.getEntity() instanceof WeaverSpit spit) SPITS.add(spit);
     }
 
     @SubscribeEvent
     public static void left(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide) return;
+        if (!event.getLevel().isClientSide()) return;
         if (event.getEntity() instanceof VenomWeaver weaver) {
             WEAVERS.remove(weaver);
         } else if (event.getEntity() instanceof WeaverSpit spit) {
@@ -95,13 +84,12 @@ public final class WeaverEffects {
     }
 
     @SubscribeEvent
-    public static void draw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES
-                || WEAVERS.isEmpty() && SPITS.isEmpty() && IMPACTS.isEmpty()) return;
+    public static void draw(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        if (WEAVERS.isEmpty() && SPITS.isEmpty() && IMPACTS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        Vec3 eye = event.getCamera().getPosition();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        Vec3 eye = mc.gameRenderer.getMainCamera().position();
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         long now = mc.level.getGameTime();
         var buffers = mc.renderBuffers().bufferSource();
         Matrix4f matrix = event.getPoseStack().last().pose();
@@ -157,7 +145,7 @@ public final class WeaverEffects {
         out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
                 .setUv((tile.x + 0.5F + u * (tile.w - 1)) / 64.0F, (tile.y + 0.5F + v * (tile.h - 1)) / 64.0F)
                 .setColor(255, 255, 255, (int) (unit(alpha) * 255))
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 halfAcross, Vec3 halfUp, float alpha) {

@@ -1,22 +1,30 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.EchoBat;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class EchoBatModel extends HierarchicalModel<EchoBat> {
+final class EchoBatModel extends EntityModel<EchoBatModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        float call;
+        float dive;
+        float coast;
+        float bank;
+    }
+
     private static final float DEG = Mth.PI / 180;
-    private final ModelPart root, body, head, muzzle, earL, earR, left, right, tipL, tipR, paws, tail;
+    private final ModelPart body, head, muzzle, earL, earR, left, right, tipL, tipR, paws, tail;
 
     EchoBatModel(ModelPart root) {
-        this.root = root;
+        super(root);
         body = root.getChild("body");
         head = body.getChild("head");
         muzzle = head.getChild("muzzle");
@@ -68,16 +76,12 @@ final class EchoBatModel extends HierarchicalModel<EchoBat> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(EchoBat bat, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - bat.tickCount;
-        float call = bat.call(partial), dive = bat.dive(partial), coast = bat.coast(partial);
-        float bank = bat.bank(partial);
-        float phase = (age + bat.getId() * 2.7F) * (Mth.PI / 4);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float age = state.ageInTicks;
+        float call = state.call, dive = state.dive, coast = state.coast;
+        float bank = state.bank;
+        float phase = (age + state.entityId * 2.7F) * (Mth.PI / 4);
         float beat = Mth.sin(phase), lag = Mth.cos(phase);
         float sail = Mth.clamp((Mth.sin(phase / 7) - 0.42F) * 2.5F, 0, 1);
         float power = (1 - sail * (1 - call)) * (1 - dive) * (1 - coast);

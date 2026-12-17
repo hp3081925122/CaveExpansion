@@ -1,24 +1,32 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.LanternMimic;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class LanternMimicModel extends HierarchicalModel<LanternMimic> {
+final class LanternMimicModel extends EntityModel<LanternMimicModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        float opened;
+        float wingBeat;
+        float diving;
+        float attackTime;
+    }
+
     private static final float DEG = Mth.DEG_TO_RAD;
-    private final ModelPart root, heart, face, stalk;
+    private final ModelPart heart, face, stalk;
     private final ModelPart[] husks = new ModelPart[2], veils = new ModelPart[2], mandibles = new ModelPart[2];
     private final ModelPart[] hooks = new ModelPart[2], knees = new ModelPart[2], spurs = new ModelPart[2];
 
     LanternMimicModel(ModelPart root) {
-        this.root = root;
+        super(root);
         heart = root.getChild("heart");
         face = heart.getChild("face");
         stalk = heart.getChild("stalk");
@@ -76,11 +84,6 @@ final class LanternMimicModel extends HierarchicalModel<LanternMimic> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float ease(float t) {
         float u = Mth.clamp(t, 0, 1);
         return u * u * (3 - 2 * u);
@@ -97,12 +100,14 @@ final class LanternMimicModel extends HierarchicalModel<LanternMimic> {
     }
 
     @Override
-    public void setupAnim(LanternMimic insect, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - insect.tickCount;
-        float spread = insect.opened(partial);
-        float flying = insect.wingBeat(partial);
-        float diving = insect.diving(partial);
-        float pulse = Mth.sin(age * 0.17F + insect.getId());
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float age = state.ageInTicks;
+        float attackTime = state.attackTime;
+        float spread = state.opened;
+        float flying = state.wingBeat;
+        float diving = state.diving;
+        float pulse = Mth.sin(age * 0.17F + state.entityId);
         float flap = Mth.cos(age * (2.0944F + 0.75F * diving));
         float unfold = Mth.clamp(spread * 1.5F - 0.5F, 0, 1);
         // 威慑悬停期后仰张颚，俯冲期压低流线角并前探捕食镰足，触敌瞬间收钩合颚抱杀。

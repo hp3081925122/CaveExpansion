@@ -1,7 +1,6 @@
 package com.hp.caveexpansion.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,8 +19,9 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public final class FreedMosskinArcher extends PathfinderMob implements RangedAttackMob {
     public FreedMosskinArcher(EntityType<? extends FreedMosskinArcher> type, Level level) {
@@ -46,13 +46,13 @@ public final class FreedMosskinArcher extends PathfinderMob implements RangedAtt
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 7));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, true,
-                target -> target instanceof Enemy && !(target instanceof Creeper)
-                        && isWithinRestriction(target.blockPosition())));
+                (target, level) -> target instanceof Enemy && !(target instanceof Creeper)
+                        && isWithinHome(target.blockPosition())));
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem weapon) {
-        return weapon == Items.BOW;
+    public boolean canUseNonMeleeWeapon(ItemStack weapon) {
+        return weapon.is(Items.BOW);
     }
 
     @Override
@@ -63,15 +63,15 @@ public final class FreedMosskinArcher extends PathfinderMob implements RangedAtt
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (hasRestriction()) tag.putLong("Home", getRestrictCenter().asLong());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (hasHome()) output.putLong("Home", getHomePosition().asLong());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("Home")) restrictTo(BlockPos.of(tag.getLong("Home")), 10);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("Home").ifPresent(pos -> setHomeTo(BlockPos.of(pos), 10));
     }
 
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABBIT_HURT; }

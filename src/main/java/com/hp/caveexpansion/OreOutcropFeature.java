@@ -25,8 +25,8 @@ final class OreOutcropFeature extends Feature<NoneFeatureConfiguration> {
         var chunk = level.getChunk(context.origin());
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         // 范围包括水线下和最高岩顶上各一格。相邻群系也会调度地物，先按区段排除。
-        int bottom = Math.max(ForestTerrain.WATER_LINE - 1, chunk.getMinBuildHeight());
-        int top = Math.min(ForestTerrain.MAX_ROOF + 1, chunk.getMaxBuildHeight() - 1);
+        int bottom = Math.max(ForestTerrain.WATER_LINE - 1, chunk.getMinY());
+        int top = Math.min(ForestTerrain.MAX_ROOF + 1, chunk.getMaxY());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean changed = false;
         for (int sy = bottom >> 4; sy <= top >> 4; sy++) {

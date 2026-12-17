@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/lantern_loach_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2312041
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16764773
+      }
+    ]
+  }
+}

@@ -1,21 +1,27 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.LanternLoach;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class LanternLoachModel extends HierarchicalModel<LanternLoach> {
-    private final ModelPart root, trunk, head, leftLure, rightLure, chin, leftFin, rightFin, tail, peduncle, fork;
+final class LanternLoachModel extends EntityModel<LanternLoachModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        float grazing;
+        boolean inWater;
+    }
+
+    private final ModelPart trunk, head, leftLure, rightLure, chin, leftFin, rightFin, tail, peduncle, fork;
 
     LanternLoachModel(ModelPart root) {
-        this.root = root;
+        super(root);
         trunk = root.getChild("trunk");
         head = trunk.getChild("head");
         leftLure = head.getChild("lure_left");
@@ -66,16 +72,14 @@ final class LanternLoachModel extends HierarchicalModel<LanternLoach> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(LanternLoach fish, float stride, float amount, float age, float yaw, float pitch) {
-        float graze = fish.grazing(age - fish.tickCount);
-        float phase = age * (fish.isInWater() ? Mth.PI / 8 : 0.85F) + fish.getId() * 0.73F;
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float graze = state.grazing;
+        float phase = age * (state.inWater ? Mth.PI / 8 : 0.85F) + state.entityId * 0.73F;
         float beat = Mth.sin(phase);
-        float sweep = fish.isInWater() ? 0.64F + Mth.clamp(amount * 2.5F, 0, 0.64F) : 1.35F;
+        float sweep = state.inWater ? 0.64F + Mth.clamp(amount * 2.5F, 0, 0.64F) : 1.35F;
         float nibble = (1 - Mth.cos(age * Mth.PI / 6)) * 0.5F;
         float lean = graze * Mth.DEG_TO_RAD;
         float wave = sweep * (1 - 0.66F * graze) * Mth.DEG_TO_RAD;

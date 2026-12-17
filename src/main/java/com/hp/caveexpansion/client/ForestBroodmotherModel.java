@@ -2,28 +2,34 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.ForestBroodmother;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class ForestBroodmotherModel extends HierarchicalModel<ForestBroodmother> {
+final class ForestBroodmotherModel extends EntityModel<ForestBroodmotherModel.State> {
+    static final class State extends LivingEntityRenderState {
+        byte action;
+        float elapsed;
+        int phase = 1;
+    }
+
     private static final float RAD = Mth.DEG_TO_RAD;
     private static final float[] WALK_LEG_BIAS = {-6.5F, -3.5F, -1.0F, -5.5F};
     private static final float[] WALK_LEG_AMP = {4.8F, 5.0F, 5.0F, 4.6F};
     private static final float[] WALK_LEG_LIFT = {8.0F, 8.0F, 7.0F, 6.0F};
-    private final ModelPart root, body, head, abdomen, crown;
-    private final ModelPart[] parts, fangs = new ModelPart[2], fans = new ModelPart[2], claws = new ModelPart[2];
+    private final ModelPart body, head, abdomen, crown;
+    private final ModelPart[] fangs = new ModelPart[2], fans = new ModelPart[2], claws = new ModelPart[2];
     private final ModelPart[] hips = new ModelPart[8], shins = new ModelPart[8];
     private final ModelPart[] silk = new ModelPart[8], petals = new ModelPart[8];
 
     ForestBroodmotherModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("mantis");
         head = body.getChild("mask");
         crown = head.getChild("crown");
@@ -102,11 +108,6 @@ final class ForestBroodmotherModel extends HierarchicalModel<ForestBroodmother> 
         return LayerDefinition.create(mesh, 256, 256);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float ease(float value) {
         float t = Mth.clamp(value, 0, 1);
         return t * t * (3 - 2 * t);
@@ -118,10 +119,15 @@ final class ForestBroodmotherModel extends HierarchicalModel<ForestBroodmother> 
     }
 
     @Override
-    public void setupAnim(ForestBroodmother boss, float stride, float amount, float age, float yaw, float pitch) {
-        for (var part : parts) part.resetPose();
-        byte action = boss.action();
-        float t = boss.elapsed(age - boss.tickCount);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        byte action = state.action;
+        float t = state.elapsed;
         float open = 0, lift = 0, slash = 0, spread = 0;
         float brace = 0, twist = 0, heave = 0, rake = 0, clawCross = 0, clawThrust = 0;
         float walk = action == ForestBroodmother.IDLE ? Math.min(1, amount * 2.4F) : 0;
@@ -288,7 +294,7 @@ final class ForestBroodmotherModel extends HierarchicalModel<ForestBroodmother> 
                 float breath = Mth.sin(age * Mth.PI / 28);
                 float pulse2 = Mth.sin(beat * 2) * walk;
                 float sway = Mth.cos(beat) * walk;
-                open = (0.08F + 0.08F * breath) * (1 - walk) + (0.355F + 0.04F * pulse2) * walk + 0.18F * (boss.phase() - 1);
+                open = (0.08F + 0.08F * breath) * (1 - walk) + (0.355F + 0.04F * pulse2) * walk + 0.18F * (state.phase - 1);
                 lift = 0.04F * breath * (1 - walk);
                 spread = (0.1F + 0.08F * breath) * (1 - walk) + 0.15F * walk;
                 body.y += 0.4F * pulse2;

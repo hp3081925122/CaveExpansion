@@ -13,8 +13,8 @@ plugins {
 
 rootProject.name = 'caveexpansion'
 
-// 开发时直接引用同版本的本地 HPSlib，可用 -PhpslibDir 指定其他位置。
-def hpslibDir = file(providers.gradleProperty('hpslibDir').orElse('../../../../HPSlib/1211-neoforge-HPSlib').get())
+// 开发时直接引用同版本的本地 26.1.2 HPSlib，可用 -PhpslibDir 指定其他位置。
+def hpslibDir = file(providers.gradleProperty('hpslibDir').orElse('E:/模组/HPSlib/2612-neoforge-HPSlib').get())
 if (hpslibDir.isDirectory()) {
     includeBuild(hpslibDir) {
         dependencySubstitution {

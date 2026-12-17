@@ -1,4 +1,4 @@
-// 当前文件只保留最小的 NeoForge ModDevGradle 开发、构建和运行配置。
+// 当前文件保留 Minecraft 26.1.2 NeoForge 开发、构建和运行配置。
 plugins {
     id 'java-library'
     id 'eclipse'
@@ -29,7 +29,7 @@ base {
     archivesName = "${project.mod_id}-${project.minecraft_version}-neoforge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
@@ -48,6 +48,7 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            gameDirectory = project.file('run-server')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -56,8 +57,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
-        data {
-            data()
+        clientData {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        serverData {
+            serverData()
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
     }
@@ -72,18 +78,20 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    implementation "org.hp.hpslib:hpslib:${hpslib_version}"
-    implementation "curse.maven:jei-238222:8792638"
+    implementation "net.neoforged:neoforge:${project.neo_version}"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${project.curios_version}:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${project.curios_version}"
+    implementation "org.hp.hpslib:hpslib:${project.hpslib_version}"
+    implementation "curse.maven:jei-238222:8771077"
     // Just Enough Characters 为客户端专用模组，runServer 时自动排除以避免专用服务端加载失败
     if (!gradle.startParameter.taskNames.any { it.toLowerCase().contains('server') }) {
-        implementation "curse.maven:just-enough-characters-250702:8117474"
+        implementation "curse.maven:just-enough-characters-250702:8413185"
     }
-    implementation "curse.maven:jade-324717:8591319"
+    implementation "curse.maven:jade-324717:8651070"
 }
 
 tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
     def replaceProperties = [
             minecraft_version: project.minecraft_version,
             minecraft_version_range: project.minecraft_version_range,
@@ -94,7 +102,8 @@ tasks.withType(ProcessResources).configureEach {
             mod_name: project.mod_name,
             mod_license: project.mod_license,
             mod_version: project.mod_version,
-            hpslib_version: project.hpslib_version,
+            hpslib_version_range: project.hpslib_version_range,
+            curios_version_range: project.curios_version_range,
             mod_authors: project.mod_authors,
             mod_description: project.mod_description
     ]
@@ -119,6 +128,6 @@ publishing {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = 25
     options.encoding = 'UTF-8'
 }

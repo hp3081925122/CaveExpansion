@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "caveexpansion:primed",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "caveexpansion:item/aether_mandible_primed"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "caveexpansion:item/aether_mandible"
+    }
+  }
+}

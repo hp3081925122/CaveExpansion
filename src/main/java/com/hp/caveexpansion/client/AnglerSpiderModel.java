@@ -1,25 +1,35 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.AnglerSpider;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
-final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
+final class AnglerSpiderModel extends EntityModel<AnglerSpiderModel.State> {
+    static final class State extends LivingEntityRenderState {
+        float coiled;
+        float hanging;
+        boolean anchored;
+        boolean pendantVisible;
+        float attackTime;
+        AnglerSpiderRenderer.@Nullable SilkState silk;
+    }
+
     private static final String[] PAIRS = {"hook", "fore", "hind", "brace"};
     private static final float[] SPREAD = {50, 19, -19, -50};
-    private final ModelPart root, mantle, mask, jaws, spool;
+    private final ModelPart mantle, mask, jaws, spool;
     private final ModelPart[] thighs = new ModelPart[8], knees = new ModelPart[8];
     final ModelPart pendant, cocoon;
 
     AnglerSpiderModel(ModelPart root) {
-        this.root = root;
+        super(root);
         cocoon = root.getChild("cocoon");
         mantle = root.getChild("mantle");
         mask = mantle.getChild("mask");
@@ -74,11 +84,6 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float ease(float t) {
         float u = Mth.clamp(t, 0, 1);
         return u * u * (3 - 2 * u);
@@ -95,12 +100,18 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
     }
 
     @Override
-    public void setupAnim(AnglerSpider spider, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - spider.tickCount;
-        float fold = spider.coiled(partial);
-        float hang = spider.hanging(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float attackTime = state.attackTime;
+        float fold = state.coiled;
+        float hang = state.hanging;
         float flip = 1 - 2 * hang;
-        float walk = spider.anchor() == null ? amount : 0;
+        float walk = state.anchored ? 0 : amount;
 
         // 地面扑咬与悬吊进食共用的非线性捕食突刺：高抬镰钩张颚 -> 爆发前冲抱杀咬合 -> 平顺回位。
         float biteCoil = 0, biteStrike = 0;
@@ -133,7 +144,7 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
                 - 0.14F * biteCoil + 0.30F * biteStrike;
 
         cocoon.visible = false;
-        pendant.visible = spider.captive() == null && spider.lineLength(partial) < 0.1F;
+        pendant.visible = state.pendantVisible;
         for (int i = 0; i < 8; i++) {
             int side = i % 2 == 0 ? 1 : -1, row = i / 2;
             float beat = stride * 1.45F + ((row + i) % 2) * Mth.PI;

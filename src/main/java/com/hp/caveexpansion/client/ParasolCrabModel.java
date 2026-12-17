@@ -1,27 +1,34 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.ParasolCrab;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
+final class ParasolCrabModel extends EntityModel<ParasolCrabModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        boolean ripe;
+        float concealment;
+        float snapTime;
+    }
+
     private static final String[] PAIRS = {"a", "b", "c", "d"};
     private static final float[] HIP = {-2.45F, -0.8F, 0.95F, 2.7F};
     private static final float[] FAN = {15, 3, -14, -32};
-    private final ModelPart root, umbrella, stem, crab, leftEye, rightEye, leftPincer, rightPincer;
+    private final ModelPart umbrella, stem, crab, leftEye, rightEye, leftPincer, rightPincer;
     private final ModelPart[] left = new ModelPart[4], right = new ModelPart[4];
 
     ParasolCrabModel(ModelPart root) {
-        this.root = root;
+        super(root);
         umbrella = root.getChild("umbrella");
         stem = root.getChild("stem");
         crab = root.getChild("scuttle");
@@ -72,11 +79,6 @@ final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float ease(float t) {
         float u = Mth.clamp(t, 0, 1);
         return u * u * (3 - 2 * u);
@@ -93,18 +95,22 @@ final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
     }
 
     @Override
-    public void setupAnim(ParasolCrab creature, float stride, float amount, float age, float yaw, float pitch) {
-        umbrella.getChild("button").visible = creature.ripe();
-        float partial = age - creature.tickCount;
-        float folded = creature.concealment(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        umbrella.getChild("button").visible = state.ripe;
+        float folded = state.concealment;
         float active = 1 - folded;
-        float time = age + creature.getId() * 2.15F;
+        float time = age + state.entityId * 2.15F;
         float walk = Mth.clamp(amount * 1.85F, 0, 1) * active;
         float scuttle = stride * 1.26F;
         float sway = Mth.sin(time * 0.131F);
 
         // 4.4 刻宽幅张螯蓄势 -> 1.6 刻全身前冲交叉剪螯 -> 2.2 刻咬合顿帧 -> 4.8 刻平顺回位。
-        float attack = creature.snapTime(partial);
+        float attack = state.snapTime;
         float windup = 0, snap = 0;
         if (attack > 0) {
             if (attack < 4.4F) {

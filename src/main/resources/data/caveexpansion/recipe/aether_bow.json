@@ -7,15 +7,9 @@
     " AT"
   ],
   "key": {
-    "T": {
-      "item": "caveexpansion:angler_spider_silk"
-    },
-    "A": {
-      "item": "caveexpansion:aether_amber_ingot"
-    },
-    "S": {
-      "item": "caveexpansion:starvine_silver_ingot"
-    }
+    "T": "caveexpansion:angler_spider_silk",
+    "A": "caveexpansion:aether_amber_ingot",
+    "S": "caveexpansion:starvine_silver_ingot"
   },
   "result": {
     "id": "caveexpansion:aether_bow",

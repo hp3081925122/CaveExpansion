@@ -1,6 +1,5 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.WaystationKeeper;
 import java.util.EnumSet;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -8,11 +7,12 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
-final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
+final class WaystationKeeperModel extends HumanoidModel<HumanoidRenderState> {
     private final ModelPart feelers, leftWing, rightWing, coat, lamp;
 
     WaystationKeeperModel(ModelPart root) {
@@ -34,7 +34,7 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
         head.addOrReplaceChild("feelers", CubeListBuilder.create()
                 .texOffs(36, 0).addBox(-8, -7, 0, 16, 7, 0, EnumSet.of(Direction.NORTH)),
                 PartPose.offsetAndRotation(0, -7, -1.5F, 0.21F, 0, 0));
-        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         var body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(0, 26).addBox(-4, 0, -2, 8, 12, 4)
                 .texOffs(0, 16).addBox(-5, -0.25F, -3.5F, 10, 3, 7)
@@ -79,24 +79,18 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
     }
 
     @Override
-    public void prepareMobModel(WaystationKeeper keeper, float stride, float amount, float partialTick) {
-        boolean right = keeper.getMainArm() == HumanoidArm.RIGHT;
-        rightArmPose = right ? ArmPose.ITEM : ArmPose.EMPTY;
-        leftArmPose = right ? ArmPose.EMPTY : ArmPose.ITEM;
-        super.prepareMobModel(keeper, stride, amount, partialTick);
-    }
-
-    @Override
-    public void setupAnim(WaystationKeeper keeper, float stride, float amount, float age, float yaw, float pitch) {
+    public void setupAnim(HumanoidRenderState state) {
         // 屏蔽原版人形近战挥拳对拉弓撒放动作的干扰，保留纯净行走待机基底后再叠加老练射手侧身引弓与撒放回弹。
-        float shot = this.attackTime;
-        this.attackTime = 0;
-        super.setupAnim(keeper, stride, amount, age, yaw, pitch);
-        this.attackTime = shot;
+        float shot = state.attackTime;
+        state.attackTime = 0;
+        super.setupAnim(state);
+        state.attackTime = shot;
 
-        float partial = age - keeper.tickCount;
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
         float breath = Mth.sin(age * 0.085F);
-        float use = keeper.isUsingItem() ? keeper.getTicksUsingItem() + partial : 0;
+        float use = state.isUsingItem ? state.ticksUsingItem : 0;
         float lift = quadOut(Mth.clamp(use / 5.0F, 0, 1));
         float draw = ease(Mth.clamp((use - 2.0F) / 18.0F, 0, 1));
         float postHold = 0, releaseKick = 0;
@@ -109,7 +103,7 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
         float activeLift = Math.max(lift, postHold);
         float stance = Math.max(draw, postHold);
 
-        boolean right = keeper.getMainArm() == HumanoidArm.RIGHT;
+        boolean right = state.mainArm == HumanoidArm.RIGHT;
         var hold = right ? rightArm : leftArm;
         var pull = right ? leftArm : rightArm;
         float side = right ? 1 : -1;

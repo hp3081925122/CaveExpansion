@@ -7,12 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -39,18 +39,18 @@ final class MosslightPiece extends TemplateStructurePiece {
                         : new BlockPos((i % 3 - 1) * 16, 0, (i / 3 - 1) * 16).rotate(rotation);
                 BlockPos corner = StructureTemplate.getZeroPositionWithTransform(origin.offset(offset),
                         Mirror.NONE, rotation, 16, 16);
-                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MOD_ID, folder + "/" + sections[i]);
+                Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, folder + "/" + sections[i]);
                 builder.addPiece(new MosslightPiece(type, context.structureTemplateManager(), id, corner, rotation));
             }
         });
     }
 
-    MosslightPiece(StructurePieceType type, StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
+    MosslightPiece(StructurePieceType type, StructureTemplateManager manager, Identifier id, BlockPos pos, Rotation rotation) {
         super(type, 0, manager, id, id.toString(), settings(rotation), pos);
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, CompoundTag tag) {
-        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getStringOr("Rot", "NONE"))));
     }
 
     private static StructurePlaceSettings settings(Rotation rotation) {
@@ -82,7 +82,7 @@ final class MosslightPiece extends TemplateStructurePiece {
                 if (level.getBlockEntity(pos) instanceof BrushableBlockEntity dust) {
                     String table = lit ? "archaeology/grave_seal" : "archaeology/grave_offering";
                     dust.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
-                            ResourceLocation.fromNamespaceAndPath(MOD_ID, table)), seed ^ pos.asLong());
+                            Identifier.fromNamespaceAndPath(MOD_ID, table)), seed ^ pos.asLong());
                 }
             }
             return;
@@ -97,8 +97,9 @@ final class MosslightPiece extends TemplateStructurePiece {
         Mob resident;
         boolean ranch = name.startsWith("ranch_");
         if ("lake_loach".equals(name) || "parasol_crab".equals(name)) {
-            resident = "lake_loach".equals(name) ? ForestMobs.LANTERN_LOACH.get().create(level.getLevel())
-                    : ForestMobs.PARASOL_CRAB.get().create(level.getLevel());
+            resident = "lake_loach".equals(name)
+                    ? ForestMobs.LANTERN_LOACH.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE)
+                    : ForestMobs.PARASOL_CRAB.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (resident == null) return;
             resident.setPersistenceRequired();
         } else if ("rotwood_beetle".equals(name) || "lantern_treant".equals(name)
@@ -106,31 +107,31 @@ final class MosslightPiece extends TemplateStructurePiece {
             level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             if (level.getDifficulty() == Difficulty.PEACEFUL) return;
             if ("rotwood_beetle".equals(name)) {
-                var beetle = ForestMobs.ROTWOOD_BEETLE.get().create(level.getLevel());
+                var beetle = ForestMobs.ROTWOOD_BEETLE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (beetle == null || !beetle.guardLumberyard(pos)) return;
                 resident = beetle;
             } else if ("lantern_treant".equals(name)) {
-                var tree = ForestMobs.LANTERN_TREANT.get().create(level.getLevel());
+                var tree = ForestMobs.LANTERN_TREANT.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (tree == null || !tree.guardCourtyard(pos)) return;
                 resident = tree;
             } else if ("starsilver_drake".equals(name)) {
-                var drake = ForestMobs.STARSILVER_DRAKE.get().create(level.getLevel());
+                var drake = ForestMobs.STARSILVER_DRAKE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (drake == null || !drake.guardPalace(pos)) return;
                 resident = drake;
             } else {
-                resident = ForestMobs.LANTERN_MIMIC.get().create(level.getLevel());
+                resident = ForestMobs.LANTERN_MIMIC.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (resident == null) return;
                 resident.setPersistenceRequired();
             }
         } else if (ranch) {
             resident = switch (name) {
-                case "ranch_herder" -> ForestMobs.MOSSKIN.get().create(level.getLevel());
-                case "ranch_deer" -> ForestMobs.MOSS_ANTLER_DEER.get().create(level.getLevel());
-                case "ranch_crab" -> ForestMobs.PARASOL_CRAB.get().create(level.getLevel());
-                case "ranch_moth" -> ForestMobs.STAR_MOTH.get().create(level.getLevel());
-                case "ranch_monkey" -> ForestMobs.BOUGH_MONKEY.get().create(level.getLevel());
-                case "ranch_tuftail" -> ForestMobs.TUFTAIL.get().create(level.getLevel());
-                case "ranch_loach" -> ForestMobs.LANTERN_LOACH.get().create(level.getLevel());
+                case "ranch_herder" -> ForestMobs.MOSSKIN.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_deer" -> ForestMobs.MOSS_ANTLER_DEER.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_crab" -> ForestMobs.PARASOL_CRAB.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_moth" -> ForestMobs.STAR_MOTH.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_monkey" -> ForestMobs.BOUGH_MONKEY.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_tuftail" -> ForestMobs.TUFTAIL.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                case "ranch_loach" -> ForestMobs.LANTERN_LOACH.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 default -> null;
             };
             if (resident == null) return;
@@ -143,22 +144,22 @@ final class MosslightPiece extends TemplateStructurePiece {
                 keeper.bindRanch(store, local(pasture ? new BlockPos(5, 3, 14) : village ? new BlockPos(3, 3, 8) : new BlockPos(2, 6, 7)));
             } else RanchGoal.attach(resident, store, pos);
         } else if ("warrior".equals(name)) {
-            var warrior = ForestMobs.WARRIOR.get().create(level.getLevel());
+            var warrior = ForestMobs.WARRIOR.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (warrior == null) return;
             warrior.setPost(pos);
             resident = warrior;
         } else if ("guard".equals(name)) {
-            var guard = ForestMobs.STARSILVER_GUARD.get().create(level.getLevel());
+            var guard = ForestMobs.STARSILVER_GUARD.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (guard == null) return;
             // 矿井分层、树冠分台驻守，避免守卫离开各自的岗点。
             if (getType() == ForestRuin.PIECE.get() || getType() == MosslightMine.PIECE.get() || getType() == CanopyHamlet.PIECE.get()) {
-                guard.restrictTo(pos.immutable(), 11);
+                guard.setHomeTo(pos.immutable(), 11);
             } else guard.setPost(getBoundingBox().getCenter().atY(pos.getY()));
             resident = guard;
         } else {
             var craft = Mosskin.Craft.byId(name);
             if (!craft.id.equals(name) || craft == Mosskin.Craft.HERDER) return;
-            var mosskin = ForestMobs.MOSSKIN.get().create(level.getLevel());
+            var mosskin = ForestMobs.MOSSKIN.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (mosskin == null) return;
             mosskin.settle(pos, craft, tradeSite());
             if (craft == Mosskin.Craft.FISHER) mosskin.bindPier(local(new BlockPos(9, 3, 0)));
@@ -167,8 +168,8 @@ final class MosslightPiece extends TemplateStructurePiece {
         }
         Block space = "ranch_loach".equals(name) || "lake_loach".equals(name) ? Blocks.WATER : Blocks.CAVE_AIR;
         level.setBlock(pos, space.defaultBlockState(), Block.UPDATE_CLIENTS);
-        resident.moveTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
-        EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        resident.snapTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
+        EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         level.addFreshEntityWithPassengers(resident);
     }
 

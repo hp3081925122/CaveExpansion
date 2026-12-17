@@ -1,10 +1,10 @@
 package com.hp.caveexpansion.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -13,8 +13,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -24,6 +24,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,7 +67,7 @@ public final class LanternMimic extends Monster {
         return null;
     }
 
-    public static boolean canSpawn(EntityType<LanternMimic> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<LanternMimic> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.isEmptyBlock(pos)
                 && level.isEmptyBlock(pos.below()) && level.getBiome(pos).is(FOREST)
@@ -110,7 +112,7 @@ public final class LanternMimic extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         oldOpen = open;
         oldFlutter = flutter;
         oldDive = dive;
@@ -121,16 +123,16 @@ public final class LanternMimic extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (isInWaterOrBubble() || isInLava()) {
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (isInWater() || isInLava()) {
             if (entityData.get(MODE) != FLY) retreat();
             setDeltaMovement(0, 0.18, 0);
             return;
         }
         byte mode = entityData.get(MODE);
         if (mode == FLARE || mode == DIVE) {
-            attack(mode);
+            attack(level, mode);
             return;
         }
         if (roost != null && (!level().isLoaded(roost) || !support(level().getBlockState(roost))
@@ -161,7 +163,7 @@ public final class LanternMimic extends Monster {
                 && !player.isInvisible() && canAttack(player) && !isAlliedTo(player);
     }
 
-    private void attack(byte mode) {
+    private void attack(ServerLevel level, byte mode) {
         if (!(getTarget() instanceof Player prey) || !vulnerable(prey)
                 || distanceToSqr(prey) > 256 || !hasLineOfSight(prey)) {
             retreat();
@@ -181,7 +183,7 @@ public final class LanternMimic extends Monster {
         boolean bite = getBoundingBox().inflate(0.16).intersects(prey.getBoundingBox());
         if (bite) {
             swing(InteractionHand.MAIN_HAND);
-            doHurtTarget(prey);
+            doHurtTarget(level, prey);
         }
         if (bite || to.lengthSqr() < 0.075 || tickCount >= changeAt || horizontalCollision || verticalCollision) {
             retreat();
@@ -249,18 +251,18 @@ public final class LanternMimic extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (roost != null) tag.putLong("LanternRoost", roost.asLong());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (roost != null) output.putLong("LanternRoost", roost.asLong());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("LanternRoost")) {
-            roost = BlockPos.of(tag.getLong("LanternRoost"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("LanternRoost").ifPresent(pos -> {
+            roost = BlockPos.of(pos);
             returnUntil = tickCount + 116;
-        }
+        });
     }
 
     @Override

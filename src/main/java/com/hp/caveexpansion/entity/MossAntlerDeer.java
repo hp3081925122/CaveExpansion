@@ -3,7 +3,6 @@ package com.hp.caveexpansion.entity;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,9 +14,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -40,6 +39,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.IShearable;
 
@@ -61,7 +62,7 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 22).add(Attributes.MOVEMENT_SPEED, 0.255)
+        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 22).add(Attributes.MOVEMENT_SPEED, 0.255)
                 .add(Attributes.FOLLOW_RANGE, 20).add(Attributes.STEP_HEIGHT, 1);
     }
 
@@ -69,7 +70,7 @@ public final class MossAntlerDeer extends Animal implements IShearable {
         return state.is(HUMUS.get()) || state.is(Blocks.MOSS_BLOCK);
     }
 
-    public static boolean canSpawn(EntityType<MossAntlerDeer> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<MossAntlerDeer> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (!level.getBiome(pos).is(FOREST) || !pasture(level.getBlockState(pos.below()))) return false;
         var box = type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -78,7 +79,7 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
                                          SpawnGroupData data) {
         return super.finalizeSpawn(level, difficulty, reason, data == null ? new AgeableMobGroupData(0.25F) : data);
     }
@@ -95,7 +96,7 @@ public final class MossAntlerDeer extends Animal implements IShearable {
 
     @Override
     public MossAntlerDeer getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        return ForestMobs.MOSS_ANTLER_DEER.get().create(level);
+        return ForestMobs.MOSS_ANTLER_DEER.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -130,29 +131,29 @@ public final class MossAntlerDeer extends Animal implements IShearable {
 
     @Override
     public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
-        if (level.isClientSide || !isShearable(player, tool, level, pos)) return List.of();
+        if (level.isClientSide() || !isShearable(player, tool, level, pos)) return List.of();
         entityData.set(BROWSES_LEFT, 3);
         playSound(SoundEvents.MOOSHROOM_SHEAR, 0.7F, 1.15F);
         return List.of(new ItemStack(ForestMobs.ANTLER_MOSS.get(), 1 + random.nextInt(3)));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("MossBrowsesLeft", entityData.get(BROWSES_LEFT));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("MossBrowsesLeft", entityData.get(BROWSES_LEFT));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         RanchGoal.restoreYard(this);
-        entityData.set(BROWSES_LEFT, Mth.clamp(tag.getInt("MossBrowsesLeft"), 0, 3));
+        entityData.set(BROWSES_LEFT, Mth.clamp(input.getIntOr("MossBrowsesLeft", 0), 0, 3));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             oldGraze = graze;
             graze = Mth.approach(graze, entityData.get(POSTURE) == GRAZE ? 1 : 0, 0.105F);
         }
@@ -163,11 +164,11 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     public boolean fleeing() { return entityData.get(POSTURE) == FLEE; }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (tickCount >= guardUntil) calf = null;
         if (tickCount < alarmUntil || (tickCount + getId()) % 20 != 0) return;
-        for (Monster predator : level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(6, 3, 6))) {
+        for (Monster predator : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(6, 3, 6))) {
             if (predator.isAlive() && hasLineOfSight(predator)) {
                 warnHerd(predator.position());
                 return;
@@ -176,12 +177,10 @@ public final class MossAntlerDeer extends Animal implements IShearable {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
-        if (!level().isClientSide) {
-            Vec3 danger = source.getSourcePosition();
-            warnHerd(danger == null ? position() : danger);
-        }
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        Vec3 danger = source.getSourcePosition();
+        warnHerd(danger == null ? position() : danger);
         return true;
     }
 

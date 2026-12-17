@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -13,9 +14,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -67,7 +68,7 @@ public final class GloamClimber extends Monster {
         return block.is(LOG.get()) || block.is(DECAYED.get()) || block.is(STIPE.get());
     }
 
-    public static boolean canSpawn(EntityType<GloamClimber> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<GloamClimber> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !level.isEmptyBlock(pos)
                 || !level.getBiome(pos).is(FOREST) || !level.isAreaLoaded(pos, 7)
@@ -127,11 +128,11 @@ public final class GloamClimber extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (tickCount < nextGrip || entityData.get(STANCE) == LEAP) return;
         LivingEntity victim = getTarget();
-        if (isInWaterOrBubble() || isInLava()) {
+        if (isInWater() || isInLava()) {
             if (wall() != Direction.DOWN) release();
             return;
         }
@@ -204,7 +205,7 @@ public final class GloamClimber extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         lastFan = fan;
         lastSpring = spring;
         byte state = entityData.get(STANCE);
@@ -235,7 +236,7 @@ public final class GloamClimber extends Monster {
         public boolean canUse() {
             prey = getTarget();
             return prey != null && tickCount >= nextLeap && (onGround() || wall() != Direction.DOWN)
-                    && !isInWaterOrBubble() && canSpring(prey);
+                    && !isInWater() && canSpring(prey);
         }
 
         @Override
@@ -266,7 +267,7 @@ public final class GloamClimber extends Monster {
             if (stance == DISPLAY) {
                 getLookControl().setLookAt(prey, 45, 30);
                 if (tickCount < launchAt) return;
-                if (!hasLineOfSight(prey) || isInWaterOrBubble()) {
+                if (!hasLineOfSight(prey) || isInWater()) {
                     recoverAt = tickCount;
                     return;
                 }
@@ -278,15 +279,15 @@ public final class GloamClimber extends Monster {
                 setOnGround(false);
                 setDeltaMovement((aimX - getX()) / flight, Mth.clamp(0.34 + dy * 0.078, -0.08, 0.49),
                         (aimZ - getZ()) / flight);
-                hasImpulse = true;
+                needsSync = true;
                 playSound(SoundEvents.FROG_LONG_JUMP, 0.68F, 1.4F);
             } else if (stance == LEAP) {
                 boolean contact = getBoundingBox().inflate(0.19).intersects(prey.getBoundingBox()) && hasLineOfSight(prey);
-                if (contact) {
+                if (contact && level() instanceof ServerLevel server) {
                     swing(InteractionHand.MAIN_HAND);
-                    doHurtTarget(prey);
+                    doHurtTarget(server, prey);
                 }
-                if (contact || onGround() || horizontalCollision || isInWaterOrBubble()) {
+                if (contact || onGround() || horizontalCollision || isInWater()) {
                     entityData.set(STANCE, LOW);
                     recoverAt = tickCount + 10;
                 }

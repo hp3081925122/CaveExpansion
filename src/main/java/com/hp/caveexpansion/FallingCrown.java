@@ -7,11 +7,11 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
@@ -97,7 +99,7 @@ public final class FallingCrown extends Entity implements IEntityWithComplexSpaw
         for (BlockPos p : bottom.values()) {
             // 果串柔软，不能让整棵树悬在果尖上。
             int distance = 0;
-            while (distance < drop && p.getY() - distance > level.getMinBuildHeight()) {
+            while (distance < drop && p.getY() - distance > level.getMinY()) {
                 BlockPos below = p.below(distance + 1);
                 if (!level.isEmptyBlock(below) && !moving.containsKey(below)) break;
                 distance++;
@@ -221,22 +223,23 @@ public final class FallingCrown extends Entity implements IEntityWithComplexSpaw
         };
     }
 
-    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(16, 48, 16); }
+    public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(16, 48, 16); }
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {}
     @Override public void writeSpawnData(RegistryFriendlyByteBuf data) { data.writeVarIntArray(blocks); }
     @Override public void readSpawnData(RegistryFriendlyByteBuf data) { blocks = data.readVarIntArray(LIMIT); }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putIntArray("Crown", blocks);
-        tag.putInt("LandingY", landingY);
-        tag.putDouble("FallSpeed", speed);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putIntArray("Crown", blocks);
+        output.putInt("LandingY", landingY);
+        output.putDouble("FallSpeed", speed);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        blocks = tag.getIntArray("Crown");
-        landingY = tag.getInt("LandingY");
-        speed = tag.getDouble("FallSpeed");
+    protected void readAdditionalSaveData(ValueInput input) {
+        blocks = input.getIntArray("Crown").orElse(new int[0]);
+        landingY = input.getIntOr("LandingY", 0);
+        speed = input.getDoubleOr("FallSpeed", 0);
     }
 }

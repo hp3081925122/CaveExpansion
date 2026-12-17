@@ -9,7 +9,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,14 +22,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -55,7 +57,7 @@ public final class ForestBroodmother extends Monster {
             SynchedEntityData.defineId(ForestBroodmother.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> MARK =
             SynchedEntityData.defineId(ForestBroodmother.class, EntityDataSerializers.BLOCK_POS);
-    private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(),
+    private final ServerBossEvent bar = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random), getDisplayName(),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     // 血条观众可以包含创造、旁观玩家，伤害与救援奖励只使用参战名单。
     private final Set<ServerPlayer> tracking = new HashSet<>();
@@ -88,14 +90,14 @@ public final class ForestBroodmother extends Monster {
                 || !level.isAreaLoaded(anchor, 3)) return;
         var nests = BroodNests.get(level);
         if (nests.occupied(anchor)) return;
-        var boss = ForestMobs.BROODMOTHER.get().create(level);
+        var boss = ForestMobs.BROODMOTHER.get().create(level, EntitySpawnReason.STRUCTURE);
         if (boss == null) return;
         boss.home = anchor;
         boss.bound = true;
-        boss.moveTo(anchor, 0, 0);
+        boss.snapTo(anchor, 0, 0);
         if (!level.noCollision(boss) || !boss.hasLineOfSight(player)) return;
         boss.face(player);
-        EventHooks.finalizeMobSpawn(boss, level, level.getCurrentDifficultyAt(anchor), MobSpawnType.STRUCTURE, null);
+        EventHooks.finalizeMobSpawn(boss, level, level.getCurrentDifficultyAt(anchor), EntitySpawnReason.STRUCTURE, null);
         if (nests.claim(anchor, boss.getUUID()) && !level.addFreshEntity(boss)) {
             nests.finish(anchor, boss.getUUID(), false);
         }
@@ -152,29 +154,29 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (home != null) tag.putLong("BroodHome", home.asLong());
-        tag.putBoolean("NestBound", bound);
-        tag.putBoolean("BroodConfigured", configured);
-        tag.putInt("BroodPhase", phase());
-        tag.putInt("NextWeb", Math.max(0, nextWeb - tickCount));
-        tag.putInt("NextCall", Math.max(0, nextCall - tickCount));
-        tag.putInt("NextSpecial", Math.max(0, nextSpecial - tickCount));
-        tag.putInt("BroodRotation", rotation);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (home != null) output.putLong("BroodHome", home.asLong());
+        output.putBoolean("NestBound", bound);
+        output.putBoolean("BroodConfigured", configured);
+        output.putInt("BroodPhase", phase());
+        output.putInt("NextWeb", Math.max(0, nextWeb - tickCount));
+        output.putInt("NextCall", Math.max(0, nextCall - tickCount));
+        output.putInt("NextSpecial", Math.max(0, nextSpecial - tickCount));
+        output.putInt("BroodRotation", rotation);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        home = tag.contains("BroodHome") ? BlockPos.of(tag.getLong("BroodHome")) : null;
-        bound = home != null && tag.getBoolean("NestBound");
-        configured = tag.getBoolean("BroodConfigured");
-        entityData.set(PHASE, (byte) Mth.clamp(tag.getInt("BroodPhase"), 1, 3));
-        nextWeb = tickCount + tag.getInt("NextWeb");
-        nextCall = tickCount + tag.getInt("NextCall");
-        nextSpecial = tickCount + tag.getInt("NextSpecial");
-        rotation = Mth.clamp(tag.getInt("BroodRotation"), 0, 2);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        home = input.getLong("BroodHome").map(BlockPos::of).orElse(null);
+        bound = home != null && input.getBooleanOr("NestBound", false);
+        configured = input.getBooleanOr("BroodConfigured", false);
+        entityData.set(PHASE, (byte) Mth.clamp(input.getIntOr("BroodPhase", 1), 1, 3));
+        nextWeb = tickCount + input.getIntOr("NextWeb", 0);
+        nextCall = tickCount + input.getIntOr("NextCall", 0);
+        nextSpecial = tickCount + input.getIntOr("NextSpecial", 0);
+        rotation = Mth.clamp(input.getIntOr("BroodRotation", 0), 0, 2);
         aim = getYRot();
     }
 
@@ -194,11 +196,11 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (action() == EMERGE
                 || source.getEntity() instanceof Broodling || source.getEntity() instanceof MosskinArcher
                 || source.getEntity() instanceof Player player && bound && !opponent(player))) return false;
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
     private void face(Player target) {
@@ -254,7 +256,7 @@ public final class ForestBroodmother extends Monster {
 
     @Override
     public void tick() {
-        if (!level().isClientSide && (rejected || !BroodConfig.ENABLED.get())) {
+        if (!level().isClientSide() && (rejected || !BroodConfig.ENABLED.get())) {
             discard();
             return;
         }
@@ -293,9 +295,9 @@ public final class ForestBroodmother extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (action() == EMERGE || !(level() instanceof ServerLevel server)) return;
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
+        if (action() == EMERGE) return;
         swarm.removeIf(Entity::isRemoved);
         archers.removeIf(Entity::isRemoved);
         webs.removeIf(Entity::isRemoved);
@@ -465,7 +467,10 @@ public final class ForestBroodmother extends Monster {
     }
 
     void strike(Player target, double factor) {
-        target.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor));
+        if (level() instanceof ServerLevel server) {
+            target.hurtServer(server, damageSources().mobAttack(this),
+                    (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor));
+        }
     }
 
     private void layWeb(ServerLevel server, Vec3 point) {
@@ -474,7 +479,7 @@ public final class ForestBroodmother extends Monster {
         if (!server.isAreaLoaded(foot, 2)) return;
         for (int i = 0; i < 4; i++, foot = foot.below()) {
             if (!server.getBlockState(foot.below()).isFaceSturdy(server, foot.below(), Direction.UP)) continue;
-            var web = ForestMobs.BROOD_WEB.get().create(server);
+            var web = ForestMobs.BROOD_WEB.get().create(server, EntitySpawnReason.MOB_SUMMONED);
             if (web == null) return;
             web.bind(this, new Vec3(point.x, foot.getY(), point.z));
             if (server.noCollision(web) && server.addFreshEntity(web)) webs.add(web);
@@ -484,7 +489,7 @@ public final class ForestBroodmother extends Monster {
 
     private void callArcher(ServerLevel server) {
         if (archers.size() >= BroodConfig.ARCHERS.get()) return;
-        var archer = ForestMobs.ARCHER.get().create(server);
+        var archer = ForestMobs.ARCHER.get().create(server, EntitySpawnReason.MOB_SUMMONED);
         if (archer == null) return;
         // 两次蜕变优先从不同侧翼牵出弓手。只检查巢内已加载的落脚点。
         for (int i = 0; i < 8; i++) {
@@ -496,7 +501,7 @@ public final class ForestBroodmother extends Monster {
                 if (!server.getBlockState(feet.below()).isFaceSturdy(server, feet.below(), Direction.UP)) continue;
                 var point = Vec3.atBottomCenterOf(feet);
                 if (!home.closerToCenterThan(point, 14)) continue;
-                archer.moveTo(point, aim, 0);
+                archer.snapTo(point, aim, 0);
                 if (!server.noCollision(archer)) continue;
                 archer.bind(this);
                 if (server.addFreshEntity(archer)) {
@@ -514,7 +519,7 @@ public final class ForestBroodmother extends Monster {
             BlockPos feet = BlockPos.containing(point);
             if (!home.closerToCenterThan(point, 14) || !server.isLoaded(feet)
                     || !server.getBlockState(feet.below()).isFaceSturdy(server, feet.below(), Direction.UP)) continue;
-            var child = ForestMobs.BROODLING.get().create(server);
+            var child = ForestMobs.BROODLING.get().create(server, EntitySpawnReason.MOB_SUMMONED);
             if (child == null) return;
             child.bind(this, Vec3.atBottomCenterOf(feet));
             if (server.noCollision(child) && server.addFreshEntity(child)) {
@@ -529,10 +534,11 @@ public final class ForestBroodmother extends Monster {
         for (var archer : archers) {
             if (!archer.isAlive()) continue;
             // 只在确认死亡后解救本场还活着的弓手，不继承巢母的目标。
-            var resident = archer.convertTo(ForestMobs.FREED_ARCHER.get(), true);
+            var resident = archer.convertTo(ForestMobs.FREED_ARCHER.get(),
+                    ConversionParams.single(archer, true, true), converted -> {});
             if (resident == null || !resident.isAddedToLevel()) continue;
             rescued = true;
-            resident.restrictTo(resident.blockPosition(), 10);
+            resident.setHomeTo(resident.blockPosition(), 10);
             resident.playSound(SoundEvents.WOOL_BREAK, 0.8F, 1.3F);
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, resident.getX(), resident.getY(0.75), resident.getZ(),
                     7, 0.3, 0.35, 0.3, 0.02);

@@ -12,12 +12,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.AbstractSchoolingFish;
+import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -46,7 +46,7 @@ public final class LanternLoach extends AbstractSchoolingFish {
     }
 
     // 在底层水源中出生，头顶还需一格水。洞湖远低于原版鱼类的海平面生成区间。
-    public static boolean canSpawn(EntityType<LanternLoach> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<LanternLoach> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (!stillWater(level, pos) || !stillWater(level, pos.above())) return false;
         var bed = level.getBlockState(pos.below());
@@ -111,7 +111,7 @@ public final class LanternLoach extends AbstractSchoolingFish {
     public void tick() {
         super.tick();
         if (feeding > 0 && --feeding == 0) entityData.set(GRAZING, false);
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             previousGraze = graze;
             graze = Mth.clamp(graze + (entityData.get(GRAZING) ? 0.16F : -0.2F), 0, 1);
         }

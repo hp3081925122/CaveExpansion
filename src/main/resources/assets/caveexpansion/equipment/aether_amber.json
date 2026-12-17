@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "caveexpansion:aether_amber"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "caveexpansion:aether_amber"
+      }
+    ]
+  }
+}

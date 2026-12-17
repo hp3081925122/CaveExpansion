@@ -1,0 +1,117 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "caveexpansion:resin",
+    "entries": [
+      {
+        "threshold": 0.33,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "caveexpansion:item/rotwood_bulwark_inventory_1"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:condition",
+            "property": "minecraft:using_item",
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_1_blocking"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_1"
+            }
+          }
+        }
+      },
+      {
+        "threshold": 0.66,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "caveexpansion:item/rotwood_bulwark_inventory_2"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:condition",
+            "property": "minecraft:using_item",
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_2_blocking"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_2"
+            }
+          }
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "caveexpansion:item/rotwood_bulwark_inventory_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:condition",
+            "property": "minecraft:using_item",
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_3_blocking"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "caveexpansion:item/rotwood_bulwark_3"
+            }
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "caveexpansion:item/rotwood_bulwark_inventory"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "caveexpansion:item/rotwood_bulwark_blocking"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "caveexpansion:item/rotwood_bulwark"
+        }
+      }
+    }
+  }
+}

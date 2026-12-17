@@ -2,7 +2,7 @@ package com.hp.caveexpansion;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -145,12 +145,12 @@ final class ForestTerrain {
     }
 
     // 按结构集的真实分布排查候选点，不请求相邻区块。
-    static boolean nearCandidate(Structure.GenerationContext context, ChunkPos center, ResourceLocation id, int radius) {
-        var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(id);
+    static boolean nearCandidate(Structure.GenerationContext context, ChunkPos center, Identifier id, int radius) {
+        var set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(id);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;
         int step = placement.spacing();
-        for (int x = Math.floorDiv(center.x - radius, step); x <= Math.floorDiv(center.x + radius, step); x++) {
-            for (int z = Math.floorDiv(center.z - radius, step); z <= Math.floorDiv(center.z + radius, step); z++) {
+        for (int x = Math.floorDiv(center.x() - radius, step); x <= Math.floorDiv(center.x() + radius, step); x++) {
+            for (int z = Math.floorDiv(center.z() - radius, step); z <= Math.floorDiv(center.z() + radius, step); z++) {
                 if (center.getChessboardDistance(placement.getPotentialStructureChunk(context.seed(), x * step, z * step))
                         <= radius) return true;
             }

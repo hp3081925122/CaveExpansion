@@ -5,11 +5,11 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -18,18 +18,21 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import static com.hp.caveexpansion.entity.DrakeSkill.*;
 
@@ -45,8 +48,8 @@ public final class StarsilverDrake extends Monster {
     private static final EntityDataAccessor<Float> AIM = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> REACH = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> MASK = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Vector3f> MARK = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.VECTOR3);
-    private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
+    private static final EntityDataAccessor<Vector3fc> MARK = SynchedEntityData.defineId(StarsilverDrake.class, EntityDataSerializers.VECTOR3);
+    private final ServerBossEvent bar = new ServerBossEvent(net.minecraft.util.Mth.createInsecureUUID(this.random), getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
     private final Set<ServerPlayer> viewers = new HashSet<>();
     private final Set<UUID> struck = new HashSet<>();
     private int nextAttack, nextStar, nextBeam, nextSpires, nextSweep;
@@ -69,7 +72,7 @@ public final class StarsilverDrake extends Monster {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level().isClientSide || getPersistentData().getBoolean(CONFIGURED)) return;
+        if (level().isClientSide() || getPersistentData().getBooleanOr(CONFIGURED, false)) return;
 
         // 保留召唤时已指定的属性，后续读档也不再套用配置。
         var health = getAttribute(Attributes.MAX_HEALTH);
@@ -89,11 +92,10 @@ public final class StarsilverDrake extends Monster {
         getPersistentData().putBoolean(CONFIGURED, true);
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
         // 长尾和双角超出躯干碰撞箱，只扩大渲染裁剪范围。
         float scale = getScale();
-        return super.getBoundingBoxForCulling().inflate(4.25 * scale, 2.25 * scale, 4.25 * scale);
+        return getBoundingBox().inflate(4.25 * scale, 2.25 * scale, 4.25 * scale);
     }
 
     @Override
@@ -110,7 +112,7 @@ public final class StarsilverDrake extends Monster {
 
     public boolean guardPalace(BlockPos post) {
         if (!StarsilverDrakeConfig.PALACE.get()) return false;
-        restrictTo(post.immutable(), PALACE_RADIUS);
+        setHomeTo(post.immutable(), PALACE_RADIUS);
         entityData.set(REST, DORMANT);
         return true;
     }
@@ -124,17 +126,17 @@ public final class StarsilverDrake extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (hasRestriction()) tag.putLong("PalacePost", getRestrictCenter().asLong());
-        if (dormant()) tag.putBoolean("PalaceDormant", true);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (hasHome()) output.putLong("PalacePost", getHomePosition().asLong());
+        if (dormant()) output.putBoolean("PalaceDormant", true);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("PalacePost")) restrictTo(BlockPos.of(tag.getLong("PalacePost")), PALACE_RADIUS);
-        entityData.set(REST, tag.getBoolean("PalaceDormant") ? DORMANT : ALERT);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("PalacePost").ifPresent(pos -> setHomeTo(BlockPos.of(pos), PALACE_RADIUS));
+        entityData.set(REST, input.getBooleanOr("PalaceDormant", false) ? DORMANT : ALERT);
     }
 
     public DrakeSkill skill() {
@@ -154,7 +156,8 @@ public final class StarsilverDrake extends Monster {
     }
 
     public Vec3 mark() {
-        return new Vec3(entityData.get(MARK));
+        Vector3fc v = entityData.get(MARK);
+        return new Vec3(v.x(), v.y(), v.z());
     }
 
     public float reach() {
@@ -173,8 +176,8 @@ public final class StarsilverDrake extends Monster {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 4, true, false,
-                target -> isWithinRestriction(target.blockPosition())) {
-            @Override public boolean canUse() { return entityData.get(REST) == ALERT && isWithinRestriction() && super.canUse(); }
+                (target, level) -> isWithinHome(target.blockPosition())) {
+            @Override public boolean canUse() { return entityData.get(REST) == ALERT && isWithinHome() && super.canUse(); }
         });
     }
 
@@ -186,14 +189,14 @@ public final class StarsilverDrake extends Monster {
     private void awaken(Player player) {
         entityData.set(START, level().getGameTime());
         entityData.set(REST, WAKING);
-        if (isWithinRestriction(player.blockPosition())) setTarget(player);
+        if (isWithinHome(player.blockPosition())) setTarget(player);
         playSound(ForestSounds.DRAKE_AWAKEN.get(), 1.25F, 1);
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean hit = super.hurt(source, amount);
-        if (hit && isAlive() && !level().isClientSide && dormant()
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hit = super.hurtServer(level, source, amount);
+        if (hit && isAlive() && dormant()
                 && source.getEntity() instanceof Player player && enemy(player)) awaken(player);
         return hit;
     }
@@ -204,12 +207,12 @@ public final class StarsilverDrake extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         if (dormant()) {
             if (tickCount % 5 == 0) {
                 int range = StarsilverDrakeConfig.WAKE_RANGE.get();
-                Player visitor = level().getNearestPlayer(getX(), getY(), getZ(), range,
+                Player visitor = server.getNearestPlayer(getX(), getY(), getZ(), range,
                         other -> other instanceof Player player && distanceToSqr(player) < range * range
                                 && enemy(player) && hasLineOfSight(player));
                 if (visitor != null) awaken(visitor);
@@ -221,17 +224,17 @@ public final class StarsilverDrake extends Monster {
             entityData.set(REST, ALERT);
         }
         if (skill() != IDLE) {
-            advance(skill(), (int) elapsed(0));
+            advance(server, skill(), (int) elapsed(0));
             return;
         }
         LivingEntity target = getTarget();
-        if (!enemy(target) || !isWithinRestriction(target.blockPosition()) || !isWithinRestriction()) {
+        if (!enemy(target) || !isWithinHome(target.blockPosition()) || !isWithinHome()) {
             if (target != null) {
                 setTarget(null);
                 getNavigation().stop();
             }
-            if (hasRestriction() && tickCount % 20 == 0 && !getRestrictCenter().closerToCenterThan(position(), 2)) {
-                BlockPos post = getRestrictCenter();
+            if (hasHome() && tickCount % 20 == 0 && !getHomePosition().closerToCenterThan(position(), 2)) {
+                BlockPos post = getHomePosition();
                 getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 1);
             }
             return;
@@ -336,7 +339,7 @@ public final class StarsilverDrake extends Monster {
         } else super.travel(input);
     }
 
-    private void advance(DrakeSkill move, int time) {
+    private void advance(ServerLevel server, DrakeSkill move, int time) {
         if (time >= move.duration || (!onGround() && getDeltaMovement().y < -0.4)) {
             entityData.set(SKILL, (byte) 0);
             int delay = StarsilverDrakeConfig.RECOVERY.get();
@@ -358,7 +361,7 @@ public final class StarsilverDrake extends Monster {
             int row = (time - move.hit) / 2;
             if (move == SPIRES && (mask() & (7 << (row * 3))) == 0) return;
             Vec3 point = position().add(move == SPIRES ? spire(forward(), row, 0) : mark());
-            level().playSound(null, BlockPos.containing(point), SoundEvents.GLASS_BREAK, getSoundSource(),
+            server.playSound(null, BlockPos.containing(point), SoundEvents.GLASS_BREAK, getSoundSource(),
                     0.85F, 0.8F + (time - move.hit) * 0.08F);
         }
         double multiplier = switch (move) {
@@ -370,12 +373,12 @@ public final class StarsilverDrake extends Monster {
             case IDLE -> 0;
         };
         Vec3 axis = forward(), center = mark();
-        for (var player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(19, 8, 19))) {
+        for (var player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(19, 8, 19))) {
             if (!enemy(player) || struck.contains(player.getUUID())
                     || !move.touches(time, player.position().subtract(position()), axis, center, mask(), reach())
                     || !hasLineOfSight(player)) continue;
             struck.add(player.getUUID());
-            if (multiplier > 0) player.hurt(damageSources().mobAttack(this),
+            if (multiplier > 0) player.hurtServer(server, damageSources().mobAttack(this),
                     (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier));
         }
     }
@@ -396,7 +399,7 @@ public final class StarsilverDrake extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || !isAlive() || dormant()) return;
+        if (level().isClientSide() || !isAlive() || dormant()) return;
         if (isNoAi() && skill() != IDLE) entityData.set(SKILL, (byte) 0);
         bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
         if (tickCount % 5 != 1) return;
@@ -412,7 +415,7 @@ public final class StarsilverDrake extends Monster {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        if (dead && !level().isClientSide) bar.removeAllPlayers();
+        if (dead && !level().isClientSide()) bar.removeAllPlayers();
     }
 
     @Override

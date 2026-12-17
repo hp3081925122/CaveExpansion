@@ -5,8 +5,6 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -14,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,12 +28,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public final class Mosskin extends PathfinderMob implements Merchant {
     public enum Craft {
@@ -73,7 +73,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     public Mosskin(EntityType<? extends Mosskin> type, Level level) {
         super(type, level);
         // 牧养人必须绑定自己的货桶，普通刷怪蛋不生成没有牧场的商人。
-        if (!level.isClientSide) entityData.set(CRAFT, random.nextInt(Craft.HERDER.ordinal()));
+        if (!level.isClientSide()) entityData.set(CRAFT, random.nextInt(Craft.HERDER.ordinal()));
         tradeSite = MosskinTradeSite.defaultFor(craft());
         setPersistenceRequired();
     }
@@ -95,7 +95,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     }
 
     public void settle(BlockPos home, Craft craft, MosskinTradeSite site) {
-        restrictTo(home.immutable(), 11);
+        setHomeTo(home.immutable(), 11);
         entityData.set(CRAFT, craft.ordinal());
         tradeSite = site;
         ranch = null;
@@ -105,14 +105,14 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     public void bindRanch(BlockPos store, BlockPos rack) {
         ranch = new RanchStock(this, store, tradeSite.ranchQuota());
         fruitRack = rack.immutable();
-        restrictTo(store.immutable(), 15);
+        setHomeTo(store.immutable(), 15);
         offers = null;
     }
 
     RanchStock ranch() { return ranch; }
     public void bindPier(BlockPos pos) {
         fishingSpot = pos.immutable();
-        restrictTo(getRestrictCenter(), 7);
+        setHomeTo(getHomePosition(), 7);
     }
 
     public void chooseGoods(RandomSource random) {
@@ -153,9 +153,9 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
-        if (customer != null || !(level() instanceof ServerLevel server)) return;
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
+        if (customer != null) return;
         long now = server.getGameTime();
         if (now < nextGuardCheck) return;
         // 居民错开检查，只支援附近看得见的守卫，不改变交易、避敌和返家寻路。
@@ -174,12 +174,12 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
         setTradingPlayer(null);
-        if (!level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
+        if (source.getEntity() instanceof LivingEntity attacker) {
             // 仅在受伤时向附近的守卫求助，不让每个居民逐刻搜索整个村庄。
-            for (var guard : level().getEntitiesOfClass(StarsilverGuard.class, getBoundingBox().inflate(32, 8, 32))) {
+            for (var guard : level.getEntitiesOfClass(StarsilverGuard.class, getBoundingBox().inflate(32, 8, 32))) {
                 if (guard.isAlive() && guard.canAttack(attacker)) guard.setLastHurtByMob(attacker);
             }
         }
@@ -189,11 +189,11 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || customer != null || player.isSpectator()) return InteractionResult.PASS;
-        if (!level().isClientSide) {
-            long day = level().getDayTime() / 24000;
+        if (!level().isClientSide()) {
+            long day = level().getOverworldClockTime() / 24000;
             if (craft() == Craft.HERDER) {
                 if (ranch == null || (offers = ranch.open()).isEmpty()) {
-                    player.displayClientMessage(Component.translatable("message.caveexpansion.herder.missing_store"), true);
+                    player.sendOverlayMessage(Component.translatable("message.caveexpansion.herder.missing_store"));
                     return InteractionResult.CONSUME;
                 }
             } else if (day != stockDay) {
@@ -206,7 +206,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
             openTradingScreen(player, getDisplayName(), 1);
             if (!(player.containerMenu instanceof MerchantMenu)) setTradingPlayer(null);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -264,46 +264,52 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     @Override public void overrideXp(int xp) {}
     @Override public boolean showProgressBar() { return false; }
     @Override public boolean canRestock() { return craft() != Craft.HERDER; }
-    @Override public boolean isClientSide() { return level().isClientSide; }
+    @Override public boolean isClientSide() { return level().isClientSide(); }
+    @Override public boolean stillValid(Player player) {
+        return getTradingPlayer() == player && isAlive() && player.isWithinEntityInteractionRange(this, 4.0);
+    }
     @Override public SoundEvent getNotifyTradeSound() { return SoundEvents.AMETHYST_BLOCK_CHIME; }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.FOX_SNIFF; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABBIT_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putString("Craft", craft().id);
-        if (fishingSpot != null) tag.putLong("FishingSpot", fishingSpot.asLong());
-        tag.putString("TradeSite", tradeSite.id);
-        if (hasRestriction()) tag.putLong("Home", getRestrictCenter().asLong());
-        if (nextGuardCheck > level().getGameTime()) tag.putLong("NextGuardCheck", nextGuardCheck);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("Craft", craft().id);
+        if (fishingSpot != null) output.putLong("FishingSpot", fishingSpot.asLong());
+        output.putString("TradeSite", tradeSite.id);
+        if (hasHome()) output.putLong("Home", getHomePosition().asLong());
+        if (nextGuardCheck > level().getGameTime()) output.putLong("NextGuardCheck", nextGuardCheck);
         if (ranch != null) {
-            tag.putLong("RanchStore", ranch.pos.asLong());
-            tag.putLong("RanchRack", fruitRack.asLong());
+            output.putLong("RanchStore", ranch.pos.asLong());
+            output.putLong("RanchRack", fruitRack.asLong());
         } else if (offers != null && craft() != Craft.HERDER) {
-            tag.putLong("StockDay", stockDay);
-            tag.put("Offers", MerchantOffers.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE), offers)
-                    .getOrThrow());
+            output.putLong("StockDay", stockDay);
+            output.store("Offers", MerchantOffers.CODEC, offers);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("Craft")) entityData.set(CRAFT, Craft.byId(tag.getString("Craft")).ordinal());
-        tradeSite = MosskinTradeSite.byId(tag.getString("TradeSite"), craft());
-        if (tag.contains("Home")) restrictTo(BlockPos.of(tag.getLong("Home")), 11);
-        if (tag.contains("FishingSpot")) bindPier(BlockPos.of(tag.getLong("FishingSpot")));
-        nextGuardCheck = tag.getLong("NextGuardCheck");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getString("Craft").ifPresent(id -> entityData.set(CRAFT, Craft.byId(id).ordinal()));
+        tradeSite = MosskinTradeSite.byId(input.getStringOr("TradeSite", ""), craft());
+        input.getLong("Home").ifPresent(pos -> setHomeTo(BlockPos.of(pos), 11));
+        input.getLong("FishingSpot").ifPresent(pos -> bindPier(BlockPos.of(pos)));
+        nextGuardCheck = input.getLongOr("NextGuardCheck", 0L);
         if (craft() == Craft.HERDER) {
-            if (tag.contains("RanchStore") && tag.contains("RanchRack")) {
-                bindRanch(BlockPos.of(tag.getLong("RanchStore")), BlockPos.of(tag.getLong("RanchRack")));
+            var store = input.getLong("RanchStore");
+            var rack = input.getLong("RanchRack");
+            if (store.isPresent() && rack.isPresent()) {
+                bindRanch(BlockPos.of(store.get()), BlockPos.of(rack.get()));
             }
-        } else if (tag.contains("Offers")) {
-            stockDay = tag.getLong("StockDay");
-            offers = MerchantOffers.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), tag.get("Offers"))
-                    .result().orElse(null);
+        } else {
+            var saved = input.read("Offers", MerchantOffers.CODEC);
+            if (saved.isPresent()) {
+                stockDay = input.getLongOr("StockDay", -1L);
+                offers = saved.get();
+            }
         }
     }
 
@@ -327,7 +333,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
         @Override public boolean canUse() {
             if (fishingSpot == null || trading() || tickCount < next) return false;
             next = tickCount + 160;
-            if (level().getDayTime() % 24000 >= 12000 || !fishable()) return false;
+            if (level().getOverworldClockTime() % 24000 >= 12000 || !fishable()) return false;
             for (var offer : getOffers()) {
                 if (isCatch(offer) && offer.getUses() >= offer.getMaxUses()) {
                     catchOffer = offer;
@@ -350,7 +356,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
 
         @Override public void tick() {
             if (!canContinueToUse()) return;
-            var stand = getRestrictCenter();
+            var stand = getHomePosition();
             getLookControl().setLookAt(fishingSpot.getCenter());
             if (!stand.closerToCenterThan(position(), 1.6)) {
                 if (casting > 0) workWith(ItemStack.EMPTY);

@@ -4,10 +4,10 @@ import java.util.Iterator;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -17,9 +17,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -33,6 +33,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +69,7 @@ public final class VenomWeaver extends Monster {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level().isClientSide || configured) return;
+        if (level().isClientSide() || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(VenomWeaverConfig.HEALTH.get());
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(VenomWeaverConfig.ATTACK.get());
@@ -76,17 +78,17 @@ public final class VenomWeaver extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("WeaverConfigured", configured);
-        if (anchor() != null) tag.putLong("WeaverAnchor", anchor().asLong());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("WeaverConfigured", configured);
+        if (anchor() != null) output.putLong("WeaverAnchor", anchor().asLong());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        configured = tag.getBoolean("WeaverConfigured");
-        if (tag.contains("WeaverAnchor")) entityData.set(ANCHOR, Optional.of(BlockPos.of(tag.getLong("WeaverAnchor"))));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        configured = input.getBooleanOr("WeaverConfigured", false);
+        input.getLong("WeaverAnchor").ifPresent(pos -> entityData.set(ANCHOR, Optional.of(BlockPos.of(pos))));
     }
 
     private static boolean isBranch(LevelReader level, BlockPos pos) {
@@ -104,7 +106,7 @@ public final class VenomWeaver extends Monster {
         return null;
     }
 
-    public static boolean canSpawn(EntityType<VenomWeaver> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<VenomWeaver> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (!VenomWeaverConfig.SPAWN.get() || level.getDifficulty() == Difficulty.PEACEFUL
                 || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.below(2))
@@ -219,8 +221,8 @@ public final class VenomWeaver extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (anchor() == null && !isPassenger() && tickCount >= nextSearch && entityData.get(START) < 0) findBranch();
         if (anchor() != null && !climb(anchor())) {
             entityData.set(START, -1L);
@@ -264,7 +266,7 @@ public final class VenomWeaver extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         lastRoll = roll;
         boolean near = anchor() != null && isAlive() && position().distanceToSqr(perch(anchor())) < 6.25;
         roll = Mth.clamp(roll + (near ? 0.16F : -0.20F), 0, 1);

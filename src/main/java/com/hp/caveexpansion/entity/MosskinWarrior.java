@@ -5,12 +5,11 @@ import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +36,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
@@ -48,7 +49,7 @@ public final class MosskinWarrior extends ForestMerchant {
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DEFEATED = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.BOOLEAN);
     private static final TagKey<Structure> NESTS = TagKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_broodmother_maps"));
+            Identifier.fromNamespaceAndPath(MOD_ID, "on_broodmother_maps"));
     private boolean configured, nextThrust;
     private int nextAttack, nextBlock, nextThrow, unseen;
     private long stockDay = -1, retryAt;
@@ -75,7 +76,7 @@ public final class MosskinWarrior extends ForestMerchant {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level().isClientSide || configured) return;
+        if (level().isClientSide() || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(WarriorConfig.HEALTH.get());
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(WarriorConfig.ATTACK.get());
@@ -83,7 +84,7 @@ public final class MosskinWarrior extends ForestMerchant {
         configured = true;
     }
 
-    public void setPost(BlockPos post) { restrictTo(post.immutable(), 10); }
+    public void setPost(BlockPos post) { setHomeTo(post.immutable(), 10); }
     public boolean defeated() { return entityData.get(DEFEATED); }
     public int action() { return entityData.get(ACTION); }
     public float elapsed(float partial) { return level().getGameTime() - entityData.get(START) + partial; }
@@ -108,16 +109,16 @@ public final class MosskinWarrior extends ForestMerchant {
         return !defeated() && target instanceof Player player && player.isAlive() && !player.isSpectator()
                 && !player.isCreative() && player.level() == level() && canAttack(player)
                 && distanceToSqr(player) < 24 * 24
-                && (!hasRestriction() || getRestrictCenter().closerToCenterThan(player.position(), 22));
+                && (!hasHome() || getHomePosition().closerToCenterThan(player.position(), 22));
     }
 
     private void challenge(Player player) {
         if (getTarget() != null || !opponent(player)) return;
-        if (!hasRestriction()) setPost(blockPosition());
+        if (!hasHome()) setPost(blockPosition());
         setTarget(player);
         nextAttack = tickCount + 12;
         nextBlock = tickCount + 24;
-        player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.challenge"), true);
+        player.sendOverlayMessage(Component.translatable("message.caveexpansion.warrior.challenge"));
     }
 
     private boolean inFront(Vec3 origin) {
@@ -130,14 +131,14 @@ public final class MosskinWarrior extends ForestMerchant {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) return super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) return super.hurtServer(level, source, amount);
         if (defeated()) return false;
-        if (!level().isClientSide && amount > 0 && source.getEntity() instanceof Player player) {
+        if (amount > 0 && source.getEntity() instanceof Player player) {
             challenge(player);
             Vec3 origin = source.getSourcePosition();
             if (action() == BLOCK && !source.is(DamageTypeTags.BYPASSES_SHIELD) && origin != null && inFront(origin)) {
-                playSound(SoundEvents.SHIELD_BLOCK, 0.9F, 1.08F);
+                playSound(SoundEvents.SHIELD_BLOCK.value(), 0.9F, 1.08F);
                 if (elapsed(0) < 8 && source.getDirectEntity() == player && opponent(player)) {
                     begin(PARRY);
                     nextThrust = true;
@@ -150,7 +151,7 @@ public final class MosskinWarrior extends ForestMerchant {
                 return false;
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -170,17 +171,17 @@ public final class MosskinWarrior extends ForestMerchant {
         begin(BOW);
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.9F);
         if (source.getEntity() instanceof Player player) {
-            player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.yield"), true);
+            player.sendOverlayMessage(Component.translatable("message.caveexpansion.warrior.yield"));
         }
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (action() == BOW && elapsed(0) >= 30) begin(IDLE);
         if (getTarget() != null && !opponent(getTarget())) setTarget(null);
-        if (getTarget() == null && !isTrading() && hasRestriction() && action() == IDLE && tickCount % 30 == 0) {
-            var post = getRestrictCenter();
+        if (getTarget() == null && !isTrading() && hasHome() && action() == IDLE && tickCount % 30 == 0) {
+            var post = getHomePosition();
             if (!post.closerToCenterThan(position(), 1.8)) getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.9);
         }
     }
@@ -229,8 +230,9 @@ public final class MosskinWarrior extends ForestMerchant {
                         playSound(SoundEvents.TRIDENT_THROW.value(), 0.45F, 1.46F);
                     }
                     double reach = thrust ? 3.55 : 3.35;
-                    if (visible && distance <= reach * reach && inFront(target.position(), thrust ? 0.60 : 0.42)) {
-                        target.hurt(damageSources().mobAttack(MosskinWarrior.this),
+                    if (level() instanceof ServerLevel server && visible && distance <= reach * reach
+                            && inFront(target.position(), thrust ? 0.60 : 0.42)) {
+                        target.hurtServer(server, damageSources().mobAttack(MosskinWarrior.this),
                                 (float)(getAttributeValue(Attributes.ATTACK_DAMAGE) * WarriorConfig.SLASH.get()));
                     }
                 }
@@ -265,7 +267,7 @@ public final class MosskinWarrior extends ForestMerchant {
                 nextThrow = tickCount + 70;
                 nextAttack = tickCount + 34;
             } else if (!visible || distance > 5) {
-                if (tickCount % 6 == 0 && isWithinRestriction()) getNavigation().moveTo(target, 1.06);
+                if (tickCount % 6 == 0 && isWithinHome()) getNavigation().moveTo(target, 1.06);
             } else getNavigation().stop();
         }
     }
@@ -276,7 +278,7 @@ public final class MosskinWarrior extends ForestMerchant {
         if (level() instanceof ServerLevel server) {
             if (!defeated()) {
                 if (!opponent(player)) {
-                    player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.requirements"), true);
+                    player.sendOverlayMessage(Component.translatable("message.caveexpansion.warrior.requirements"));
                 } else if (getTarget() == null) {
                     challenge(player);
                 }
@@ -295,9 +297,9 @@ public final class MosskinWarrior extends ForestMerchant {
                     }
                 }
                 if (sales.isEmpty()) {
-                    player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.no_map"), true);
+                    player.sendOverlayMessage(Component.translatable("message.caveexpansion.warrior.no_map"));
                 } else {
-                    long day = server.getDayTime() / 24000;
+                    long day = server.getOverworldClockTime() / 24000;
                     if (day != stockDay) { sales.forEach(MerchantOffer::resetUses); stockDay = day; }
                     setTradingPlayer(player);
                     openTradingScreen(player, getDisplayName(), 1);
@@ -305,10 +307,10 @@ public final class MosskinWarrior extends ForestMerchant {
                 }
             }
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
-    @Override protected void updateTrades() {}
+    @Override protected void updateTrades(ServerLevel level) {}
     @Override protected void rewardTradeXp(MerchantOffer offer) {}
     @Override public boolean canRestock() { return true; }
     @Override public boolean showProgressBar() { return false; }
@@ -317,22 +319,22 @@ public final class MosskinWarrior extends ForestMerchant {
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.RABBIT_HURT; }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("Defeated", defeated());
-        tag.putBoolean("WarriorConfigured", configured);
-        if (hasRestriction()) tag.putLong("WarriorPost", getRestrictCenter().asLong());
-        tag.putLong("MapStockDay", stockDay);
-        tag.putLong("MapRetry", retryAt);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Defeated", defeated());
+        output.putBoolean("WarriorConfigured", configured);
+        if (hasHome()) output.putLong("WarriorPost", getHomePosition().asLong());
+        output.putLong("MapStockDay", stockDay);
+        output.putLong("MapRetry", retryAt);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        entityData.set(DEFEATED, tag.getBoolean("Defeated"));
-        configured = tag.getBoolean("WarriorConfigured");
-        if (tag.contains("WarriorPost")) setPost(BlockPos.of(tag.getLong("WarriorPost")));
-        stockDay = tag.getLong("MapStockDay");
-        retryAt = tag.getLong("MapRetry");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(DEFEATED, input.getBooleanOr("Defeated", false));
+        configured = input.getBooleanOr("WarriorConfigured", false);
+        input.getLong("WarriorPost").ifPresent(pos -> setPost(BlockPos.of(pos)));
+        stockDay = input.getLongOr("MapStockDay", -1L);
+        retryAt = input.getLongOr("MapRetry", 0L);
     }
 }

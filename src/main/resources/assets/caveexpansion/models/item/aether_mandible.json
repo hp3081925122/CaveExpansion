@@ -5,20 +5,38 @@
   },
   "display": {
     "thirdperson_righthand": {
-      "rotation": [54, -58, 0],
-      "translation": [0, 3.2, 4.1],
-      "scale": [1.05, 1.05, 1.05]
+      "rotation": [
+        54,
+        -58,
+        0
+      ],
+      "translation": [
+        0,
+        3.2,
+        4.1
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
     },
     "thirdperson_lefthand": {
-      "rotation": [54, -58, 0],
-      "translation": [0, 3.2, 4.1],
-      "scale": [1.05, 1.05, 1.05]
+      "rotation": [
+        54,
+        -58,
+        0
+      ],
+      "translation": [
+        0,
+        3.2,
+        4.1
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
     }
-  },
-  "overrides": [
-    {
-      "predicate": { "caveexpansion:primed": 1 },
-      "model": "caveexpansion:item/aether_mandible_primed"
-    }
-  ]
+  }
 }

@@ -1,27 +1,32 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.MosskinWarrior;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static com.hp.caveexpansion.entity.MosskinWarrior.*;
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
-    private final ModelPart root, body, head, plume, leftEar, rightEar, tail, sash;
+final class MosskinWarriorModel extends EntityModel<MosskinWarriorModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        int action;
+        float elapsed;
+        boolean defeated;
+    }
+
+    private final ModelPart body, head, plume, leftEar, rightEar, tail, sash;
     private final ModelPart right, left, shield, spear, ribbon, leftLeg, rightLeg;
-    private final ModelPart[] parts;
 
     MosskinWarriorModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("body");
         tail = body.getChild("tail");
         sash = body.getChild("sash");
@@ -86,11 +91,6 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
         return LayerDefinition.create(mesh, 128, 96);
     }
 
-    @Override
-    public ModelPart root() {
-        return root;
-    }
-
     private static float smooth(float t) {
         float u = Mth.clamp(t, 0, 1);
         return u * u * (3 - 2 * u);
@@ -129,20 +129,25 @@ final class MosskinWarriorModel extends HierarchicalModel<MosskinWarrior> {
     }
 
     @Override
-    public void setupAnim(MosskinWarrior mob, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        float t = mob.elapsed(age - mob.tickCount);
+    public void setupAnim(State renderState) {
+        super.setupAnim(renderState);
+        float stride = renderState.walkAnimationPos;
+        float amount = renderState.walkAnimationSpeed;
+        float age = renderState.ageInTicks;
+        float yaw = renderState.yRot;
+        float pitch = renderState.xRot;
+        float t = renderState.elapsed;
         float walk = Mth.cos(stride * 0.82F) * amount;
-        float breath = Mth.sin(age * 0.095F + mob.getId());
-        int state = mob.action();
+        float breath = Mth.sin(age * 0.095F + renderState.entityId);
+        int state = renderState.action;
 
         float lookYaw = Mth.clamp(yaw, -46, 46) * DEG_TO_RAD;
         float lookPitch = Mth.clamp(pitch, -25, 23) * DEG_TO_RAD;
         head.yRot += lookYaw;
         head.xRot += lookPitch;
-        spear.visible = !mob.defeated();
+        spear.visible = !renderState.defeated;
 
-        if (mob.defeated()) {
+        if (renderState.defeated) {
             float bow = state == BOW ? Mth.sin(Mth.PI * Mth.clamp(t / 30.0F, 0, 1)) : 0;
             applyTorsoPitch(22.0F * bow, 0, 0);
             head.xRot += 18.0F * bow * DEG_TO_RAD;

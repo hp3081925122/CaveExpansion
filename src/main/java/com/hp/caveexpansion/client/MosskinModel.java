@@ -2,24 +2,40 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.Mosskin;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class MosskinModel extends HierarchicalModel<Mosskin> {
-    private final ModelPart root, body, head, leftEar, rightEar, tail, kerchief;
+final class MosskinModel extends EntityModel<MosskinModel.State> {
+    static final class State extends LivingEntityRenderState implements ForagedItemLayer.Holder {
+        int entityId;
+        float greetingRemaining;
+        float workRemaining;
+        Mosskin.Craft craft = Mosskin.Craft.FORAGER;
+        boolean hasWorkItem;
+        final ItemStackRenderState foragedItem = new ItemStackRenderState();
+
+        @Override
+        public ItemStackRenderState foragedItem() {
+            return foragedItem;
+        }
+    }
+
+    private final ModelPart body, head, leftEar, rightEar, tail, kerchief;
     private final ModelPart leftArm, rightArm, leftLeg, rightLeg, pick;
     private final ModelPart visor, badge, brim, feather, belt;
 
     MosskinModel(ModelPart root) {
-        this.root = root;
+        super(root);
         body = root.getChild("body");
         head = body.getChild("head");
         visor = head.getChild("visor");
@@ -94,37 +110,38 @@ final class MosskinModel extends HierarchicalModel<Mosskin> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(Mosskin mob, float stride, float amount, float age, float yaw, float pitch) {
-        float breath = Mth.sin(age * 0.095F + mob.getId());
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float breath = Mth.sin(age * 0.095F + state.entityId);
         float walk = Mth.cos(stride * 0.88F) * amount;
-        float remaining = Math.max(0, mob.greetingTicks() - (age - mob.tickCount));
+        float remaining = state.greetingRemaining;
         float greet = Mth.sin(remaining * (float) Math.PI / 16);
         body.y = 7 - 0.1F * breath - Math.abs(walk) * 0.32F;
         head.yRot = Mth.clamp(yaw, -50, 50) * DEG_TO_RAD;
         head.xRot = Mth.clamp(pitch, -24, 20) * DEG_TO_RAD + 0.15F * greet;
         leftEar.zRot = 0.105F + breath * 0.035F - greet * 0.22F;
-        rightEar.zRot = -0.105F - Mth.sin(age * 0.095F + mob.getId() + 0.7F) * 0.035F + greet * 0.22F;
+        rightEar.zRot = -0.105F - Mth.sin(age * 0.095F + state.entityId + 0.7F) * 0.035F + greet * 0.22F;
         leftLeg.xRot = -walk * 1.1F;
         rightLeg.xRot = -leftLeg.xRot;
         leftArm.xRot = 0.76F * walk - 0.08F;
         rightArm.xRot = -0.76F * walk - 0.08F - 1.42F * greet;
-        pick.visible = mob.craft() == Mosskin.Craft.MINER;
-        boolean herder = mob.craft() == Mosskin.Craft.HERDER;
+        pick.visible = state.craft == Mosskin.Craft.MINER;
+        boolean herder = state.craft == Mosskin.Craft.HERDER;
         visor.visible = badge.visible = !herder;
         belt.visible = feather.visible = brim.visible = herder;
         brim.xScale = 1.25F;
         brim.zScale = 1.29F;
         kerchief.yScale = herder ? 0.72F : 1;
-        boolean worker = herder || mob.craft() == Mosskin.Craft.FISHER;
-        float work = worker ? Mth.sin(Math.max(0, mob.workTicks() - (age - mob.tickCount)) * Mth.PI / 20) : 0;
+        boolean worker = herder || state.craft == Mosskin.Craft.FISHER;
+        float work = worker ? Mth.sin(state.workRemaining * Mth.PI / 20) : 0;
         body.xRot = -0.16F * work;
         head.xRot += 0.31F * work;
-        if (worker && !mob.workItem().isEmpty()) {
+        if (worker && state.hasWorkItem) {
             rightArm.xRot = -0.92F - 0.53F * work + 0.13F * Mth.sin(work * 9) - 0.12F * walk;
             leftArm.xRot -= 0.45F * work;
         }

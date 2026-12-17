@@ -8,14 +8,18 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.Mob;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
+final class MosskinArcherModel extends HumanoidModel<MosskinArcherModel.State> {
+    static final class State extends HumanoidRenderState {
+        int entityId;
+    }
+
     private final boolean bound;
     private final ModelPart leftEar, rightEar, leftSilk, rightSilk, tail;
 
@@ -40,7 +44,7 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
                 .texOffs(16, 35).addBox(-2, -2.38F, -5.8F, 4, 2, 2)
                 .texOffs(0, 16).addBox(-5.5F, -8.8F, -5, 11, 3, 9)
                 .texOffs(30, 28).addBox(-1.5F, -8.08F, -6.55F, 3, 3, 2), PartPose.offset(0, 7, -0.4F));
-        root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+        head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         head.addOrReplaceChild("left_ear", CubeListBuilder.create()
                 .texOffs(54, 16).addBox(0, -5.5F, 0, 6, 8, 0, front),
                 PartPose.offsetAndRotation(4.8F, -3.5F, -1.45F, 0, -0.28F, 0.12F));
@@ -77,8 +81,8 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
     }
 
     @Override
-    public void translateToHand(HumanoidArm arm, PoseStack pose) {
-        super.translateToHand(arm, pose);
+    public void translateToHand(HumanoidRenderState state, HumanoidArm arm, PoseStack pose) {
+        super.translateToHand(state, arm, pose);
         // 苔耳人的前臂比原版人形短，握点移回手掌中心。
         pose.translate((arm == HumanoidArm.RIGHT ? 1 : -1) / 16F, -2.7F / 16F, 0);
     }
@@ -99,11 +103,17 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
     }
 
     @Override
-    public void setupAnim(T mob, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - mob.tickCount;
-        float breath = Mth.sin(age * 0.105F + mob.getId());
+    public void setupAnim(State state) {
+        this.resetPose();
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float attackTime = state.attackTime;
+        float breath = Mth.sin(age * 0.105F + state.entityId);
         float walk = Mth.cos(stride * 0.85F) * amount;
-        float use = mob.isUsingItem() ? mob.getTicksUsingItem() + partial : 0;
+        float use = state.isUsingItem ? state.ticksUsingItem : 0;
         float lift = quadOut(Mth.clamp(use / 5.0F, 0, 1));
         float draw = ease(Mth.clamp((use - 2.0F) / 18.0F, 0, 1));
 
@@ -120,7 +130,7 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
         float aimTremor = draw > 0.85F ? Mth.sin(age * 1.65F) * 0.014F * draw : 0;
         float tug = Mth.sin(age * 0.34F) * 0.026F + stance * 0.2F + releaseKick * 0.16F;
 
-        var hold = mob.getMainArm() == HumanoidArm.RIGHT ? rightArm : leftArm;
+        var hold = state.mainArm == HumanoidArm.RIGHT ? rightArm : leftArm;
         var pull = hold == rightArm ? leftArm : rightArm;
         float side = hold == rightArm ? 1 : -1;
 

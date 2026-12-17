@@ -7,9 +7,9 @@
     " S "
   ],
   "key": {
-    "S": { "item": "caveexpansion:broodmother_silk" },
-    "A": { "item": "caveexpansion:aether_amber_shard" },
-    "I": { "item": "caveexpansion:aether_amber_ingot" }
+    "S": "caveexpansion:broodmother_silk",
+    "A": "caveexpansion:aether_amber_shard",
+    "I": "caveexpansion:aether_amber_ingot"
   },
   "result": {
     "id": "caveexpansion:aetherweave_knot",

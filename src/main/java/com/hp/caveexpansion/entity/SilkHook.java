@@ -17,6 +17,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -47,12 +48,12 @@ public final class SilkHook extends Projectile {
     private static final Map<UUID, SilkHook> SERVER_ACTIVE = new HashMap<>();
     private static final Map<UUID, SilkHook> CLIENT_ACTIVE = new HashMap<>();
 
+    private final InterpolationHandler interpolation = new InterpolationHandler(this, 1);
     private final long expiresAt;
     private UUID trackedOwner;
     private boolean clientRetracted;
     private ItemStack grapple = ItemStack.EMPTY;
     private BlockHitResult anchor;
-    private Vec3 clientTarget;
     private double closestSqr = Double.MAX_VALUE;
     private int stalled;
 
@@ -66,7 +67,7 @@ public final class SilkHook extends Projectile {
         setOwner(player);
         grapple = player.getItemInHand(hand);
         entityData.set(OFF_HAND, hand == InteractionHand.OFF_HAND);
-        moveTo(player.getEyePosition());
+        snapTo(player.getEyePosition());
         // 原版碰撞检测排除线段终点，略微越过边界才能命中正好位于射程尽头的面。
         setDeltaMovement(player.getLookAngle().normalize().scale((RANGE + 1.0E-6) / FLIGHT_TICKS));
     }
@@ -86,7 +87,7 @@ public final class SilkHook extends Projectile {
     }
 
     private static Map<UUID, SilkHook> activeMap(Level level) {
-        return level.isClientSide ? CLIENT_ACTIVE : SERVER_ACTIVE;
+        return level.isClientSide() ? CLIENT_ACTIVE : SERVER_ACTIVE;
     }
 
     static SilkHook active(Player player) {
@@ -97,7 +98,7 @@ public final class SilkHook extends Projectile {
             map.remove(player.getUUID(), hook);
             return null;
         }
-        if (!player.level().isClientSide && player.level().getGameTime() >= hook.expiresAt) {
+        if (!player.level().isClientSide() && player.level().getGameTime() >= hook.expiresAt) {
             map.remove(player.getUUID(), hook);
             hook.discard();
             return null;
@@ -156,20 +157,17 @@ public final class SilkHook extends Projectile {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        // 在客户端下一刻应用服务端位置，保留上一刻的位置供帧间插值。
-        clientTarget = new Vec3(x, y, z);
+    public InterpolationHandler getInterpolation() {
+        return interpolation;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (clientRetracted) return;
-            if (clientTarget != null) {
-                setPos(clientTarget);
-                clientTarget = null;
-            }
+            // 在客户端下一刻应用服务端位置，保留上一刻的位置供帧间插值。
+            interpolation.interpolate();
             // 收到服务端确认的命中面后，用本地实时位置减速，避免网络延迟让玩家冲过钩头。
             int side = entityData.get(ATTACHED_FACE);
             if (side >= 0 && tickCount < MAX_AGE && getOwner() instanceof Player player && player.isLocalPlayer()
@@ -268,7 +266,7 @@ public final class SilkHook extends Projectile {
 
     private void retract(Player player) {
         untrack();
-        player.getCooldowns().addCooldown(ForestMobs.SILK_GRAPPLE.get(), 10);
+        player.getCooldowns().addCooldown(grapple.isEmpty() ? new ItemStack(ForestMobs.SILK_GRAPPLE.get()) : grapple, 10);
         discard();
     }
 
@@ -277,7 +275,6 @@ public final class SilkHook extends Projectile {
         return false;
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
         var owner = getOwner();
         return owner == null ? getBoundingBox() : getBoundingBox().minmax(owner.getBoundingBox());

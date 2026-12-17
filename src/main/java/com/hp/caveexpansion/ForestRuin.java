@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -171,7 +171,7 @@ final class ForestRuin extends Structure {
                 case ABANDONED_CAMP, OVERTURNED_CART, BROKEN_ARCH -> "_" + (1 + context.random().nextInt(3));
                 default -> "";
             };
-            var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "forest_ruin/" + kind.id + variant);
+            var id = Identifier.fromNamespaceAndPath(MOD_ID, "forest_ruin/" + kind.id + variant);
             return Optional.of(new GenerationStub(center, builder -> builder.addPiece(
                     new MosslightPiece(PIECE.get(), context.structureTemplateManager(), id, corner, turn))));
         }

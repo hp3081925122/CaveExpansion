@@ -2,24 +2,32 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.LanternTreant;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
+final class LanternTreantModel extends EntityModel<LanternTreantModel.State> {
+    static final class State extends LivingEntityRenderState {
+        byte action;
+        float elapsed;
+        float vineLength;
+        boolean vital;
+        float aim;
+    }
+
     private static final float DEG = Mth.DEG_TO_RAD;
-    private final ModelPart base, trunk, head, beard, lantern, knot, vine, twist, hook;
-    private final ModelPart[] parts, arms = new ModelPart[2], fists = new ModelPart[2], plates = new ModelPart[2];
+    private final ModelPart trunk, head, beard, lantern, knot, vine, twist, hook;
+    private final ModelPart[] arms = new ModelPart[2], fists = new ModelPart[2], plates = new ModelPart[2];
     private final ModelPart[] legs = new ModelPart[2], feet = new ModelPart[2], roots = new ModelPart[2];
 
     LanternTreantModel(ModelPart base) {
-        this.base = base;
-        parts = base.getAllParts().toArray(ModelPart[]::new);
+        super(base);
         trunk = base.getChild("trunk");
         head = trunk.getChild("head");
         beard = head.getChild("chin").getChild("beard");
@@ -139,11 +147,6 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
         return LayerDefinition.create(mesh, 256, 256);
     }
 
-    @Override
-    public ModelPart root() {
-        return base;
-    }
-
     private static float ease(float t) {
         t = Mth.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
@@ -165,10 +168,15 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
     }
 
     @Override
-    public void setupAnim(LanternTreant mob, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        byte action = mob.action();
-        float t = mob.elapsed(age - mob.tickCount);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        byte action = state.action;
+        float t = state.elapsed;
         float breath = Mth.sin(age * Mth.PI / 28);
         float sleep = action == LanternTreant.DORMANT ? 1 : action == LanternTreant.WAKING ? 1 - ease(t / 22) : 0;
         breath *= 1 - 0.8F * sleep;
@@ -265,7 +273,7 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
             roots[i].xScale = roots[i].yScale = rooted;
         }
         // 藤身只延伸到倒钩尾端，避免薄片在同一平面上重复绘制。
-        float length = mob.vineLength(t) * 16;
+        float length = state.vineLength * 16;
         vine.visible = twist.visible = hook.visible = length > 6;
         if (hook.visible) {
             vine.xScale = twist.xScale = (length - 6) / 128;

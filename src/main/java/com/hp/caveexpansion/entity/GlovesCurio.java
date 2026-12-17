@@ -33,7 +33,7 @@ final class GlovesCurio implements ICurioItem {
                     && (other.maxOverhang > gloves.maxOverhang || (other == gloves && i < slot.index()))) return;
         }
         if (gloves.climb(player) && player instanceof ServerPlayer server) {
-            stack.hurtAndBreak(1, server.serverLevel(), server, item -> CuriosApi.broadcastCurioBreakEvent(slot));
+            stack.hurtAndBreak(1, server.level(), server, item -> CuriosApi.broadcastCurioBreakEvent(slot));
         }
     }
 }

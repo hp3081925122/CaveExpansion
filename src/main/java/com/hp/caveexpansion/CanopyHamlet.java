@@ -7,7 +7,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -233,7 +233,7 @@ final class CanopyHamlet extends Structure {
         void rotated(String name, int x, int y, int z, Rotation turn) {
             BlockPos corner = origin.offset(new BlockPos(x, y, z).rotate(facing));
             builder.addPiece(new MosslightPiece(PIECE.get(), context.structureTemplateManager(),
-                    ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + name), corner, facing.getRotated(turn)));
+                    Identifier.fromNamespaceAndPath(MOD_ID, ID + "/" + name), corner, facing.getRotated(turn)));
         }
     }
 

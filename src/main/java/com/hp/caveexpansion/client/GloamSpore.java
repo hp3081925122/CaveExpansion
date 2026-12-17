@@ -2,22 +2,20 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.Caveexpansion;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.LightCoordsUtil;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 @EventBusSubscriber(modid = Caveexpansion.MOD_ID, value = Dist.CLIENT)
-public final class GloamSpore extends TextureSheetParticle {
+public final class GloamSpore extends SingleQuadParticle {
     private final double phase;
 
-    private GloamSpore(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
-        super(level, x, y, z);
-        pickSprite(sprites);
+    private GloamSpore(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(level, x, y, z, sprite);
         hasPhysics = false;
         friction = 1;
         lifetime = 80 + random.nextInt(61);
@@ -30,7 +28,7 @@ public final class GloamSpore extends TextureSheetParticle {
     @SubscribeEvent
     public static void register(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(Caveexpansion.SPORE.get(), sprites ->
-                (type, level, x, y, z, vx, vy, vz) -> new GloamSpore(level, x, y, z, sprites));
+                (type, level, x, y, z, vx, vy, vz, random) -> new GloamSpore(level, x, y, z, sprites.get(random)));
     }
 
     @Override
@@ -40,16 +38,16 @@ public final class GloamSpore extends TextureSheetParticle {
         zd = 0.009 * Math.sin(angle);
         super.tick();
         float fade = Math.min(1, Math.max(0, Math.min(age, lifetime - age)) / 16.0F);
-        setAlpha(fade * (0.76F + 0.21F * (float)Math.sin(2 * angle)));
+        setAlpha(fade * (0.76F + 0.21F * (float) Math.sin(2 * angle)));
     }
 
     @Override
-    public int getLightColor(float partialTick) {
-        return LightTexture.FULL_BRIGHT;
+    protected int getLightCoords(float partialTick) {
+        return LightCoordsUtil.FULL_BRIGHT;
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 }

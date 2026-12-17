@@ -1,17 +1,13 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.LanternTreant;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -29,15 +25,8 @@ import static com.hp.caveexpansion.entity.LanternTreant.*;
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class TreantEffects {
     private static final Map<LanternTreant, Long> ACTIVE = new WeakHashMap<>();
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/lantern_treant.png");
-    private static final RenderType GROVE_FX = RenderType.create("lantern_treant_fx", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 32768, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(MOD_ID, "textures/effect/lantern_treant.png");
+    private static final RenderType GROVE_FX = CaveVfxPipelines.translucent("lantern_treant_fx", ATLAS, 32768);
 
     private record Tile(int x, int y, int w, int h) {}
     private static final Tile ROOT_SIGIL = new Tile(0, 0, 64, 64),
@@ -65,20 +54,21 @@ public final class TreantEffects {
 
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide && event.getEntity() instanceof LanternTreant treant) ACTIVE.put(treant, -1L);
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof LanternTreant treant) ACTIVE.put(treant, -1L);
     }
 
     @SubscribeEvent
     public static void left(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide && event.getEntity() instanceof LanternTreant treant) ACTIVE.remove(treant);
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof LanternTreant treant) ACTIVE.remove(treant);
     }
 
     @SubscribeEvent
-    public static void draw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty()) return;
+    public static void draw(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        if (ACTIVE.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        Vec3 eye = event.getCamera().getPosition();
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (mc.level == null) return;
+        Vec3 eye = mc.gameRenderer.getMainCamera().position();
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var buffers = mc.renderBuffers().bufferSource();
         Matrix4f matrix = event.getPoseStack().last().pose();
         boolean drawn = false;
@@ -134,7 +124,7 @@ public final class TreantEffects {
         out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
                 .setUv((tile.x + 0.5F + u * (tile.w - 1)) / 128.0F, (tile.y + 0.5F + v * (tile.h - 1)) / 128.0F)
                 .setColor(r, g, b, (int) (unit(alpha) * 255))
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 halfAcross, Vec3 halfUp, float alpha) {

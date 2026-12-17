@@ -1,10 +1,9 @@
 package com.hp.caveexpansion;
 
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -12,6 +11,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -19,25 +21,26 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import static com.hp.caveexpansion.AetherAmber.*;
 
-final class AmberArmor extends ArmorItem {
+final class AmberArmor extends Item {
     private static final Map<ServerPlayer, Flight> FLIGHTS = new WeakHashMap<>();
-    private final Type part;
+    private final ArmorType part;
 
     private static final class Flight {
         boolean held, used;
         int slowTicks;
     }
 
-    AmberArmor(Holder<ArmorMaterial> material, Type type, Properties properties) {
-        super(material, type, properties);
+    AmberArmor(ArmorMaterial material, ArmorType type, Properties properties) {
+        super(properties.humanoidArmor(material, type));
         part = type;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("item.caveexpansion.aether_amber_" + part.getName() + ".effect").withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable("item.caveexpansion.aether_amber.set").withStyle(ChatFormatting.LIGHT_PURPLE));
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> lines, TooltipFlag flag) {
+        lines.accept(Component.translatable("item.caveexpansion.aether_amber_" + part.getName() + ".effect").withStyle(ChatFormatting.GOLD));
+        lines.accept(Component.translatable("item.caveexpansion.aether_amber.set").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
     static void jump(LivingEvent.LivingJumpEvent event) {
@@ -56,7 +59,7 @@ final class AmberArmor extends ArmorItem {
 
     private static boolean airborne(ServerPlayer p) {
         return !p.onGround() && p.isAlive() && !p.getAbilities().flying && !p.isSpectator() && !p.isPassenger()
-                && !p.isInWaterOrBubble() && !p.isInLava() && !p.isFallFlying() && !p.onClimbable()
+                && !p.isInWater() && !p.isInLava() && !p.isFallFlying() && !p.onClimbable()
                 && !p.hasEffect(MobEffects.LEVITATION);
     }
 

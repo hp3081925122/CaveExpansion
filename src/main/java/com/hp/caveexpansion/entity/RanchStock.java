@@ -55,7 +55,7 @@ final class RanchStock {
     BarrelBlockEntity barrel() {
         var level = keeper.level();
         if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel)) return null;
-        return barrel.getPersistentData().getBoolean("CaveRanchStore") ? barrel : null;
+        return barrel.getPersistentData().getBooleanOr("CaveRanchStore", false) ? barrel : null;
     }
 
     static int count(BarrelBlockEntity barrel, ItemStack product) {
@@ -105,7 +105,7 @@ final class RanchStock {
     }
 
     private int available(BarrelBlockEntity barrel, Product product) {
-        int sold = barrel.getPersistentData().getInt("CaveRanchSold" + product.key);
+        int sold = barrel.getPersistentData().getIntOr("CaveRanchSold" + product.key, 0);
         return sold >= quota ? 0 : Math.min(quota - sold, count(barrel, product.result));
     }
 
@@ -114,9 +114,9 @@ final class RanchStock {
         displayed.clear();
         session = new MerchantOffers();
         if (sessionBarrel == null) return session;
-        day = keeper.level().getDayTime() / 24000;
+        day = keeper.level().getOverworldClockTime() / 24000;
         CompoundTag ledger = sessionBarrel.getPersistentData();
-        if (ledger.getLong("CaveRanchDay") != day) {
+        if (ledger.getLongOr("CaveRanchDay", -1L) != day) {
             ledger.putLong("CaveRanchDay", day);
             for (var product : GOODS) ledger.remove("CaveRanchSold" + product.key);
             sessionBarrel.setChanged();
@@ -135,7 +135,7 @@ final class RanchStock {
 
     // 原版在处理点击和快速移动前通过 getTradingPlayer 检查菜单。不能等取走结果后才发现货物已被漏斗取走。
     boolean valid() {
-        if (sessionBarrel == null || sessionBarrel != barrel() || keeper.level().getDayTime() / 24000 != day) return false;
+        if (sessionBarrel == null || sessionBarrel != barrel() || keeper.level().getOverworldClockTime() / 24000 != day) return false;
         for (int i = 0; i < displayed.size(); i++) {
             var offer = session.get(i);
             if (available(sessionBarrel, displayed.get(i)) != offer.getMaxUses() - offer.getUses()) return false;
@@ -151,9 +151,9 @@ final class RanchStock {
         if (!takeOne(sessionBarrel, product.result)) return;
         CompoundTag ledger = sessionBarrel.getPersistentData();
         String key = "CaveRanchSold" + product.key;
-        ledger.putInt(key, ledger.getInt(key) + 1);
+        ledger.putInt(key, ledger.getIntOr(key, 0) + 1);
         if (product.price == Items.APPLE) {
-            ledger.putInt("CaveRanchFeed", ledger.getInt("CaveRanchFeed") + product.cost);
+            ledger.putInt("CaveRanchFeed", ledger.getIntOr("CaveRanchFeed", 0) + product.cost);
         }
         sessionBarrel.setChanged();
     }

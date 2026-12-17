@@ -1,24 +1,34 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.VenomWeaver;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class VenomWeaverModel extends HierarchicalModel<VenomWeaver> {
+final class VenomWeaverModel extends EntityModel<VenomWeaverModel.State> {
+    static final class State extends LivingEntityRenderState {
+        float hanging;
+        float attackTime = -1;
+        boolean hasAnchor;
+        float anchorX;
+        float anchorY;
+        float anchorZ;
+        float lineWidth = 1.0F;
+    }
+
     private static final int[] SPREAD = {53, 20, -16, -49};
-    private final ModelPart root, body, sac, head, left, right;
-    private final ModelPart[] parts, legs = new ModelPart[8], shins = new ModelPart[8];
+    private final ModelPart body, sac, head, left, right;
+    private final ModelPart[] legs = new ModelPart[8], shins = new ModelPart[8];
 
     VenomWeaverModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("body");
         sac = body.getChild("sac");
         head = body.getChild("head");
@@ -70,8 +80,6 @@ final class VenomWeaverModel extends HierarchicalModel<VenomWeaver> {
         return LayerDefinition.create(mesh, 128, 96);
     }
 
-    @Override public ModelPart root() { return root; }
-
     private static float quadOut(float t) {
         float r = 1 - Mth.clamp(t, 0, 1);
         return 1 - r * r;
@@ -88,12 +96,16 @@ final class VenomWeaverModel extends HierarchicalModel<VenomWeaver> {
     }
 
     @Override
-    public void setupAnim(VenomWeaver mob, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        float partial = age - mob.tickCount;
-        float hang = mob.hanging(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float hang = state.hanging;
         float flip = 1 - 2 * hang;
-        float time = mob.attackTime(partial);
+        float time = state.attackTime;
         float breath = Mth.sin(age * 0.13F);
 
         float silkCoil = 0, silkSpit = 0, venomCoil = 0, venomSpit = 0, churn = 0;

@@ -33,7 +33,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
     private static final MapCodec<LifeEssenceOre> CODEC = simpleCodec(LifeEssenceOre::new);
     static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     private static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Core>> CORE =
-            ENTITIES.register("life_essence_ore", () -> BlockEntityType.Builder.of(Core::new, LIFE_ORE.get()).build(null));
+            ENTITIES.register("life_essence_ore", () -> new BlockEntityType<>(Core::new, LIFE_ORE.get()));
     private static final int RADIUS = 16;
     public static final int WARNING_RADIUS = RADIUS + 2;
     private static final String ROOT = "CaveLifeRoot";
@@ -49,7 +49,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, CORE.get(), Core::tick);
+        return level.isClientSide() ? null : createTickerHelper(type, CORE.get(), Core::tick);
     }
 
     static void bindRoot(WorldGenLevel level, BlockPos pos, BlockPos root) {
@@ -89,7 +89,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
                 double distance = target.distanceToSqr(center);
                 if (target instanceof Tuftail pet && distance <= WARNING_RADIUS * WARNING_RADIUS) pet.senseOre(center);
                 if (distance > RADIUS * RADIUS) continue;
-                total = drain(target, total);
+                total = drain(server, target, total);
                 if (total >= FULL) break;
             }
             if (total < FULL && core.witherLog(server, pos)) total = Math.min(FULL, total + 1);
@@ -102,13 +102,15 @@ public final class LifeEssenceOre extends BaseEntityBlock {
         }
 
         private void checkFracture(ServerLevel level, float total) {
-            if (total < 25 || !getPersistentData().contains(ROOT)) return;
-            BlockPos root = BlockPos.of(getPersistentData().getLong(ROOT));
+            if (total < 25) return;
+            var rootTag = getPersistentData().getLong(ROOT);
+            if (rootTag.isEmpty()) return;
+            BlockPos root = BlockPos.of(rootTag.get());
             if (!level.isAreaLoaded(root, 16)) return;
             // 每棵树只判定一次，即使重载区块或继续吸收也不重抽。
             getPersistentData().remove(ROOT);
             setChanged();
-            if (level.random.nextInt(4) == 0) FallingCrown.breakTree(level, root);
+            if (level.getRandom().nextInt(4) == 0) FallingCrown.breakTree(level, root);
         }
 
         private boolean witherLog(ServerLevel level, BlockPos pos) {
@@ -122,7 +124,7 @@ public final class LifeEssenceOre extends BaseEntityBlock {
                 int sx = (pos.getX() >> 4) + offset.getX();
                 int sy = (pos.getY() >> 4) + offset.getY();
                 int sz = (pos.getZ() >> 4) + offset.getZ();
-                if (sy < level.getMinSection() || sy >= level.getMaxSection()) continue;
+                if (sy < level.getMinSectionY() || sy > level.getMaxSectionY()) continue;
                 int dx = (sx << 4) - pos.getX(), dy = (sy << 4) - pos.getY(), dz = (sz << 4) - pos.getZ();
                 if (gapSquared(dx) + gapSquared(dy) + gapSquared(dz) > RADIUS * RADIUS) continue;
                 var chunk = level.getChunkSource().getChunkNow(sx, sz);

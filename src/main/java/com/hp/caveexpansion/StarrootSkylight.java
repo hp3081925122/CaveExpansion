@@ -5,7 +5,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -151,7 +151,7 @@ final class StarrootSkylight extends Structure {
     // 统一以十五格见方模板的底面中心定位，旋转后楼梯和平台始终在同一轴线上。
     private static void add(StructureTemplateManager manager, StructurePiecesBuilder builder, String part,
                             BlockPos center, Rotation rotation) {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + part);
+        var id = Identifier.fromNamespaceAndPath(MOD_ID, ID + "/" + part);
         var corner = center.offset(new BlockPos(-7, 0, -7).rotate(rotation));
         builder.addPiece(new MosslightPiece(PIECE.get(), manager, id, corner, rotation));
     }

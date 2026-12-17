@@ -1,14 +1,6 @@
 {
-  "gui_light": "front",
-  "loader": "neoforge:separate_transforms",
-  "base": {
-    "parent": "caveexpansion:item/rotwood_bulwark_blocking_in_hand",
-    "textures": { "skin": "caveexpansion:item/rotwood_bulwark_3" }
-  },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/generated",
-      "textures": { "layer0": "caveexpansion:item/rotwood_bulwark_inventory_3" }
-    }
+  "parent": "caveexpansion:item/rotwood_bulwark_blocking_in_hand",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_bulwark_3"
   }
 }

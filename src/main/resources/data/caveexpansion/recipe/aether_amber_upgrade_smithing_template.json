@@ -7,15 +7,9 @@
     "DDD"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
-    },
-    "T": {
-      "item": "caveexpansion:aether_amber_upgrade_smithing_template"
-    },
-    "S": {
-      "item": "minecraft:deepslate"
-    }
+    "D": "minecraft:diamond",
+    "T": "caveexpansion:aether_amber_upgrade_smithing_template",
+    "S": "minecraft:deepslate"
   },
   "result": {
     "id": "caveexpansion:aether_amber_upgrade_smithing_template",

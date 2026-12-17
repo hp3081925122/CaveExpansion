@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "caveexpansion:leaf_mould"
-    }
+    "#": "caveexpansion:leaf_mould"
   },
   "pattern": [
     "###"

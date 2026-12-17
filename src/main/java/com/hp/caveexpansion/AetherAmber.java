@@ -3,11 +3,19 @@ package com.hp.caveexpansion;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.ArmorItem.Type;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
@@ -24,42 +32,55 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 public final class AetherAmber {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+    static final TagKey<Item> REPAIR_TAG = ItemTags.create(Identifier.fromNamespaceAndPath("c", "ingots/aether_amber"));
 
     static final DeferredBlock<AmberOre> ORE = BLOCKS.registerBlock("aether_amber_ore", AmberOre::new,
-            Properties.ofFullCopy(Blocks.ANCIENT_DEBRIS).lightLevel(s -> 5));
+            () -> Properties.ofFullCopy(Blocks.ANCIENT_DEBRIS).lightLevel(s -> 5));
     static final DeferredBlock<AmberCore> CORE = BLOCKS.registerBlock("aether_amber_core", AmberCore::new,
-            Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(5, 12).lightLevel(s -> s.getValue(AmberCore.LIT) ? 14 : 4));
+            () -> Properties.ofFullCopy(Blocks.AMETHYST_BLOCK).strength(5, 12).lightLevel(s -> s.getValue(AmberCore.LIT) ? 14 : 4));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmberCore.Lift>> LIFT =
-            ENTITIES.register("aether_amber_core", () -> BlockEntityType.Builder.of(AmberCore.Lift::new, CORE.get()).build(null));
+            ENTITIES.register("aether_amber_core", () -> new BlockEntityType<>(AmberCore.Lift::new, CORE.get()));
 
     static final DeferredItem<AmberOre.Raw> RAW = ITEMS.registerItem("raw_aether_amber", AmberOre.Raw::new);
     static final DeferredItem<AmberOre.Shard> SHARD = ITEMS.registerItem("aether_amber_shard", AmberOre.Shard::new);
-    public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("aether_amber_ingot", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("aether_amber_ingot", p -> p.fireResistant());
     private static final DeferredItem<Item> TEMPLATE = ITEMS.registerSimpleItem("aether_amber_upgrade_smithing_template");
     public static final DeferredItem<AetherBow> BOW = ITEMS.registerItem("aether_bow", AetherBow::new);
     public static final DeferredItem<RotwoodMandibleItem> MANDIBLE = ITEMS.registerItem("aether_mandible", RotwoodMandibleItem::aether);
-    private static final DeferredHolder<ArmorMaterial, ArmorMaterial> MATERIAL = MATERIALS.register("aether_amber",
-            id -> new ArmorMaterial(Map.of(Type.HELMET, 3, Type.CHESTPLATE, 8, Type.LEGGINGS, 6, Type.BOOTS, 3),
-                    15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(INGOT.get()),
-                    List.of(new ArmorMaterial.Layer(id)), 3, 0.1F));
-    public static final DeferredItem<ArmorItem> HELMET = armor(Type.HELMET);
-    public static final DeferredItem<ArmorItem> CHEST = armor(Type.CHESTPLATE);
-    static final DeferredItem<ArmorItem> LEGS = armor(Type.LEGGINGS);
-    static final DeferredItem<ArmorItem> BOOTS = armor(Type.BOOTS);
+    private static final ArmorMaterial MATERIAL = new ArmorMaterial(37,
+            Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8, ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3),
+            15, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, REPAIR_TAG,
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MOD_ID, "aether_amber")));
+    public static final DeferredItem<Item> HELMET = armor(ArmorType.HELMET);
+    public static final DeferredItem<Item> CHEST = armor(ArmorType.CHESTPLATE);
+    static final DeferredItem<Item> LEGS = armor(ArmorType.LEGGINGS);
+    static final DeferredItem<Item> BOOTS = armor(ArmorType.BOOTS);
 
     private AetherAmber() {}
 
-    private static DeferredItem<ArmorItem> armor(Type type) {
-        return ITEMS.registerItem("aether_amber_" + type.getName(), p -> new AmberArmor(MATERIAL, type,
-                p.durability(type.getDurability(37)).fireResistant()));
+    private static DeferredItem<Item> armor(ArmorType type) {
+        return ITEMS.registerItem("aether_amber_" + type.getName(),
+                p -> new AmberArmor(MATERIAL, type, p.fireResistant()));
     }
 
     static void register(IEventBus bus) {
-        BLOCKS.getEntries().forEach(block -> ITEMS.registerSimpleBlockItem(block, new Item.Properties().fireResistant()));
+        BLOCKS.getEntries().forEach(block -> {
+            if (block == ORE) {
+                // 26.1.2 移除 Block#appendHoverText，悬珀原矿的来源提示改为挂在对应的 BlockItem 上。
+                ITEMS.registerItem(block.getId().getPath(), p -> new BlockItem(block.get(), p) {
+                    @Override
+                    @SuppressWarnings("deprecation")
+                    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                                Consumer<Component> lines, TooltipFlag flag) {
+                        AmberOre.appendSourceTooltip(lines);
+                    }
+                }, p -> p.useBlockDescriptionPrefix().fireResistant());
+            } else {
+                ITEMS.registerSimpleBlockItem(block, p -> p.fireResistant());
+            }
+        });
         BLOCKS.register(bus);
-        MATERIALS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
         bus.addListener(AetherAmber::tabs);

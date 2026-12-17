@@ -2,7 +2,7 @@ package com.hp.caveexpansion.entity;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.level.Level;
 
 // 交易菜单确认和交易栏更新走不同的声音回调，统一使用林地商人的应答。

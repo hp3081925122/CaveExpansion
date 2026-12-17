@@ -3,7 +3,7 @@ package com.hp.caveexpansion.entity;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -44,7 +44,7 @@ final class TreantHeartCurio implements ICurioItem {
 
     @Override
     public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(
-            SlotContext slot, ResourceLocation id, ItemStack stack) {
+            SlotContext slot, Identifier id, ItemStack stack) {
         Multimap<Holder<Attribute>, AttributeModifier> modifiers = LinkedHashMultimap.create();
         if (slot.cosmetic()) return modifiers;
         // 生命值为基础乘区，移速削减为独立乘区。
@@ -59,7 +59,7 @@ final class TreantHeartCurio implements ICurioItem {
     public void onUnequip(SlotContext slot, ItemStack newStack, ItemStack stack) {
         if (slot.cosmetic() || newStack.is(ForestMobs.TREANT_HEART.get())) return;
         LivingEntity entity = slot.entity();
-        if (!entity.level().isClientSide && entity.getHealth() > entity.getMaxHealth()) {
+        if (!entity.level().isClientSide() && entity.getHealth() > entity.getMaxHealth()) {
             entity.setHealth(entity.getMaxHealth());
         }
     }

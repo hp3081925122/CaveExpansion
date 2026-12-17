@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
@@ -37,7 +37,7 @@ public final class VenomSpearClient implements IClientItemExtensions {
         boolean ready = !player.isUsingItem() && player.getAttackStrengthScale(0) >= 1;
         event.setSwingHand(ready);
         if (!ready) return;
-        PacketDistributor.sendToServer(VenomJabPayload.INSTANCE);
+        ClientPacketDistributor.sendToServer(VenomJabPayload.INSTANCE);
         player.resetAttackStrengthTicker();
     }
 

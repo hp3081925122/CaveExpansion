@@ -2,25 +2,30 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.RotwoodBeetle;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
+final class RotwoodBeetleModel extends EntityModel<RotwoodBeetleModel.State> {
+    static final class State extends LivingEntityRenderState {
+        byte action;
+        float animationTime;
+        float biteTime;
+    }
+
     private static final float RAD = Mth.DEG_TO_RAD;
-    private final ModelPart root, body, collar, head;
-    private final ModelPart[] parts;
+    private final ModelPart body, collar, head;
     private final ModelPart[] jaws = new ModelPart[2], shells = new ModelPart[2], feelers = new ModelPart[2];
     private final ModelPart[] legs = new ModelPart[6], shins = new ModelPart[6];
 
     RotwoodBeetleModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("body");
         collar = body.getChild("collar");
         head = collar.getChild("head");
@@ -77,11 +82,6 @@ final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
             }
         }
         return LayerDefinition.create(mesh, 128, 128);
-    }
-
-    @Override
-    public ModelPart root() {
-        return root;
     }
 
     private static float ease(float x) {
@@ -156,11 +156,15 @@ final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
     }
 
     @Override
-    public void setupAnim(RotwoodBeetle beetle, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        byte action = beetle.action();
-        float partial = age - beetle.tickCount;
-        float time = beetle.animationTime(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        byte action = state.action;
+        float time = state.animationTime;
         if (action == RotwoodBeetle.CLAMP || action == RotwoodBeetle.SPIN || action == RotwoodBeetle.ROOT) {
             special(action, time);
             return;
@@ -197,7 +201,7 @@ final class RotwoodBeetleModel extends HierarchicalModel<RotwoodBeetle> {
             }
         }
 
-        float bite = idle ? beetle.biteTime(partial) : 0;
+        float bite = idle ? state.biteTime : 0;
         float wind = 0, lunge = 0, thud = 0;
         if (bite > 0 && bite < RotwoodBeetle.BITE_TICKS) {
             if (bite < 4.0F) {

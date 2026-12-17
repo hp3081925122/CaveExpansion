@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    { "item": "caveexpansion:climbing_gloves" },
-    { "item": "caveexpansion:broodmother_silk" }
+    "caveexpansion:climbing_gloves",
+    "caveexpansion:broodmother_silk"
   ],
   "result": {
     "id": "caveexpansion:broodmother_silk_gloves",

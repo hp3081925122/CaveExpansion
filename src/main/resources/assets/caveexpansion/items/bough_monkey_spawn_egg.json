@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/bough_monkey_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 3553613
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 11989177
+      }
+    ]
+  }
+}

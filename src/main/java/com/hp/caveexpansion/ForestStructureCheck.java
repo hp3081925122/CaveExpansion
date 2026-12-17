@@ -21,7 +21,7 @@ public final class ForestStructureCheck {
 
     public static boolean intersects(StructureStart start, RegistryAccess registries, NoiseBasedChunkGenerator generator,
                                      RandomState random, long seed, LevelHeightAccessor height) {
-        var id = registries.registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
+        var id = registries.lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
         if (id != null && Caveexpansion.MOD_ID.equals(id.getNamespace())) return false;
 
         // 只缓存本次选址涉及的区块。矿道等结构经常有多个部件经过同一区块。
@@ -32,7 +32,7 @@ public final class ForestStructureCheck {
             if (box.minY() >= MAX_ROOF || box.maxY() <= MIN_FLOOR) continue;
             for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
                 for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-                    long key = ChunkPos.asLong(cx, cz);
+                    long key = ChunkPos.pack(cx, cz);
                     var coverage = samples.get(key);
                     if (coverage == null) {
                         coverage = Coverage.sample(generator.getBiomeSource(), random.sampler(), cx, cz);

@@ -2,8 +2,6 @@ package com.hp.caveexpansion.mixin;
 
 import com.hp.caveexpansion.client.BroodCamera;
 import net.minecraft.client.Camera;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,10 +15,9 @@ abstract class BroodCameraMixin {
     @Shadow protected abstract void setPosition(Vec3 position);
     @Shadow protected abstract void setRotation(float yaw, float pitch, float roll);
 
-    @Inject(method = "setup", at = @At("TAIL"))
-    private void caveexpansion$intro(BlockGetter level, Entity entity, boolean thirdPerson, boolean mirror,
-                                     float partial, CallbackInfo ci) {
-        var shot = BroodCamera.sample((Camera) (Object) this, partial);
+    @Inject(method = "alignWithEntity", at = @At("TAIL"))
+    private void caveexpansion$intro(float partialTicks, CallbackInfo ci) {
+        var shot = BroodCamera.sample((Camera) (Object) this, partialTicks);
         if (shot == null) return;
         detached = true;
         setPosition(shot.position());

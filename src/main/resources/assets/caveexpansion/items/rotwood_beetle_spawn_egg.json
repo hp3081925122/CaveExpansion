@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/rotwood_beetle_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4796992
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 10140245
+      }
+    ]
+  }
+}

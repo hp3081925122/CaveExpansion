@@ -1,20 +1,33 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.BoughMonkey;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class BoughMonkeyModel extends HierarchicalModel<BoughMonkey> {
+final class BoughMonkeyModel extends EntityModel<BoughMonkeyModel.State> {
+    static final class State extends LivingEntityRenderState implements ForagedItemLayer.Holder {
+        float hanging;
+        float leaping;
+        float nibbling;
+        boolean mainHandEmpty = true;
+        final ItemStackRenderState foragedItem = new ItemStackRenderState();
+
+        @Override
+        public ItemStackRenderState foragedItem() {
+            return foragedItem;
+        }
+    }
+
     private static final float DEG = Mth.DEG_TO_RAD;
-    private final ModelPart base, body, head, bib, snack, tail, rise, curl, hook, tip;
-    private final ModelPart[] parts;
+    private final ModelPart body, head, bib, snack, tail, rise, curl, hook, tip;
     private final Side left, right;
 
     private record Side(ModelPart fan, ModelPart arm, ModelPart forearm, ModelPart hand,
@@ -44,8 +57,7 @@ final class BoughMonkeyModel extends HierarchicalModel<BoughMonkey> {
     }
 
     BoughMonkeyModel(ModelPart base) {
-        this.base = base;
-        parts = base.getAllParts().toArray(ModelPart[]::new);
+        super(base);
         body = base.getChild("body");
         head = body.getChild("head");
         bib = body.getChild("bib");
@@ -83,31 +95,31 @@ final class BoughMonkeyModel extends HierarchicalModel<BoughMonkey> {
             String side = left ? "l" : "r";
             head.addOrReplaceChild("ear_" + side, CubeListBuilder.create().texOffs(30, 18)
                     .addBox(left ? -0.2F : -2.8F, -2, -0.98F, 3, 4, 2),
-                        PartPose.offsetAndRotation(3.8F * s, -0.45F, -0.6F, 0, -13 * s * DEG, -7 * s * DEG));
+                    PartPose.offsetAndRotation(3.8F * s, -0.45F, -0.6F, 0, -13 * s * DEG, -7 * s * DEG));
             head.addOrReplaceChild("fan_" + side, CubeListBuilder.create().texOffs(left ? 40 : 46, 18)
                     .addBox(left ? -0.5F : -4.5F, -4, 0, 5, 8, 0, paper),
-                        PartPose.offsetAndRotation(3.79F * s, -0.42F, -2.19F, 0, -28 * s * DEG, -10 * s * DEG));
+                    PartPose.offsetAndRotation(3.79F * s, -0.42F, -2.19F, 0, -28 * s * DEG, -10 * s * DEG));
             head.addOrReplaceChild("ruff_" + side, CubeListBuilder.create().texOffs(left ? 52 : 58, 18)
                     .addBox(left ? -0.3F : -4.7F, -1, 0, 5, 4, 0, paper),
-                        PartPose.offsetAndRotation(3.2F * s, 1.2F, -3.36F, 0, -42 * s * DEG, 6 * s * DEG));
+                    PartPose.offsetAndRotation(3.2F * s, 1.2F, -3.36F, 0, -42 * s * DEG, 6 * s * DEG));
             var arm = body.addOrReplaceChild("arm_" + side, CubeListBuilder.create().texOffs(0, 27)
                     .addBox(-1.5F, -0.8F, -1.5F, 3, 6, 3),
-                        PartPose.offsetAndRotation(2.97F * s, 0.12F, -3.96F, 21 * DEG, 0, -3 * s * DEG));
+                    PartPose.offsetAndRotation(2.97F * s, 0.12F, -3.96F, 21 * DEG, 0, -3 * s * DEG));
             var forearm = arm.addOrReplaceChild("forearm_" + side, CubeListBuilder.create().texOffs(12, 27)
                     .addBox(-1.42F, -0.6F, -1.49F, 3, 6, 3),
-                        PartPose.offsetAndRotation(0, 5.05F, 0, -22 * DEG, 0, 7 * s * DEG));
+                    PartPose.offsetAndRotation(0, 5.05F, 0, -22 * DEG, 0, 7 * s * DEG));
             forearm.addOrReplaceChild("hand_" + side, CubeListBuilder.create().texOffs(24, 27)
                     .addBox(-1.5F, -0.32F, -1.85F, 3, 2, 3),
-                        PartPose.offsetAndRotation(0, 5.15F, 0, 28 * DEG, 0, -4 * s * DEG));
+                    PartPose.offsetAndRotation(0, 5.15F, 0, 28 * DEG, 0, -4 * s * DEG));
             var thigh = body.addOrReplaceChild("thigh_" + side, CubeListBuilder.create().texOffs(36, 27)
                     .addBox(-1.9F, -1.35F, -2, 4, 7, 4),
-                        PartPose.offsetAndRotation(2.32F * s, -0.52F, 4.72F, -16 * DEG, 0, -6 * s * DEG));
+                    PartPose.offsetAndRotation(2.32F * s, -0.52F, 4.72F, -16 * DEG, 0, -6 * s * DEG));
             var shin = thigh.addOrReplaceChild("shin_" + side, CubeListBuilder.create().texOffs(52, 27)
                     .addBox(-1.5F, -1, -1.5F, 3, 5, 3),
-                        PartPose.offsetAndRotation(0, 5.05F, 0, 89 * DEG, 0, 5 * s * DEG));
+                    PartPose.offsetAndRotation(0, 5.05F, 0, 89 * DEG, 0, 5 * s * DEG));
             shin.addOrReplaceChild("foot_" + side, CubeListBuilder.create().texOffs(0, 39)
                     .addBox(-1.5F, -0.63F, -3, 3, 2, 4),
-                        PartPose.offsetAndRotation(0, 4, 0, -46 * DEG, 0, 1 * s * DEG));
+                    PartPose.offsetAndRotation(0, 4, 0, -46 * DEG, 0, 1 * s * DEG));
         }
         var tail = body.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(14, 39)
                 .addBox(-1, -1, -0.5F, 2, 2, 5),
@@ -128,17 +140,16 @@ final class BoughMonkeyModel extends HierarchicalModel<BoughMonkey> {
     }
 
     @Override
-    public ModelPart root() {
-        return base;
-    }
-
-    @Override
-    public void setupAnim(BoughMonkey monkey, float stride, float amount, float age, float yaw, float pitch) {
-        for (ModelPart part : parts) part.resetPose();
-        float partial = Mth.clamp(age - monkey.tickCount, 0, 1);
-        float hang = monkey.hanging(partial);
-        float jump = monkey.leaping(partial);
-        float food = monkey.nibbling(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float hang = state.hanging;
+        float jump = state.leaping;
+        float food = state.nibbling;
         float breath = Mth.sin(age * Mth.PI / 24);
         float sway = Mth.sin(age * Mth.PI / 12);
         float chew = Mth.sin(age * 0.56F) * food;
@@ -160,7 +171,7 @@ final class BoughMonkeyModel extends HierarchicalModel<BoughMonkey> {
         curl.xRot += (6 * breath - 24 * jump) * DEG;
         hook.xRot += (8 * sway + 12 * jump) * DEG;
         tip.xRot += (10 * breath + 30 * jump) * DEG;
-        snack.visible = food > 0 && monkey.getMainHandItem().isEmpty();
+        snack.visible = food > 0 && state.mainHandEmpty;
         snack.xScale = snack.yScale = snack.zScale = food;
         snack.y = (5.1F - 0.4F * chew) * food;
         snack.z = -9.5F * food;

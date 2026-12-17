@@ -9,9 +9,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
@@ -46,11 +46,11 @@ final class LanternWaystation extends Structure {
             TYPES.register(ID, () -> () -> CODEC);
     private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
             PIECES.register(ID, () -> (context, tag) -> new Piece(context.structureTemplateManager(), tag));
-    private static final ResourceLocation ENTRY = template("entry");
-    private static final ResourceLocation SPIRAL = template("spiral");
-    private static final ResourceLocation BEACON = template("beacon");
-    private static final ResourceLocation BRIDGE = template("bridge");
-    private static final ResourceLocation WORKSHOP = template("workshop");
+    private static final Identifier ENTRY = template("entry");
+    private static final Identifier SPIRAL = template("spiral");
+    private static final Identifier BEACON = template("beacon");
+    private static final Identifier BRIDGE = template("bridge");
+    private static final Identifier WORKSHOP = template("workshop");
     private static final int TURN_HEIGHT = 12;
     private static final BlockPos ENTRY_CENTER = new BlockPos(6, 0, 6);
     private static final BlockPos PATH_OFFSET = new BlockPos(0, 0, 8);
@@ -61,8 +61,8 @@ final class LanternWaystation extends Structure {
         PIECES.register(bus);
     }
 
-    private static ResourceLocation template(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + path);
+    private static Identifier template(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, ID + "/" + path);
     }
 
     private LanternWaystation(StructureSettings settings) {
@@ -188,14 +188,14 @@ final class LanternWaystation extends Structure {
     }
 
     static final class Piece extends TemplateStructurePiece {
-        Piece(StructureTemplateManager manager, ResourceLocation id, BlockPos origin,
+        Piece(StructureTemplateManager manager, Identifier id, BlockPos origin,
               Rotation rotation, int dx, int dy, int dz) {
             super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation),
                     origin.offset(new BlockPos(dx, dy, dz).rotate(rotation)));
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getStringOr("Rot", "NONE"))));
         }
 
         boolean isEntry() {
@@ -227,13 +227,13 @@ final class LanternWaystation extends Structure {
                                         RandomSource random, BoundingBox clip) {
             if ("keeper".equals(name)) {
                 // 此标记只落在工坊中心区块，随模板旋转，站长面向吊桥。
-                var keeper = ForestMobs.WAYSTATION_KEEPER.get().create(level.getLevel());
+                var keeper = ForestMobs.WAYSTATION_KEEPER.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                 if (keeper != null) {
                     level.setBlock(pos, net.minecraft.world.level.block.Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    keeper.moveTo(pos, getRotation().rotate(Direction.WEST).toYRot(), 0);
+                    keeper.snapTo(pos, getRotation().rotate(Direction.WEST).toYRot(), 0);
                     keeper.setPost(pos);
                     keeper.setPersistenceRequired();
-                    EventHooks.finalizeMobSpawn(keeper, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+                    EventHooks.finalizeMobSpawn(keeper, level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
                     level.addFreshEntityWithPassengers(keeper);
                 }
                 return;

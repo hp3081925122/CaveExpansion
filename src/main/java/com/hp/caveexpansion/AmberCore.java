@@ -19,7 +19,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 final class AmberCore extends BaseEntityBlock {
     private static final MapCodec<AmberCore> CODEC = simpleCodec(AmberCore::new);
@@ -45,8 +47,8 @@ final class AmberCore extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, BlockPos from, boolean moving) {
-        if (!level.isClientSide && state.getValue(LIT) != level.hasNeighborSignal(pos)) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor, @Nullable Orientation orientation, boolean moving) {
+        if (!level.isClientSide() && state.getValue(LIT) != level.hasNeighborSignal(pos)) {
             level.setBlock(pos, state.cycle(LIT), Block.UPDATE_CLIENTS);
         }
     }
@@ -74,8 +76,9 @@ final class AmberCore extends BaseEntityBlock {
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Lift lift) {
-            if (level.isClientSide && level.random.nextInt(4) == 0) {
-                var spot = pos.offset(level.random.nextInt(3) - 1, 1 + level.random.nextInt(32), level.random.nextInt(3) - 1);
+            var random = level.getRandom();
+            if (level.isClientSide() && random.nextInt(4) == 0) {
+                var spot = pos.offset(random.nextInt(3) - 1, 1 + random.nextInt(32), random.nextInt(3) - 1);
                 if (level.isLoaded(spot) && clear(level, pos, spot)) {
                     level.addParticle(ParticleTypes.END_ROD, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0.08, 0);
                 }
@@ -84,7 +87,7 @@ final class AmberCore extends BaseEntityBlock {
                 if (player.isSpectator() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying()
                         || !lift.column.contains(player.position()) || !clear(level, pos, player.blockPosition())) continue;
                 player.resetFallDistance();
-                if (level.isClientSide) {
+                if (level.isClientSide()) {
                     if (player.isLocalPlayer()) AmberEffects.lift(player, pos.getY() + 32.9);
                 } else {
                     // 短时悬浮负责同步通道状态，离开后自然到期，保留已有的药水效果。

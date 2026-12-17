@@ -3,8 +3,8 @@ package com.hp.caveexpansion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,7 +19,7 @@ import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class HollowLogFeature extends FloorFeature {
     private static final ResourceKey<LootTable> CACHE = ResourceKey.create(Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"chests/hollow_log"));
+            Identifier.fromNamespaceAndPath(MOD_ID,"chests/hollow_log"));
 
     @Override
     boolean grow(WorldGenLevel level, BlockPos ground, RandomSource random) {

@@ -2,6 +2,7 @@ package com.hp.caveexpansion.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,14 +75,14 @@ public final class ClimbingGlovesItem extends Item {
     // 按住前进自动绕过悬挑，服务端独立复核位移与邻近方块后再结算耐久。
     boolean climb(Player player) {
         if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isFallFlying()
-                || player.getAbilities().flying || player.isInWaterOrBubble() || player.isInLava()
+                || player.getAbilities().flying || player.isInWater() || player.isInLava()
                 || player.isShiftKeyDown()) {
-            if (player.level().isClientSide && player.isLocalPlayer()) {
+            if (player.level().isClientSide() && player.isLocalPlayer()) {
                 clientWrap = null;
             }
             return false;
         }
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             if (!player.isLocalPlayer()) return false;
             return tickClientClimb(player);
         }
@@ -104,10 +106,10 @@ public final class ClimbingGlovesItem extends Item {
         if (!climbing && !wrapping) return false;
         player.resetFallDistance();
         var data = player.getPersistentData();
-        int wear = data.getInt(WEAR) + 1;
+        int wear = data.getIntOr(WEAR, 0) + 1;
         data.putInt(WEAR, wear % 20);
         if (wear < 20) return false;
-        server.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SCAFFOLDING_STEP,
+        server.level().playSound(null, player.blockPosition(), SoundEvents.SCAFFOLDING_STEP,
                 player.getSoundSource(), 0.55F, 1.35F);
         player.awardStat(Stats.ITEM_USED.get(this));
         return true;
@@ -380,7 +382,7 @@ public final class ClimbingGlovesItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable(getDescriptionId() + ".use").withStyle(ChatFormatting.AQUA));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+        lines.accept(Component.translatable(getDescriptionId() + ".use").withStyle(ChatFormatting.AQUA));
     }
 }

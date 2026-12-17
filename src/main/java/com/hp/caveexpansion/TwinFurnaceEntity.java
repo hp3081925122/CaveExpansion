@@ -2,18 +2,19 @@ package com.hp.caveexpansion;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
@@ -22,6 +23,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
     private static final int SPEED = 4;
@@ -34,6 +39,26 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
     private final Chamber right = new Chamber(INPUT_B, OUTPUT_B);
     private final SimpleContainerData gauges = new SimpleContainerData(GAUGES);
     private int heat, capacity;
+    // 传输事务提交后统一重置受影响的炉膛进度，避免回滚时误清状态。
+    private int pendingReset;
+    private final SnapshotJournal<Integer> resetJournal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return pendingReset;
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            pendingReset = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(Integer originalState) {
+            if ((pendingReset & 1) != 0) left.reset();
+            if ((pendingReset & 2) != 0) right.reset();
+            pendingReset = 0;
+        }
+    };
 
     TwinFurnaceEntity(BlockPos pos, BlockState state) {
         super(StarvineSilver.FURNACE_ENTITY.get(), pos, state, RecipeType.SMELTING);
@@ -62,22 +87,36 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
     }
 
     static boolean canSmelt(Level level, ItemStack stack) {
-        return !stack.isEmpty() && level.getRecipeManager()
-                .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).isPresent();
+        if (stack.isEmpty()) return false;
+        if (level instanceof ServerLevel server) {
+            return server.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), server).isPresent();
+        }
+        return level.recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(stack);
     }
 
     @Override
-    public void setItem(int slot, ItemStack stack) {
-        if (!ItemStack.isSameItemSameComponents(items.get(slot), stack)) {
+    public void setItem(int slot, ItemStack stack, boolean insideTransaction) {
+        if (!insideTransaction && !ItemStack.isSameItemSameComponents(items.get(slot), stack)) {
             if (slot == INPUT_A) left.reset();
             if (slot == INPUT_B) right.reset();
         }
         stack.limitSize(getMaxStackSize(stack));
         items.set(slot, stack);
-        setChanged();
+        if (!insideTransaction) setChanged();
     }
 
-    static void tick(Level level, BlockPos pos, BlockState state, TwinFurnaceEntity furnace) {
+    @Override
+    public void onTransfer(int slot, int amountChange, TransactionContext transaction) {
+        if (slot == INPUT_A || slot == INPUT_B) {
+            int count = getItem(slot).getCount();
+            if (count == 0 || count == amountChange) {
+                resetJournal.updateSnapshots(transaction);
+                pendingReset |= slot == INPUT_A ? 1 : 2;
+            }
+        }
+    }
+
+    static void tick(ServerLevel level, BlockPos pos, BlockState state, TwinFurnaceEntity furnace) {
         boolean wasLit = state.getValue(TwinFurnaceBlock.LIT);
         boolean lit = furnace.work(level);
         if (lit != wasLit) {
@@ -86,7 +125,7 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
         }
     }
 
-    private boolean work(Level level) {
+    private boolean work(ServerLevel level) {
         boolean emptyLeft = items.get(INPUT_A).isEmpty();
         boolean emptyRight = items.get(INPUT_B).isEmpty();
         if (emptyLeft && left.progress != 0) left.reset();
@@ -109,12 +148,13 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
         return true;
     }
 
-    private boolean ignite(Level level) {
+    private boolean ignite(ServerLevel level) {
         ItemStack fuel = items.get(FUEL);
-        int duration = getBurnDuration(fuel);
+        int duration = getBurnDuration(level.fuelValues(), fuel);
         if (duration <= 0) return false;
         heat = capacity = duration;
-        ItemStack remainder = fuel.getCraftingRemainingItem();
+        ItemStackTemplate remainderTemplate = fuel.getCraftingRemainder();
+        ItemStack remainder = remainderTemplate != null ? remainderTemplate.create() : ItemStack.EMPTY;
         fuel.shrink(1);
         if (fuel.isEmpty()) {
             items.set(FUEL, remainder);
@@ -138,27 +178,27 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+    protected void saveAdditional(ValueOutput output) {
         // 复用原版炉子的物品、名称、锁和配方经验账本。
         dataAccess.set(DATA_LIT_TIME, heat);
         dataAccess.set(DATA_LIT_DURATION, capacity);
         dataAccess.set(DATA_COOKING_PROGRESS, left.progress);
         dataAccess.set(DATA_COOKING_TOTAL_TIME, left.total);
-        super.saveAdditional(tag, provider);
-        tag.putInt("BurnDuration", capacity);
-        tag.putInt("RightCookTime", right.progress);
-        tag.putInt("RightCookTimeTotal", right.total);
+        super.saveAdditional(output);
+        output.putInt("BurnDuration", capacity);
+        output.putInt("RightCookTime", right.progress);
+        output.putInt("RightCookTimeTotal", right.total);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        heat = Math.max(0, tag.getInt("BurnTime"));
-        capacity = Math.max(heat, tag.getInt("BurnDuration"));
-        left.progress = tag.getInt("CookTime");
-        left.total = tag.getInt("CookTimeTotal");
-        right.progress = tag.getInt("RightCookTime");
-        right.total = tag.getInt("RightCookTimeTotal");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        heat = Math.max(0, input.getIntOr("lit_time_remaining", 0));
+        capacity = Math.max(heat, input.getIntOr("BurnDuration", input.getIntOr("lit_total_time", 0)));
+        left.progress = input.getIntOr("cooking_time_spent", 0);
+        left.total = input.getIntOr("cooking_total_time", 0);
+        right.progress = input.getIntOr("RightCookTime", 0);
+        right.total = input.getIntOr("RightCookTimeTotal", 0);
         updateGauges();
     }
 
@@ -182,7 +222,7 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
             product = ItemStack.EMPTY;
         }
 
-        boolean ready(Level level) {
+        boolean ready(ServerLevel level) {
             ItemStack stack = items.get(input);
             var material = new SingleRecipeInput(stack);
             var selected = lookup.getRecipeFor(material, level).orElse(null);
@@ -193,8 +233,8 @@ final class TwinFurnaceEntity extends AbstractFurnaceBlockEntity {
             if (selected != recipe) {
                 if (recipe != null) progress = 0;
                 recipe = selected;
-                total = Math.max(1, recipe.value().getCookingTime());
-                product = recipe.value().assemble(material, level.registryAccess());
+                total = Math.max(1, recipe.value().cookingTime());
+                product = recipe.value().assemble(material);
             }
             if (product.isEmpty() || product.getCount() > getMaxStackSize(product)) return false;
             ItemStack stored = items.get(output);

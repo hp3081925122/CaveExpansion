@@ -40,7 +40,7 @@ public final class ForestCavern {
     // 半成品区块可能先保存再继续装饰。每列只暂存一个高度，升为完整区块后立即移除。
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<ByteBuffer>> ROOF_HEIGHTS =
             ATTACHMENTS.register("pending_forest_roof", () -> AttachmentType.builder(() -> ByteBuffer.allocate(256))
-                    .serialize(Codec.BYTE_BUFFER).build());
+                    .serialize(Codec.BYTE_BUFFER.fieldOf("heights")).build());
 
     static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
@@ -102,7 +102,7 @@ public final class ForestCavern {
     public static void generate(ChunkAccess chunk, NoiseBasedChunkGenerator generator, RandomState random, long seed, StructureManager structures) {
         BiomeSource source = generator.getBiomeSource();
         Climate.Sampler climate = random.sampler();
-        var coverage = Coverage.sample(source, climate, chunk.getPos().x, chunk.getPos().z);
+        var coverage = Coverage.sample(source, climate, chunk.getPos().x(), chunk.getPos().z());
         if (coverage.forest() != null) new ForestCavern(chunk, seed, generator, random).carve(coverage, source, climate, structures);
     }
 
@@ -134,7 +134,7 @@ public final class ForestCavern {
             int low = floor[i], high = roof[i];
             for (int y = low + 1; y < high; y++) {
                 if (!chunk.getBlockState(pos.set(x,y,z)).isAir()) {
-                    chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState(), false);
+                    chunk.setBlockState(pos, Blocks.CAVE_AIR.defaultBlockState());
                 }
             }
             // 岩壳覆盖切面，陡坡多补两层深板岩，避免薄壳下的含水层从侧面露出。
@@ -213,7 +213,7 @@ public final class ForestCavern {
         int count = 0;
         for (int y = from; y < to; y++) {
             if (chunk.getBlockState(pos.set(x,y,z)).is(Blocks.WATER)) {
-                chunk.setBlockState(pos,Blocks.DEEPSLATE.defaultBlockState(),false);
+                chunk.setBlockState(pos,Blocks.DEEPSLATE.defaultBlockState());
                 count++;
             }
         }
@@ -428,7 +428,7 @@ public final class ForestCavern {
     }
 
     private void put(int x, int y, int z, BlockState state) {
-        chunk.setBlockState(pos.set(x,y,z),state,false);
+        chunk.setBlockState(pos.set(x,y,z),state);
     }
 
     private void tree(ForestTerrain.Tree tree) {

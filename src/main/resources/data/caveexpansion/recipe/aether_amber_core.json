@@ -7,12 +7,8 @@
     " S "
   ],
   "key": {
-    "S": {
-      "item": "caveexpansion:starvine_silver_ingot"
-    },
-    "A": {
-      "item": "caveexpansion:aether_amber_ingot"
-    }
+    "S": "caveexpansion:starvine_silver_ingot",
+    "A": "caveexpansion:aether_amber_ingot"
   },
   "result": {
     "id": "caveexpansion:aether_amber_core",

@@ -8,13 +8,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.ItemCost;
@@ -86,8 +86,8 @@ public enum MosskinTradeSite {
     }
 
     private static MerchantOffer book(RegistryAccess registries, int fruit, ResourceKey<Enchantment> key, int level) {
-        var enchantment = registries.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
-        var result = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level));
+        var enchantment = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+        var result = EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, level));
         return new MerchantOffer(new ItemCost(ENCHANTED_FRUIT.get(), fruit), Optional.of(new ItemCost(Items.BOOK, 1)),
                 result, 1, 0, 0);
     }

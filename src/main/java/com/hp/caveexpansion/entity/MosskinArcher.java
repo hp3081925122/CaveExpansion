@@ -1,6 +1,6 @@
 package com.hp.caveexpansion.entity;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -21,8 +21,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public final class MosskinArcher extends Monster implements RangedAttackMob {
     private ForestBroodmother mother;
@@ -50,12 +50,12 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
         goalSelector.addGoal(1, new RangedBowAttackGoal<>(this, 1.05, 26, 15));
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8));
         // 刷怪蛋生成的弓手可独立作战，巢母牵引的弓手只能跟随她的指令。
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, player -> mother == null));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, (player, level) -> mother == null));
     }
 
     @Override
     public void tick() {
-        if (!level().isClientSide && mother != null) {
+        if (!level().isClientSide() && mother != null) {
             if (!mother.isAlive() || mother.level() != level() || distanceToSqr(mother) > 32 * 32) {
                 discard();
                 return;
@@ -72,8 +72,8 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem weapon) {
-        return weapon == Items.BOW;
+    public boolean canUseNonMeleeWeapon(ItemStack weapon) {
+        return weapon.is(Items.BOW);
     }
 
     @Override
@@ -98,18 +98,18 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        return !(source.getEntity() instanceof MosskinArcher) && super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return !(source.getEntity() instanceof MosskinArcher) && super.hurtServer(level, source, damage);
     }
 
     // 战斗召唤物随巢母一起清场，避免卸载后读成无主的独立弓手。
     @Override
-    public boolean saveAsPassenger(CompoundTag tag) {
-        return mother == null && super.saveAsPassenger(tag);
+    public boolean saveAsPassenger(ValueOutput output) {
+        return mother == null && super.saveAsPassenger(output);
     }
 
     @Override public boolean canUsePortal(boolean passengers) { return mother == null && super.canUsePortal(passengers); }
-    @Override protected boolean shouldDropLoot() { return false; }
+    @Override protected boolean shouldDropLoot(ServerLevel level) { return false; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.FOX_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.RABBIT_DEATH; }
 }

@@ -9,13 +9,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.item.Items;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,22 +18,30 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.slf4j.Logger;
@@ -59,11 +61,11 @@ public final class Tuftail extends TamableAnimal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 12)
+        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 12)
                 .add(Attributes.MOVEMENT_SPEED, 0.24).add(Attributes.FOLLOW_RANGE, 18);
     }
 
-    public static boolean canSpawn(EntityType<Tuftail> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<Tuftail> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         BlockState floor = level.getBlockState(pos.below());
         return level.getBiome(pos).is(FOREST) && (floor.is(HUMUS.get())
@@ -117,7 +119,7 @@ public final class Tuftail extends TamableAnimal {
     private Vec3 ore;
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
                                         SpawnGroupData group) {
         return super.finalizeSpawn(level, difficulty, reason, group == null ? new AgeableMobGroupData(false) : group);
     }
@@ -140,7 +142,7 @@ public final class Tuftail extends TamableAnimal {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (held.is(FRUIT.get().asItem()) && (!isTame() || isOwnedBy(player) && getHealth() < getMaxHealth())) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 held.consume(1, player);
                 playSound(SoundEvents.FOX_EAT, 0.65F, 1.3F);
                 heal(3);
@@ -154,20 +156,20 @@ public final class Tuftail extends TamableAnimal {
                     } else level().broadcastEntityEvent(this, (byte) 6);
                 }
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (held.isEmpty() && isOwnedBy(player)) {
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 if (hasParcel()) deliver(player);
                 else {
                     command = (byte) ((command + 1) % 3);
                     setOrderedToSit(command == STAY);
                     getNavigation().stop();
-                    player.displayClientMessage(Component.translatable("message.caveexpansion.tuftail." +
-                            (command == FOLLOW ? "follow" : command == STAY ? "stay" : "roam")), true);
+                    player.sendOverlayMessage(Component.translatable("message.caveexpansion.tuftail." +
+                            (command == FOLLOW ? "follow" : command == STAY ? "stay" : "roam")));
                 }
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }
@@ -180,8 +182,8 @@ public final class Tuftail extends TamableAnimal {
         ItemStack stack = getMainHandItem();
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         owner.addItem(stack);
-        if (!stack.isEmpty()) {
-            var item = spawnAtLocation(stack);
+        if (!stack.isEmpty() && level() instanceof ServerLevel server) {
+            var item = spawnAtLocation(server, stack);
             if (item != null) item.setTarget(owner.getUUID());
         }
         playSound(SoundEvents.FOX_SPIT, 0.5F, 1.35F);
@@ -247,7 +249,7 @@ public final class Tuftail extends TamableAnimal {
             if (hasParcel()) return true;
             if (!getMainHandItem().isEmpty()) return false;
             searchAt = tickCount + 28;
-            if (!EventHooks.canEntityGrief(level(), Tuftail.this)) return false;
+            if (!(level() instanceof ServerLevel server) || !EventHooks.canEntityGrief(server, Tuftail.this)) return false;
             item = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), this::wanted)
                     .stream().min(Comparator.comparingDouble(Tuftail.this::distanceToSqr)).orElse(null);
             return item != null;
@@ -269,7 +271,8 @@ public final class Tuftail extends TamableAnimal {
             getLookControl().setLookAt(target, 35, 35);
             if (distanceToSqr(target) < 2 && hasLineOfSight(target)) {
                 if (hasParcel()) deliver(owner);
-                else if (wanted(item) && getMainHandItem().isEmpty() && EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                else if (wanted(item) && getMainHandItem().isEmpty()
+                        && level() instanceof ServerLevel server && EventHooks.canEntityGrief(server, Tuftail.this)) {
                     ItemStack stack = item.getItem();
                     onItemPickup(item);
                     take(item, stack.getCount());
@@ -315,7 +318,7 @@ public final class Tuftail extends TamableAnimal {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         previousCurl = curl;
         previousDig = dig;
         curl = Mth.clamp(curl + (entityData.get(MOOD) == HIDING ? 0.13F : -0.18F), 0, 1);
@@ -323,9 +326,9 @@ public final class Tuftail extends TamableAnimal {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
-        if (!level().isClientSide && isAlive()) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        if (isAlive()) {
             lastThreat = source.getSourcePosition();
             if (lastThreat == null) lastThreat = position();
             alertTicks = 90;
@@ -334,8 +337,8 @@ public final class Tuftail extends TamableAnimal {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (fullTicks > 0) fullTicks--;
         if (forageCooldown > 0) forageCooldown--;
         if (guide != null && !guided()) guide = null;
@@ -380,26 +383,26 @@ public final class Tuftail extends TamableAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("MealTicks", mealTicks);
-        tag.putInt("FullTicks", fullTicks);
-        tag.putInt("TuftailTrust", trust);
-        tag.putInt("TuftailCommand", command);
-        tag.putInt("TuftailForage", forageCooldown);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("MealTicks", mealTicks);
+        output.putInt("FullTicks", fullTicks);
+        output.putInt("TuftailTrust", trust);
+        output.putInt("TuftailCommand", command);
+        output.putInt("TuftailForage", forageCooldown);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         if (isTame()) RanchGoal.release(this);
         else RanchGoal.restoreYard(this);
-        mealTicks = Mth.clamp(tag.getInt("MealTicks"), 0, 130);
-        fullTicks = Mth.clamp(tag.getInt("FullTicks"), 0, 700);
-        trust = Mth.clamp(tag.getInt("TuftailTrust"), 0, 3);
-        command = (byte) Mth.clamp(tag.getInt("TuftailCommand"), FOLLOW, ROAM);
+        mealTicks = Mth.clamp(input.getIntOr("MealTicks", 0), 0, 130);
+        fullTicks = Mth.clamp(input.getIntOr("FullTicks", 0), 0, 700);
+        trust = Mth.clamp(input.getIntOr("TuftailTrust", 0), 0, 3);
+        command = (byte) Mth.clamp(input.getIntOr("TuftailCommand", FOLLOW), FOLLOW, ROAM);
         setOrderedToSit(isTame() && command == STAY);
-        forageCooldown = Mth.clamp(tag.getInt("TuftailForage"), 0, 1200);
+        forageCooldown = Mth.clamp(input.getIntOr("TuftailForage", 0), 0, 1200);
     }
 
     @Override
@@ -431,7 +434,7 @@ public final class Tuftail extends TamableAnimal {
         public boolean canUse() {
             if (tickCount < checkAt || fullTicks > 0 || !getMainHandItem().isEmpty()) return false;
             checkAt = tickCount + 16 + random.nextInt(9);
-            if (!EventHooks.canEntityGrief(level(), Tuftail.this)) return false;
+            if (!(level() instanceof ServerLevel server) || !EventHooks.canEntityGrief(server, Tuftail.this)) return false;
             target = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(9, 3, 9), this::edible)
                     .stream().min(Comparator.comparingDouble(Tuftail.this::distanceToSqr)).orElse(null);
             return target != null;
@@ -455,7 +458,7 @@ public final class Tuftail extends TamableAnimal {
             if (!edible(item) || !getMainHandItem().isEmpty()) return;
             getLookControl().setLookAt(item, 38, 30);
             if (distanceToSqr(item) < 1.4 && hasLineOfSight(item)) {
-                if (EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                if (level() instanceof ServerLevel server && EventHooks.canEntityGrief(server, Tuftail.this)) {
                     ItemStack stack = item.getItem();
                     onItemPickup(item);
                     carry(stack.copyWithCount(1));
@@ -523,7 +526,8 @@ public final class Tuftail extends TamableAnimal {
                 playSound(SoundEvents.AZALEA_LEAVES_HIT, 0.5F, 1.27F);
             }
             if (strokes == 46 && fullTicks == 0 && getMainHandItem().isEmpty()
-                    && random.nextInt(4) == 0 && EventHooks.canEntityGrief(level(), Tuftail.this)) {
+                    && random.nextInt(4) == 0 && level() instanceof ServerLevel server
+                    && EventHooks.canEntityGrief(server, Tuftail.this)) {
                 if (forageCooldown == 0 && (isTame() && getOwner() instanceof Player || guided()) && random.nextBoolean()) {
                     int roll = random.nextInt(10);
                     ItemStack find = new ItemStack(roll == 0 ? Items.AMETHYST_SHARD

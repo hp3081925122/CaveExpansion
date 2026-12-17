@@ -1,14 +1,15 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.ForestMobs;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,14 +21,14 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class ForestBossBars {
     // 两种图集共用槽位、长短铭牌和残影位置，地龙在图集下方另有狂暴外框。
-    private static final ResourceLocation BROOD = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/broodmother_bar.png");
-    private static final ResourceLocation DRAKE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/starsilver_drake_bar.png");
-    private record Style(ResourceLocation atlas, int height, int frameY, int fillY, int textColor) {}
-    private static final Style AMETHYST = new Style(BROOD, 102, 13, 45, 0xFFE6AF);
-    private static final Style AMBER = new Style(BROOD, 102, 13, 56, 0xFFE6AF);
-    private static final Style CRIMSON = new Style(BROOD, 102, 13, 67, 0xFFE6AF);
-    private static final Style STARLIGHT = new Style(DRAKE, 134, 13, 45, 0xD2F8FF);
-    private static final Style ENRAGED = new Style(DRAKE, 134, 102, 56, 0xFFE6AF);
+    private static final Identifier BROOD = Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/broodmother_bar.png");
+    private static final Identifier DRAKE = Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/starsilver_drake_bar.png");
+    private record Style(Identifier atlas, int height, int frameY, int fillY, int textColor) {}
+    private static final Style AMETHYST = new Style(BROOD, 102, 13, 45, 0xFFFFE6AF);
+    private static final Style AMBER = new Style(BROOD, 102, 13, 56, 0xFFFFE6AF);
+    private static final Style CRIMSON = new Style(BROOD, 102, 13, 67, 0xFFFFE6AF);
+    private static final Style STARLIGHT = new Style(DRAKE, 134, 13, 45, 0xFFD2F8FF);
+    private static final Style ENRAGED = new Style(DRAKE, 134, 102, 56, 0xFFFFE6AF);
     // 图集坐标。两端各取 63 像素，保留完整的龙角和蛛腿。
     private static final int WIDTH = 273, HEADER = 13, SIDE = 63, BODY = 31, CRYSTAL = 49;
     private static final int GAUGE_X = 36, GAUGE_WIDTH = 201, GAUGE_HEIGHT = 8;
@@ -47,9 +48,7 @@ public final class ForestBossBars {
         var boss = event.getBossEvent();
         var name = boss.getName();
         // 原版实体显示名携带实体类型，改名或切换语言不会影响识别。
-        var hover = name.getStyle().getHoverEvent();
-        var info = hover == null ? null : hover.getValue(HoverEvent.Action.SHOW_ENTITY);
-        if (info == null) return;
+        if (!(name.getStyle().getHoverEvent() instanceof HoverEvent.ShowEntity(var info))) return;
         Style style;
         if (info.type == ForestMobs.STARSILVER_DRAKE.get()) {
             style = switch (boss.getColor()) {
@@ -79,53 +78,53 @@ public final class ForestBossBars {
         boolean wide = nameWidth > 44;
         int panelSource = wide ? 52 : 78;
         int panelWidth = WIDTH - 2 * panelSource;
-        RenderSystem.enableBlend();
         var pose = gui.pose();
-        pose.pushPose();
-        pose.translate(center - WIDTH / 2, y + FRAME_TOP, 0);
+        pose.pushMatrix();
+        pose.translate(center - WIDTH / 2.0F, y + FRAME_TOP);
         drawFrame(gui, style);
-        gui.blit(style.atlas, panelSource, -FRAME_TOP, panelWidth, FRAME_TOP + 2,
-                panelSource, wide ? 88 : 0, panelWidth, HEADER, WIDTH, style.height);
-        pose.translate(INSET, 3, 0);
-        pose.scale((WIDTH - 2 * INSET) / (float) GAUGE_WIDTH, FILL_HEIGHT / (float) GAUGE_HEIGHT, 1);
+        gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, panelSource, -FRAME_TOP,
+                panelSource, wide ? 88 : 0, panelWidth, FRAME_TOP + 2, panelWidth, HEADER, WIDTH, style.height);
+        pose.translate(INSET, 3);
+        pose.scale((WIDTH - 2 * INSET) / (float) GAUGE_WIDTH, FILL_HEIGHT / (float) GAUGE_HEIGHT);
         drawGauge(gui, style, filled, trail);
-        pose.popPose();
-        RenderSystem.disableBlend();
+        pose.popMatrix();
         if (nameWidth <= 122) {
-            gui.drawCenteredString(mc.font, name, center, y + 4, style.textColor);
+            gui.centeredText(mc.font, name, center, y + 4, style.textColor);
         } else {
             String shortName = mc.font.plainSubstrByWidth(name.getString(), 122 - mc.font.width("…")) + "…";
-            gui.drawCenteredString(mc.font, shortName, center, y + 4, style.textColor);
+            gui.centeredText(mc.font, shortName, center, y + 4, style.textColor);
         }
     }
 
-    private static void drawFrame(GuiGraphics gui, Style style) {
+    private static void drawFrame(GuiGraphicsExtractor gui, Style style) {
         int rail = (WIDTH - CRYSTAL_WIDTH) / 2 - END_WIDTH;
         int sourceRail = (WIDTH - CRYSTAL) / 2 - SIDE;
         for (int i = 0; i < 2; i++) {
             int x = i * (WIDTH - END_WIDTH);
             int u = i * (WIDTH - SIDE);
-            gui.blit(style.atlas, x, -END_TOP, END_WIDTH, END_TOP, u, 0, SIDE, HEADER, WIDTH, style.height);
-            gui.blit(style.atlas, x, 0, END_WIDTH, FRAME_HEIGHT,
-                    u, style.frameY, SIDE, BODY, WIDTH, style.height);
-            gui.blit(style.atlas, END_WIDTH + i * (rail + CRYSTAL_WIDTH), 0, rail, FRAME_HEIGHT,
-                    SIDE + i * (sourceRail + CRYSTAL), style.frameY, sourceRail, BODY, WIDTH, style.height);
+            gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, x, -END_TOP,
+                    u, 0, END_WIDTH, END_TOP, SIDE, HEADER, WIDTH, style.height);
+            gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, x, 0,
+                    u, style.frameY, END_WIDTH, FRAME_HEIGHT, SIDE, BODY, WIDTH, style.height);
+            gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, END_WIDTH + i * (rail + CRYSTAL_WIDTH), 0,
+                    SIDE + i * (sourceRail + CRYSTAL), style.frameY, rail, FRAME_HEIGHT, sourceRail, BODY, WIDTH, style.height);
         }
-        gui.blit(style.atlas, END_WIDTH + rail, 0, CRYSTAL_WIDTH, FRAME_HEIGHT,
-                SIDE + sourceRail, style.frameY, CRYSTAL, BODY, WIDTH, style.height);
+        gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, END_WIDTH + rail, 0,
+                SIDE + sourceRail, style.frameY, CRYSTAL_WIDTH, FRAME_HEIGHT, CRYSTAL, BODY, WIDTH, style.height);
     }
 
-    private static void drawGauge(GuiGraphics gui, Style style, int filled, DamageTrail trail) {
+    private static void drawGauge(GuiGraphicsExtractor gui, Style style, int filled, DamageTrail trail) {
         int lost = Math.round(trail.edge) - filled;
         if (lost > 0) {
-            gui.setColor(1, 1, 1, trail.alpha);
-            gui.blit(style.atlas, filled, 0, GAUGE_X + filled, 78, lost, GAUGE_HEIGHT, WIDTH, style.height);
-            gui.setColor(1, 1, 1, 1);
+            gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, filled, 0,
+                    GAUGE_X + filled, 78, lost, GAUGE_HEIGHT, WIDTH, style.height, ARGB.white(trail.alpha));
         }
         if (filled == 0) return;
-        gui.blit(style.atlas, 0, 0, GAUGE_X, style.fillY, filled, GAUGE_HEIGHT, WIDTH, style.height);
+        gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, 0, 0,
+                GAUGE_X, style.fillY, filled, GAUGE_HEIGHT, WIDTH, style.height);
         if (filled < GAUGE_WIDTH) {
-            gui.blit(style.atlas, filled - 1, 0, 242, style.fillY, 1, GAUGE_HEIGHT, WIDTH, style.height);
+            gui.blit(RenderPipelines.GUI_TEXTURED, style.atlas, filled - 1, 0,
+                    242, style.fillY, 1, GAUGE_HEIGHT, WIDTH, style.height);
         }
     }
 

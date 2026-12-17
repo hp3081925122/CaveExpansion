@@ -1,12 +1,13 @@
 package com.hp.caveexpansion.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +27,7 @@ public final class Broodling extends Spider {
 
     void bind(ForestBroodmother owner, Vec3 at) {
         mother = owner;
-        moveTo(at, owner.getYRot(), 0);
+        snapTo(at, owner.getYRot(), 0);
     }
 
     @Override
@@ -36,18 +37,18 @@ public final class Broodling extends Spider {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        return !(source.getEntity() instanceof MosskinArcher) && super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return !(source.getEntity() instanceof MosskinArcher) && super.hurtServer(level, source, damage);
     }
 
     @Override
-    protected boolean shouldDropLoot() {
+    protected boolean shouldDropLoot(ServerLevel level) {
         return false;
     }
 
     @Override
     public void tick() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (mother == null || !mother.isAlive() || mother.level() != level()
                     || tickCount >= 400 || distanceToSqr(mother) > 30 * 30) {
                 discard();

@@ -1,38 +1,40 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.StarfruitBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.level.ClipContext;
-import com.hp.caveexpansion.StarfruitBlock;
-import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
@@ -64,7 +66,7 @@ public final class StarMoth extends AmbientCreature {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 4);
     }
 
-    public static boolean canSpawn(EntityType<StarMoth> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<StarMoth> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         return level.isEmptyBlock(pos) && level.getWorldBorder().isWithinBounds(pos)
                 && level.getBrightness(LightLayer.BLOCK, pos) >= 5 && level.getBiome(pos).is(FOREST)
@@ -88,12 +90,12 @@ public final class StarMoth extends AmbientCreature {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(Items.GLASS_BOTTLE) || !entityData.get(POLLEN) || !isAlive()) return super.mobInteract(player, hand);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             spendPollen();
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(ForestMobs.MOTH_DUST.get())));
             playSound(SoundEvents.BOTTLE_FILL, 0.7F, 1.25F);
         }
-        return InteractionResult.sidedSuccess(level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     boolean hasPollen() {
@@ -139,12 +141,12 @@ public final class StarMoth extends AmbientCreature {
         return true;
     }
 
-    private void pollinate() {
+    private void pollinate(ServerLevel level) {
         if (!entityData.get(POLLEN) || loadedTicks < 160 || distanceToSqr(fruit.getCenter()) > 4.5
                 || (tickCount + getId()) % 40 != 0 || !clearPath(fruit.getCenter())) return;
-        BlockPos end = StarfruitBlock.growthTip(level(), fruit);
-        if (end == null || !EventHooks.canEntityGrief(level(), this)) return;
-        if (random.nextInt(3) == 0) StarfruitBlock.grow(level(), end);
+        BlockPos end = StarfruitBlock.growthTip(level, fruit);
+        if (end == null || !EventHooks.canEntityGrief(level, this)) return;
+        if (random.nextInt(3) == 0) StarfruitBlock.grow(level, end);
         spendPollen();
     }
 
@@ -159,7 +161,7 @@ public final class StarMoth extends AmbientCreature {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (entityData.get(POLLEN) && tickCount % 5 == 0) {
                 level().addParticle(ParticleTypes.FALLING_NECTAR, getX(), getY(0.5), getZ(), 0, 0, 0);
             }
@@ -169,14 +171,14 @@ public final class StarMoth extends AmbientCreature {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         phase += orbit;
         if (forageDelay > 0) forageDelay--;
         if (entityData.get(POLLEN) && ++loadedTicks >= 2400) spendPollen();
         if (warningDelay > 0) warningDelay--;
         if (warningDelay == 0 && alarmTicks == 0 && (tickCount + getId()) % 20 == 0) {
-            for (var mimic : level().getEntitiesOfClass(LanternMimic.class, getBoundingBox().inflate(3))) {
+            for (var mimic : server.getEntitiesOfClass(LanternMimic.class, getBoundingBox().inflate(3))) {
                 if (!mimic.isAlive() || !mimic.disguised() || !hasLineOfSight(mimic)) continue;
                 warningDelay = 120;
                 scatterFrom(mimic.position());
@@ -189,7 +191,7 @@ public final class StarMoth extends AmbientCreature {
             if (--alarmTicks == 0) entityData.set(ACTIVITY, FLY);
             return;
         }
-        if (isInWaterOrBubble() || isInLava()) {
+        if (isInWater() || isInLava()) {
             leavePerch();
             setDeltaMovement(0, 0.16, 0);
             return;
@@ -250,7 +252,7 @@ public final class StarMoth extends AmbientCreature {
             }
         }
         if (fruit != null && !horizontalCollision && !verticalCollision) {
-            pollinate();
+            pollinate(server);
             circle(fruit.getCenter(), radius, 0.116, phase);
         } else {
             if (destination == null || --flightTicks <= 0 || horizontalCollision || verticalCollision
@@ -323,14 +325,12 @@ public final class StarMoth extends AmbientCreature {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
-        if (!level().isClientSide) {
-            Vec3 danger = source.getSourcePosition();
-            if (danger == null) danger = position();
-            for (StarMoth moth : level().getEntitiesOfClass(StarMoth.class, getBoundingBox().inflate(8))) {
-                if (moth.isAlive() && !moth.isNoAi()) moth.scatterFrom(danger);
-            }
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        Vec3 danger = source.getSourcePosition();
+        if (danger == null) danger = position();
+        for (StarMoth moth : level.getEntitiesOfClass(StarMoth.class, getBoundingBox().inflate(8))) {
+            if (moth.isAlive() && !moth.isNoAi()) moth.scatterFrom(danger);
         }
         return true;
     }
@@ -346,28 +346,30 @@ public final class StarMoth extends AmbientCreature {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("PollenTicks", entityData.get(POLLEN) ? loadedTicks + 1 : 0);
-        tag.putInt("FlowerDelay", forageDelay);
-        if (fruit != null) tag.putLong("Starfruit", fruit.asLong());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("PollenTicks", entityData.get(POLLEN) ? loadedTicks + 1 : 0);
+        output.putInt("FlowerDelay", forageDelay);
+        if (fruit != null) output.putLong("Starfruit", fruit.asLong());
         if (perch != null && restTicks > 0) {
-            tag.putLong("Leaf", perch.asLong());
-            tag.putInt("RestTicks", restTicks);
+            output.putLong("Leaf", perch.asLong());
+            output.putInt("RestTicks", restTicks);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        int pollen = tag.getInt("PollenTicks");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int pollen = input.getIntOr("PollenTicks", 0);
         entityData.set(POLLEN, pollen > 0);
         loadedTicks = Math.max(0, pollen - 1);
-        forageDelay = Mth.clamp(tag.getInt("FlowerDelay"), 0, 1000);
-        fruit = tag.contains("Starfruit") ? BlockPos.of(tag.getLong("Starfruit")) : null;
-        if (tag.contains("Leaf") && tag.getInt("RestTicks") > 0) {
-            perch = BlockPos.of(tag.getLong("Leaf"));
-            restTicks = Math.min(200, tag.getInt("RestTicks"));
+        forageDelay = Mth.clamp(input.getIntOr("FlowerDelay", 0), 0, 1000);
+        fruit = input.getLong("Starfruit").map(BlockPos::of).orElse(null);
+        int savedRest = input.getIntOr("RestTicks", 0);
+        var savedLeaf = input.getLong("Leaf");
+        if (savedLeaf.isPresent() && savedRest > 0) {
+            perch = BlockPos.of(savedLeaf.get());
+            restTicks = Math.min(200, savedRest);
             entityData.set(ACTIVITY, ROOST);
         }
     }

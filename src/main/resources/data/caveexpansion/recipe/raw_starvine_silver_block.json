@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "caveexpansion:raw_starvine_silver"
-    }
+    "#": "caveexpansion:raw_starvine_silver"
   },
   "pattern": [
     "###",

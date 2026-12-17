@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": {
-      "tag": "c:ingots/starvine_silver"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "I": "#c:ingots/starvine_silver",
+    "S": "minecraft:stick"
   },
   "pattern": [
     "II",

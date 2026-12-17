@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": {
-      "item": "caveexpansion:starvine_silver_ingot"
-    },
-    "E": {
-      "item": "caveexpansion:echo_membrane"
-    },
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    }
+    "S": "caveexpansion:starvine_silver_ingot",
+    "E": "caveexpansion:echo_membrane",
+    "A": "minecraft:amethyst_shard"
   },
   "pattern": [
     " A ",

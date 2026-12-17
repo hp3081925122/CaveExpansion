@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/star_moth_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2386042
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 10354653
+      }
+    ]
+  }
+}

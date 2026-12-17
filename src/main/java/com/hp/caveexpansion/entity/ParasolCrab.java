@@ -3,10 +3,10 @@ package com.hp.caveexpansion.entity;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -16,13 +16,15 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.IShearable;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
@@ -57,7 +59,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
                 && world.getBlockState(p.above()).is(STIPE.get())).map(BlockPos::immutable).orElse(null);
     }
 
-    public static boolean canSpawn(EntityType<ParasolCrab> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<ParasolCrab> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         var floor = level.getBlockState(pos.below());
         return (floor.is(HUMUS.get()) || floor.is(Blocks.MOSS_BLOCK) || floor.is(STIPE.get()))
@@ -98,7 +100,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
 
     @Override
     public List<ItemStack> onSheared(Player player, ItemStack tool, Level level, BlockPos pos) {
-        if (level.isClientSide || !isShearable(player, tool, level, pos)) return List.of();
+        if (level.isClientSide() || !isShearable(player, tool, level, pos)) return List.of();
         growTicks = 1200;
         entityData.set(RIPE, false);
         entityData.set(TUCKED, false);
@@ -127,7 +129,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             previousFold = fold;
             fold = Mth.clamp(fold + (disguised() ? 1 / 12.0F : -0.125F), 0, 1);
             if (snapTicks > 0) snapTicks--;
@@ -141,9 +143,9 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
-        if (!level().isClientSide && isAlive() && !isNoAi()) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        if (isAlive() && !isNoAi()) {
             if (disguised()) {
                 entityData.set(TUCKED, false);
                 nextAttack = Math.max(nextAttack, tickCount + 9);
@@ -166,8 +168,8 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if (angryTicks > 0) angryTicks--;
         if (awakeTicks > 0) awakeTicks--;
         if (growTicks > 0 && disguised()) {
@@ -179,38 +181,38 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
         if (isLeashed()) return;
         // 仅检查原来选中的菌柄。菌柄消失或被带离菌林后才重新查找。
         if (stipe != null && (tickCount % 20 == 0 || tickCount == 1)) {
-            if (stipe.distSqr(blockPosition()) > 576 || !level().isLoaded(stipe)
-                    || !level().getBlockState(stipe).is(STIPE.get())) {
-                if (stipe.equals(getRestrictCenter())) clearRestriction();
+            if (stipe.distSqr(blockPosition()) > 576 || !level.isLoaded(stipe)
+                    || !level.getBlockState(stipe).is(STIPE.get())) {
+                if (stipe.equals(getHomePosition())) clearHome();
                 stipe = null;
-            } else if (!hasRestriction()) {
-                restrictTo(stipe, 8);
+            } else if (!hasHome()) {
+                setHomeTo(stipe, 8);
             }
         }
         if (stipe == null && --searchTicks <= 0) {
             searchTicks = 170 + random.nextInt(85);
-            stipe = nearbyStipe(level(), blockPosition());
-            if (stipe != null) restrictTo(stipe, 8);
+            stipe = nearbyStipe(level, blockPosition());
+            if (stipe != null) setHomeTo(stipe, 8);
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (stipe != null) tag.putLong("Stipe", stipe.asLong());
-        tag.putInt("AwakeTicks", awakeTicks);
-        tag.putInt("FungusGrowth", Math.max(0, growTicks));
-        tag.putInt("RestTicks", disguised() ? restTicks : 0);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (stipe != null) output.putLong("Stipe", stipe.asLong());
+        output.putInt("AwakeTicks", awakeTicks);
+        output.putInt("FungusGrowth", Math.max(0, growTicks));
+        output.putInt("RestTicks", disguised() ? restTicks : 0);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        growTicks = Mth.clamp(tag.getInt("FungusGrowth"), 0, 1200);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        growTicks = Mth.clamp(input.getIntOr("FungusGrowth", 0), 0, 1200);
         entityData.set(RIPE, growTicks == 0);
-        stipe = tag.contains("Stipe") ? BlockPos.of(tag.getLong("Stipe")) : null;
-        if (tag.contains("AwakeTicks")) awakeTicks = Mth.clamp(tag.getInt("AwakeTicks"), 0, 200);
-        restTicks = Mth.clamp(tag.getInt("RestTicks"), 0, 400);
+        stipe = input.getLong("Stipe").map(BlockPos::of).orElse(null);
+        input.getInt("AwakeTicks").ifPresent(v -> awakeTicks = Mth.clamp(v, 0, 200));
+        restTicks = Mth.clamp(input.getIntOr("RestTicks", 0), 0, 400);
         entityData.set(TUCKED, restTicks > 0);
     }
 
@@ -231,8 +233,8 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
 
         @Override
         public boolean canUse() {
-            return awakeTicks <= 0 && getTarget() == null && onGround() && !isInWaterOrBubble()
-                    && !isOnFire() && !isLeashed() && isWithinRestriction()
+            return awakeTicks <= 0 && getTarget() == null && onGround() && !isInWater()
+                    && !isOnFire() && !isLeashed() && isWithinHome()
                     && (disguised() || getNavigation().isDone() && getDeltaMovement().horizontalDistanceSqr() < 0.0025);
         }
 
@@ -293,7 +295,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
             if (committed != null) {
                 if (tickCount >= strikeAt) {
                     // 先张螯，再复核目标和距离。普通夹击使用原版攻击属性、伤害事件与击退抗性。
-                    if (committed == target && inReach) doHurtTarget(target);
+                    if (committed == target && inReach && level() instanceof ServerLevel server) doHurtTarget(server, target);
                     playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 0.7F, 1.6F);
                     committed = null;
                 }

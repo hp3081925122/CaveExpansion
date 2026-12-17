@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "P": {
-      "item": "caveexpansion:climber_pad"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    },
-    "T": {
-      "item": "minecraft:string"
-    }
+    "P": "caveexpansion:climber_pad",
+    "L": "minecraft:leather",
+    "T": "minecraft:string"
   },
   "pattern": [
     "P P",

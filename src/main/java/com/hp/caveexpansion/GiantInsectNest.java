@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -144,7 +144,7 @@ final class GiantInsectNest extends Structure {
                     BlockPos offset = new BlockPos((i % 3 - 1) * 16, 0, (i / 3 - 1) * 16).rotate(rotation);
                     BlockPos corner = StructureTemplate.getZeroPositionWithTransform(origin.offset(offset),
                             Mirror.NONE, rotation, 16, 16);
-                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + SECTIONS[i]);
+                    Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, ID + "/" + SECTIONS[i]);
                     builder.addPiece(new Piece(context.structureTemplateManager(), id, corner, rotation));
                 }
             }));
@@ -155,19 +155,19 @@ final class GiantInsectNest extends Structure {
     private static final class Piece extends TemplateStructurePiece {
         private final BlockPos heart;
 
-        Piece(StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
+        Piece(StructureTemplateManager manager, Identifier id, BlockPos pos, Rotation rotation) {
             super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation), pos);
             heart = marker();
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot"))));
+            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getStringOr("Rot", "NONE"))));
             heart = marker();
         }
 
         private BlockPos marker() {
             for (var block : template.filterBlocks(templatePosition, placeSettings, Blocks.STRUCTURE_BLOCK)) {
-                if (block.nbt() != null && "broodmother".equals(block.nbt().getString("metadata"))) {
+                if (block.nbt() != null && "broodmother".equals(block.nbt().getStringOr("metadata", ""))) {
                     return block.pos().immutable();
                 }
             }

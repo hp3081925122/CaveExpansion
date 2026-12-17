@@ -3,19 +3,19 @@ package com.hp.caveexpansion.entity;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -31,6 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,7 +67,7 @@ public final class LanternTreant extends Monster {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level().isClientSide || configured) return;
+        if (level().isClientSide() || configured) return;
         // 仅在初次加入世界时按配置判定生机变体并应用一次基础属性，避免重载覆盖外部修改。
         if (!vital() && random.nextDouble() < TreantConfig.VITAL_CHANCE.get()) {
             entityData.set(VITAL, true);
@@ -82,7 +84,7 @@ public final class LanternTreant extends Monster {
 
     public boolean guardCourtyard(BlockPos post) {
         if (!TreantConfig.SPAWN.get()) return false;
-        restrictTo(post.immutable(), 13);
+        setHomeTo(post.immutable(), 13);
         setPersistenceRequired();
         begin(DORMANT);
         return true;
@@ -96,33 +98,33 @@ public final class LanternTreant extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (hasRestriction()) tag.putLong("CourtyardPost", getRestrictCenter().asLong());
-        if (action() == DORMANT) tag.putBoolean("CourtyardDormant", true);
-        tag.putBoolean("TreantConfigured", configured);
-        tag.putBoolean("TreantVital", vital());
-        tag.putBoolean("TreantRooted", rooted);
-        tag.putBoolean("TreantInterrupted", interrupted);
-        tag.putInt("VineDelay", Math.max(0, nextHook - tickCount));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (hasHome()) output.putLong("CourtyardPost", getHomePosition().asLong());
+        if (action() == DORMANT) output.putBoolean("CourtyardDormant", true);
+        output.putBoolean("TreantConfigured", configured);
+        output.putBoolean("TreantVital", vital());
+        output.putBoolean("TreantRooted", rooted);
+        output.putBoolean("TreantInterrupted", interrupted);
+        output.putInt("VineDelay", Math.max(0, nextHook - tickCount));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        configured = tag.getBoolean("TreantConfigured");
-        if (tag.getBoolean("TreantVital")) {
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        configured = input.getBooleanOr("TreantConfigured", false);
+        if (input.getBooleanOr("TreantVital", false)) {
             entityData.set(VITAL, true);
             xpReward = 25;
         }
-        if (tag.contains("CourtyardPost")) restrictTo(BlockPos.of(tag.getLong("CourtyardPost")), 13);
-        if (tag.getBoolean("CourtyardDormant")) begin(DORMANT);
-        rooted = tag.getBoolean("TreantRooted");
-        interrupted = tag.getBoolean("TreantInterrupted");
-        nextHook = tickCount + tag.getInt("VineDelay");
+        input.getLong("CourtyardPost").ifPresent(pos -> setHomeTo(BlockPos.of(pos), 13));
+        if (input.getBooleanOr("CourtyardDormant", false)) begin(DORMANT);
+        rooted = input.getBooleanOr("TreantRooted", false);
+        interrupted = input.getBooleanOr("TreantInterrupted", false);
+        nextHook = tickCount + input.getIntOr("VineDelay", 0);
     }
 
-    public static boolean canSpawn(EntityType<LanternTreant> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<LanternTreant> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (!TreantConfig.SPAWN.get() || level.getDifficulty() == Difficulty.PEACEFUL
                 || pos.getY() > -6 || !level.getBiome(pos).is(FOREST)) return false;
@@ -200,34 +202,35 @@ public final class LanternTreant extends Monster {
     }
 
     private void slam() {
+        if (!(level() instanceof ServerLevel server)) return;
         Vec3 direction = Vec3.directionFromRotation(0, aim());
         playSound(SoundEvents.MACE_SMASH_GROUND, 1.15F, 0.65F);
         playSound(SoundEvents.WOOD_BREAK, 1.2F, 0.74F);
-        for (LivingEntity other : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SLAM_RANGE, 1, SLAM_RANGE))) {
+        for (LivingEntity other : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SLAM_RANGE, 1, SLAM_RANGE))) {
             Vec3 delta = other.position().subtract(position());
             double distance = delta.horizontalDistance();
             if (distance > SLAM_RANGE || Math.abs(delta.y) > 1.15 || delta.dot(direction) < distance * 0.42
                     || !victim(other)) continue;
-            other.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * TreantConfig.SLAM.get()));
+            other.hurtServer(server, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * TreantConfig.SLAM.get()));
         }
     }
 
     // 沿出藤时锁定的方向逐刻扫过，先以实体方块截短，再选最先接触的目标。
     private void hook(int time) {
-        if (hooked || time < CAST || time >= RETRACT) return;
+        if (hooked || time < CAST || time >= RETRACT || !(level() instanceof ServerLevel server)) return;
         Vec3 start = position().add(0, 1.25, 0);
         Vec3 forward = Vec3.directionFromRotation(0, aim());
         double reach = Math.min(REACH, (time - CAST + 1) * 1.45);
         Vec3 end = start.add(forward.scale(reach));
-        if (!level().isLoaded(BlockPos.containing(end))) {
+        if (!server.isLoaded(BlockPos.containing(end))) {
             entityData.set(LENGTH, 0F);
             hooked = true;
             return;
         }
-        Vec3 tip = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
+        Vec3 tip = server.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
         double closest = start.distanceTo(tip);
         LivingEntity caught = null;
-        for (LivingEntity other : level().getEntitiesOfClass(LivingEntity.class, new AABB(start, tip).inflate(0.29))) {
+        for (LivingEntity other : server.getEntitiesOfClass(LivingEntity.class, new AABB(start, tip).inflate(0.29))) {
             if (!victim(other)) continue;
             AABB bounds = other.getBoundingBox().inflate(0.28);
             Vec3 point = bounds.contains(start) ? start : bounds.clip(start, tip).orElse(null);
@@ -237,7 +240,7 @@ public final class LanternTreant extends Monster {
         }
         hooked = caught != null || closest < reach - 0.001;
         if (hooked) entityData.set(LENGTH, (float) closest);
-        if (caught != null && caught.hurt(damageSources().mobAttack(this),
+        if (caught != null && caught.hurtServer(server, damageSources().mobAttack(this),
                 (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * TreantConfig.VINE.get()))) {
             caught.knockback(0.32, forward.x, forward.z);
             playSound(SoundEvents.VINE_BREAK, 1, 0.78F);
@@ -245,10 +248,10 @@ public final class LanternTreant extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean hit = super.hurt(source, amount);
-        if (hit && isAlive() && !level().isClientSide) awaken();
-        if (hit && isAlive() && !level().isClientSide && action() == ROOT && source.getEntity() instanceof LivingEntity) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hit = super.hurtServer(level, source, amount);
+        if (hit && isAlive()) awaken();
+        if (hit && isAlive() && action() == ROOT && source.getEntity() instanceof LivingEntity) {
             interrupted = true;
             begin(STAGGER);
             playSound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.1F, 0.6F);
@@ -304,7 +307,7 @@ public final class LanternTreant extends Monster {
             getLookControl().setLookAt(target, 32, 25);
             Vec3 offset = target.position().subtract(position());
             double range = offset.horizontalDistance();
-            if (tickCount >= nextAction && onGround() && !isInWaterOrBubble() && hasLineOfSight(target)) {
+            if (tickCount >= nextAction && onGround() && !isInWater() && hasLineOfSight(target)) {
                 byte choice = IDLE;
                 if (!rooted && getHealth() <= getMaxHealth() * 0.5F && TreantConfig.HEAL.get() > 0) {
                     choice = ROOT;
@@ -351,12 +354,12 @@ public final class LanternTreant extends Monster {
                 }
                 case HOOK -> {
                     if (time == CAST) playSound(SoundEvents.MANGROVE_ROOTS_BREAK, 1.15F, 1.3F);
-                    if (time == RETRACT) playSound(SoundEvents.LEASH_KNOT_BREAK, 0.9F, 0.72F);
+                    if (time == RETRACT) playSound(SoundEvents.LEAD_BREAK, 0.9F, 0.72F);
                     hook(time);
                     if (time >= 28) finish(6);
                 }
                 case ROOT -> {
-                    if (!onGround() || isInWaterOrBubble()) {
+                    if (!onGround() || isInWater()) {
                         finish(12);
                         return;
                     }

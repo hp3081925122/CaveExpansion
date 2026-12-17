@@ -3,7 +3,7 @@ package com.hp.caveexpansion;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
@@ -143,7 +143,7 @@ final class ForestLayout {
 
     static boolean shaft(GenerationContext context, ChunkPos pos) {
         var area = square(pos, 11);
-        return !ForestTerrain.nearCandidate(context, pos, ResourceLocation.withDefaultNamespace("villages"), 5)
+        return !ForestTerrain.nearCandidate(context, pos, Identifier.withDefaultNamespace("villages"), 5)
                 && StarrootSkylight.possibleLanding(new ForestTerrain(context.seed()), pos.getMiddleBlockPosition(-12))
                 && !ground(context, area);
     }
@@ -202,8 +202,8 @@ final class ForestLayout {
     }
 
     private static boolean any(GenerationContext context, String id, BoundingBox area, Predicate<ChunkPos> reserved) {
-        var key = ResourceLocation.fromNamespaceAndPath(MOD_ID, id);
-        var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(key);
+        var key = Identifier.fromNamespaceAndPath(MOD_ID, id);
+        var set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(key);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;
         int step = placement.spacing();
         for (int i = Math.floorDiv(area.minX(), step * 16); i <= Math.floorDiv(area.maxX(), step * 16); i++) {
@@ -211,7 +211,7 @@ final class ForestLayout {
                 var p = placement.getPotentialStructureChunk(context.seed(), i * step, j * step);
                 int x = p.getMiddleBlockX(), z = p.getMiddleBlockZ();
                 // 与实际生成共用频率抽取，未通过的候选不占用邻近建筑的空间。
-                if (area.intersects(x, z, x, z) && placement.applyAdditionalChunkRestrictions(p.x, p.z, context.seed())
+                if (area.intersects(x, z, x, z) && placement.applyAdditionalChunkRestrictions(p.x(), p.z(), context.seed())
                         && reserved.test(p)) return true;
             }
         }

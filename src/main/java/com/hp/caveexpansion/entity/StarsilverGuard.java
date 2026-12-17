@@ -1,7 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,6 +18,8 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public final class StarsilverGuard extends PathfinderMob {
     public static final int STRIKE_TICKS = 14;
@@ -52,7 +54,7 @@ public final class StarsilverGuard extends PathfinderMob {
     }
 
     public void setPost(BlockPos pos) {
-        restrictTo(pos.immutable(), 32);
+        setHomeTo(pos.immutable(), 32);
     }
 
     @Override
@@ -68,13 +70,13 @@ public final class StarsilverGuard extends PathfinderMob {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, StarsilverGuard.class, Mosskin.class));
         // 不主动把苦力怕引到民居里。
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, true,
-                mob -> mob instanceof Enemy && !(mob instanceof Creeper)));
+                (mob, level) -> mob instanceof Enemy && !(mob instanceof Creeper)));
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
         return !(target instanceof Mosskin || target instanceof StarsilverGuard || target instanceof WaystationKeeper)
-                && !isAlliedTo(target) && isWithinRestriction(target.blockPosition()) && super.canAttack(target);
+                && !isAlliedTo(target) && isWithinHome(target.blockPosition()) && super.canAttack(target);
     }
 
     public float strikeTime(float partial) {
@@ -88,7 +90,7 @@ public final class StarsilverGuard extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide && strikeTicks > 0) strikeTicks--;
+        if (level().isClientSide() && strikeTicks > 0) strikeTicks--;
     }
 
     @Override
@@ -118,24 +120,25 @@ public final class StarsilverGuard extends PathfinderMob {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (hasRestriction()) {
-            tag.putLong("GuardPost", getRestrictCenter().asLong());
-            tag.putInt("GuardRadius", (int) getRestrictRadius());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (hasHome()) {
+            output.putLong("GuardPost", getHomePosition().asLong());
+            output.putInt("GuardRadius", getHomeRadius());
         }
-        if (nextMosskinHeal > level().getGameTime()) tag.putLong("NextMosskinHeal", nextMosskinHeal);
+        if (nextMosskinHeal > level().getGameTime()) output.putLong("NextMosskinHeal", nextMosskinHeal);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("GuardPost")) {
-            BlockPos post = BlockPos.of(tag.getLong("GuardPost"));
-            if (tag.getInt("GuardRadius") > 0) restrictTo(post, tag.getInt("GuardRadius"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("GuardPost").ifPresent(raw -> {
+            BlockPos post = BlockPos.of(raw);
+            int radius = input.getIntOr("GuardRadius", 0);
+            if (radius > 0) setHomeTo(post, radius);
             else setPost(post);
-        }
-        nextMosskinHeal = tag.getLong("NextMosskinHeal");
+        });
+        nextMosskinHeal = input.getLongOr("NextMosskinHeal", 0L);
     }
 
     private final class StrikeGoal extends MeleeAttackGoal {
@@ -167,9 +170,10 @@ public final class StarsilverGuard extends PathfinderMob {
             super.tick();
             if (strikeDelay > 0 && --strikeDelay == 0
                     && canAttack(target) && getSensing().hasLineOfSight(target)
-                    && getAttackBoundingBox().inflate(0.28, 0.15, 0.28).intersects(target.getHitbox())) {
+                    && getAttackBoundingBox(Math.sqrt(2.04F) - 0.6F).inflate(0.28, 0.15, 0.28).intersects(target.getHitbox())
+                    && level() instanceof ServerLevel server) {
                 // 在重拳挥落过中线的爆发刻结算伤害，保持原版攻击属性与击退抗性。
-                doHurtTarget(target);
+                doHurtTarget(server, target);
                 playSound(ForestSounds.GUARD_PUNCH.get(), 0.95F, 1);
             }
         }

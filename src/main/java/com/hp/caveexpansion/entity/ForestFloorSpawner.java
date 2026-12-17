@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
@@ -32,17 +33,14 @@ final class ForestFloorSpawner implements CustomSpawner {
     // 地表动物经常已经占满原版名额。树冠与洞底共用已加载的列，分别补充。
     // 游戏规则由区块管理器在调用自定义生成器前检查，组内选点、权重、碰撞和事件仍走原版流程。
     @Override
-    public int tick(ServerLevel level, boolean hostile, boolean friendly) {
-        if (!friendly) return 0;
+    public void tick(ServerLevel level, boolean spawnEnemies) {
         long now = level.getGameTime();
-        if (now % 10 != 0) return 0;
-        int total = 0;
+        if (now % 10 != 0) return;
         for (ServerPlayer player : level.players()) {
             if (player.getId() % 10 != now / 10 % 10 || player.isSpectator() || !player.isAlive()
                     || player.getY() > 36 || !level.getBiome(player.blockPosition()).is(FOREST)) continue;
-            total += populate(level, player);
+            populate(level, player);
         }
-        return total;
     }
 
     private int populate(ServerLevel level, ServerPlayer player) {
@@ -69,7 +67,7 @@ final class ForestFloorSpawner implements CustomSpawner {
                 if (perch != null) {
                     NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, perch,
                             (type, pos, source) -> type == ForestMobs.BOUGH_MONKEY.get()
-                                    && born[2] < monkeys && level.isNaturalSpawningAllowed(pos),
+                                    && born[2] < monkeys && canSpawnAt(level, pos),
                             (mob, source) -> born[2]++);
                     needCanopy = born[2] == 0;
                 }
@@ -81,7 +79,7 @@ final class ForestFloorSpawner implements CustomSpawner {
                         (type, pos, source) -> (type == ForestMobs.TUFTAIL.get() && born[0] < tuftails
                                 || type == ForestMobs.PARASOL_CRAB.get() && born[1] < crabs
                                 || type == ForestMobs.MOSS_ANTLER_DEER.get() && born[3] < deer)
-                                && level.isNaturalSpawningAllowed(pos),
+                                && canSpawnAt(level, pos),
                         (mob, source) -> born[mob instanceof Tuftail ? 0 : mob instanceof ParasolCrab ? 1 : 3]++);
                 needFloor = born[0] + born[1] + born[3] == 0;
             }
@@ -107,8 +105,12 @@ final class ForestFloorSpawner implements CustomSpawner {
             BlockPos feet = under ? cursor.below() : cursor.above();
             if (canopy && (!chunk.getBlockState(feet).isAir()
                     || !chunk.getBlockState(under ? feet.below() : feet.above()).isAir())) continue;
-            if (level.isNaturalSpawningAllowed(feet) && level.getBiome(feet).is(FOREST)) return feet;
+            if (canSpawnAt(level, feet) && level.getBiome(feet).is(FOREST)) return feet;
         }
         return null;
+    }
+
+    private static boolean canSpawnAt(ServerLevel level, BlockPos pos) {
+        return level.canSpawnEntitiesInChunk(ChunkPos.containing(pos)) && level.getWorldBorder().isWithinBounds(pos);
     }
 }

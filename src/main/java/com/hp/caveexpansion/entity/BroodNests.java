@@ -1,16 +1,25 @@
 package com.hp.caveexpansion.entity;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 // 没有记录代表尚未触发，战斗中保留实体编号，击败后只留下完成标记。
 final class BroodNests extends SavedData {
-    private static final Factory<BroodNests> FACTORY = new Factory<>(BroodNests::new,
-            (tag, provider) -> new BroodNests(tag.getCompound("Nests")));
+    private static final Codec<BroodNests> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            CompoundTag.CODEC.optionalFieldOf("Nests", new CompoundTag()).forGetter(data -> data.nests)
+    ).apply(instance, tag -> new BroodNests(tag.copy())));
+    private static final SavedDataType<BroodNests> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(MOD_ID, "brood_nests"), BroodNests::new, CODEC);
     private final CompoundTag nests;
 
     private BroodNests() {
@@ -22,7 +31,7 @@ final class BroodNests extends SavedData {
     }
 
     static BroodNests get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, "caveexpansion_brood_nests");
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     boolean occupied(BlockPos anchor) {
@@ -31,23 +40,19 @@ final class BroodNests extends SavedData {
 
     boolean claim(BlockPos anchor, UUID id) {
         String key = Long.toString(anchor.asLong());
-        if (nests.contains(key)) return nests.hasUUID(key) && id.equals(nests.getUUID(key));
-        nests.putUUID(key, id);
+        if (nests.contains(key)) {
+            return nests.read(key, UUIDUtil.CODEC).map(id::equals).orElse(false);
+        }
+        nests.store(key, UUIDUtil.CODEC, id);
         setDirty();
         return true;
     }
 
     void finish(BlockPos anchor, UUID id, boolean killed) {
         String key = Long.toString(anchor.asLong());
-        if (!nests.hasUUID(key) || !id.equals(nests.getUUID(key))) return;
+        if (!nests.read(key, UUIDUtil.CODEC).map(id::equals).orElse(false)) return;
         if (killed) nests.putBoolean(key, true);
         else nests.remove(key);
         setDirty();
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
-        tag.put("Nests", nests);
-        return tag;
     }
 }

@@ -5,11 +5,12 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -87,7 +90,7 @@ public final class RotwoodPulse extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (!(level() instanceof ServerLevel server)) return;
         boolean spin = roots() == 0;
         int age = (int) age(0);
         if (caster == null || !caster.isAlive() || caster.isSpectator() || caster.level() != level()
@@ -107,15 +110,20 @@ public final class RotwoodPulse extends Entity {
             if (!mob.isAlive() || Math.abs(delta.y) > 1.6 || delta.horizontalDistanceSqr() > radius * radius
                     || caster.isAlliedTo(mob) || !caster.canAttack(mob) || !caster.hasLineOfSight(mob)
                     || !hit.add(mob.getUUID())) continue;
-            if (mob.hurt(damageSources().playerAttack(caster), power) && !spin && mob.isAlive()) {
-                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), caster);
+            if (mob.hurtServer(server, damageSources().playerAttack(caster), power) && !spin && mob.isAlive()) {
+                mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), caster);
             }
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {}
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
+    }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {}
+    protected void readAdditionalSaveData(ValueInput input) {}
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {}
 }

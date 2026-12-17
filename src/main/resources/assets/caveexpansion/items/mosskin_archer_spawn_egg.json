@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/mosskin_archer_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4664915
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 14080746
+      }
+    ]
+  }
+}

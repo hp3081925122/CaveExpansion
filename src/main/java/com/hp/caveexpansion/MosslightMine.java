@@ -68,7 +68,7 @@ final class MosslightMine extends Structure {
         ForestTerrain terrain = new ForestTerrain(context.seed());
         int grade = ForestLayout.Foundation.MINE.height(terrain, center);
         // 最底层封岩与基岩之间留足净距，先过滤不合适的地形再检查邻近地基。
-        if (grade == Integer.MIN_VALUE || grade - FOUNDATION_DEPTH < context.heightAccessor().getMinBuildHeight() + 6
+        if (grade == Integer.MIN_VALUE || grade - FOUNDATION_DEPTH < context.heightAccessor().getMinY() + 6
                 || !ForestLayout.mine(context, context.chunkPos())) return Optional.empty();
         for (int dx = -16; dx <= 16; dx += 16) {
             for (int dz = -16; dz <= 16; dz += 16) {

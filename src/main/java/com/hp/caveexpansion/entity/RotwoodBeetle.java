@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,9 +20,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -40,6 +39,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -80,7 +81,7 @@ public final class RotwoodBeetle extends Monster {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level().isClientSide || configured) return;
+        if (level().isClientSide() || configured) return;
         float fraction = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(RotwoodConfig.HEALTH.get());
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(RotwoodConfig.ATTACK.get());
@@ -90,34 +91,34 @@ public final class RotwoodBeetle extends Monster {
 
     public boolean guardLumberyard(BlockPos post) {
         if (!RotwoodConfig.NATURAL_SPAWN.get()) return false;
-        restrictTo(post.immutable(), 11);
+        setHomeTo(post.immutable(), 11);
         setPersistenceRequired();
         return true;
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (hasRestriction()) tag.putLong("LumberyardPost", getRestrictCenter().asLong());
-        tag.putBoolean("RotwoodConfigured", configured);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (hasHome()) output.putLong("LumberyardPost", getHomePosition().asLong());
+        output.putBoolean("RotwoodConfigured", configured);
         // 只供掉落表检查击杀瞬间的状态，读档不恢复临时僵直。
-        if (action() == STUN) tag.putBoolean("RotwoodStunned", true);
-        tag.putInt("ChargeCooldown", Math.max(0, nextCharge - tickCount));
-        tag.putInt("SpecialCooldown", Math.max(0, nextSpecial - tickCount));
-        tag.putBoolean("SpinNext", spinNext);
+        if (action() == STUN) output.putBoolean("RotwoodStunned", true);
+        output.putInt("ChargeCooldown", Math.max(0, nextCharge - tickCount));
+        output.putInt("SpecialCooldown", Math.max(0, nextSpecial - tickCount));
+        output.putBoolean("SpinNext", spinNext);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        configured = tag.getBoolean("RotwoodConfigured");
-        if (tag.contains("LumberyardPost")) restrictTo(BlockPos.of(tag.getLong("LumberyardPost")), 11);
-        nextCharge = tickCount + tag.getInt("ChargeCooldown");
-        nextSpecial = tickCount + tag.getInt("SpecialCooldown");
-        spinNext = tag.getBoolean("SpinNext");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        configured = input.getBooleanOr("RotwoodConfigured", false);
+        input.getLong("LumberyardPost").ifPresent(pos -> setHomeTo(BlockPos.of(pos), 11));
+        nextCharge = tickCount + input.getIntOr("ChargeCooldown", 0);
+        nextSpecial = tickCount + input.getIntOr("SpecialCooldown", 0);
+        spinNext = input.getBooleanOr("SpinNext", false);
     }
 
-    public static boolean canSpawn(EntityType<RotwoodBeetle> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<RotwoodBeetle> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (!RotwoodConfig.NATURAL_SPAWN.get() || level.getDifficulty() == Difficulty.PEACEFUL
                 || pos.getY() > -6 || !level.getBiome(pos).is(FOREST) || !level.isAreaLoaded(pos, 3)) return false;
@@ -194,7 +195,7 @@ public final class RotwoodBeetle extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (action() != IDLE) biteTicks = 0;
             else if (biteTicks > 0) biteTicks--;
         }
@@ -207,16 +208,16 @@ public final class RotwoodBeetle extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         Vec3 origin = source.getSourcePosition();
-        if (!level().isClientSide && action() != STUN && action() != SPIN && origin != null && source.getEntity() != null
+        if (action() != STUN && action() != SPIN && origin != null && source.getEntity() != null
                 && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             Vec3 incoming = origin.subtract(position()).with(Direction.Axis.Y, 0).normalize();
             if (incoming.dot(Vec3.directionFromRotation(0, yBodyRot)) >= 0.5) {
                 amount *= 1.0F - RotwoodConfig.REDUCTION.get().floatValue();
             }
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -270,7 +271,9 @@ public final class RotwoodBeetle extends Monster {
             float damage = (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * RotwoodConfig.CHARGE.get());
             // 首次接触即收势掀挑，沿用原版受击击退及其抗性计算。
             recover(false, true);
-            victim.hurt(damageSources().mobAttack(this), damage);
+            if (level() instanceof ServerLevel server) {
+                victim.hurtServer(server, damageSources().mobAttack(this), damage);
+            }
             break;
         }
     }
@@ -286,7 +289,7 @@ public final class RotwoodBeetle extends Monster {
         @Override
         public boolean canUse() {
             LivingEntity target = getTarget();
-            if (tickCount < nextSpecial || !onGround() || isInWaterOrBubble() || target == null
+            if (tickCount < nextSpecial || !onGround() || isInWater() || target == null
                     || !target.isAlive() || !canAttack(target) || Math.abs(target.getY() - getY()) > 1.25) return false;
             double range = target.position().subtract(position()).horizontalDistance();
             if (range > ROOT_COUNT * ROOT_GAP + ROOT_RADIUS || !hasLineOfSight(target)) return false;
@@ -314,7 +317,7 @@ public final class RotwoodBeetle extends Monster {
 
         @Override
         public boolean canContinueToUse() {
-            return action() == move && tickCount < phaseEnd && !isInWaterOrBubble() && fallDistance < 0.7F;
+            return action() == move && tickCount < phaseEnd && !isInWater() && fallDistance < 0.7F;
         }
 
         @Override
@@ -333,7 +336,7 @@ public final class RotwoodBeetle extends Monster {
                     || move == ROOT && (elapsed % ROOT_INTERVAL != 0 || elapsed >= rootCount() * ROOT_INTERVAL)) return;
             if (elapsed == 0) {
                 if (move == CLAMP) playSound(ForestSounds.BEETLE_CLAMP.get(), 1.1F, 0.86F);
-                else playSound(move == ROOT ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.SHIELD_BLOCK, 1.1F, 0.69F);
+                else playSound(move == ROOT ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.SHIELD_BLOCK.value(), 1.1F, 0.69F);
             }
             playSound(move == ROOT ? SoundEvents.WOOD_BREAK : SoundEvents.BAMBOO_WOOD_BREAK, 0.86F, 0.77F + elapsed * 0.045F);
             Vec3 center = move == ROOT ? position().add(heading.scale((1 + elapsed / ROOT_INTERVAL) * ROOT_GAP)) : position();
@@ -347,8 +350,10 @@ public final class RotwoodBeetle extends Monster {
                         || move == CLAMP && delta.dot(heading) < delta.horizontalDistance() * Mth.cos(JAW_ANGLE * Mth.DEG_TO_RAD)
                         || !hasLineOfSight(victim)) continue;
                 hit.add(victim.getUUID());
-                victim.hurt(damageSources().mobAttack(RotwoodBeetle.this),
-                        (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier));
+                if (level() instanceof ServerLevel server) {
+                    victim.hurtServer(server, damageSources().mobAttack(RotwoodBeetle.this),
+                            (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier));
+                }
             }
         }
 
@@ -392,9 +397,10 @@ public final class RotwoodBeetle extends Monster {
             super.tick();
             if (strikeDelay > 0 && --strikeDelay == 0 && action() == IDLE
                     && canAttack(target) && getSensing().hasLineOfSight(target)
-                    && getAttackBoundingBox().inflate(0.24, 0, 0.24).intersects(target.getHitbox())) {
+                    && getAttackBoundingBox(Math.sqrt(2.04F) - 0.6F).inflate(0.24, 0, 0.24).intersects(target.getHitbox())
+                    && level() instanceof ServerLevel server) {
                 // 在前扑钳合猛掀的爆发刻结算伤害，保持原版伤害属性与击退抗性。
-                doHurtTarget(target);
+                doHurtTarget(server, target);
                 playSound(ForestSounds.BEETLE_CLAMP.get(), 0.85F, 1);
             }
         }
@@ -419,7 +425,7 @@ public final class RotwoodBeetle extends Monster {
         public boolean canUse() {
             LivingEntity target = getTarget();
             if (tickCount < nextCharge || target == null || !target.isAlive() || !onGround()
-                    || isInWaterOrBubble() || Math.abs(target.getY() - getY()) > 1.25) return false;
+                    || isInWater() || Math.abs(target.getY() - getY()) > 1.25) return false;
             double distance = distanceToSqr(target);
             return distance >= 16 && distance <= 100 && hasLineOfSight(target);
         }
@@ -448,14 +454,14 @@ public final class RotwoodBeetle extends Monster {
         public void tick() {
             if (action() == BRACE) {
                 LivingEntity target = getTarget();
-                if (target == null || !target.isAlive() || !canAttack(target) || isInWaterOrBubble()) {
+                if (target == null || !target.isAlive() || !canAttack(target) || isInWater()) {
                     recover(false, false);
                 } else if (tickCount >= phaseEnd) {
                     begin(RUSH);
                     phaseEnd = tickCount + 14;
                     playSound(ForestSounds.BEETLE_RUSH.get(), 0.9F, 1);
                 }
-            } else if (action() == RUSH && (tickCount >= phaseEnd || isInWaterOrBubble()
+            } else if (action() == RUSH && (tickCount >= phaseEnd || isInWater()
                     || !level().isAreaLoaded(blockPosition(), 3) || fallDistance > 0.7F)) {
                 recover(false, false);
             }
@@ -486,7 +492,7 @@ public final class RotwoodBeetle extends Monster {
             // 每次最多查 36 格，最多尝试一次寻路，优先处理近处的腐木。
             for (int i = 0; i < 36 && search.hasNext(); i++) {
                 BlockPos pos = search.next();
-                if (!isWithinRestriction(pos) || !level().isLoaded(pos) || !level().getBlockState(pos).is(DECAYED.get())) continue;
+                if (!isWithinHome(pos) || !level().isLoaded(pos) || !level().getBlockState(pos).is(DECAYED.get())) continue;
                 log = pos.immutable();
                 route = null;
                 if (clearApproach()) return true;
@@ -550,7 +556,7 @@ public final class RotwoodBeetle extends Monster {
             }
             if (++bites % 16 == 9 && level() instanceof ServerLevel server) {
                 Vec3 chip = center.add(getEyePosition().subtract(center).normalize().scale(0.53));
-                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(log)).setPos(log),
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level().getBlockState(log), log),
                         chip.x, chip.y, chip.z, 5, 0.12, 0.09, 0.12, 0.05);
                 playSound(SoundEvents.WOOD_HIT, 0.78F, 0.65F + random.nextFloat() * 0.16F);
             }

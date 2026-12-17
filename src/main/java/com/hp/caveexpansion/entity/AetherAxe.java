@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -33,9 +33,8 @@ public final class AetherAxe extends ThrowableItemProjectile {
     }
 
     AetherAxe(Player owner, ItemStack weapon) {
-        super(ForestMobs.AETHER_AXE.get(), owner, owner.level());
+        super(ForestMobs.AETHER_AXE.get(), owner, owner.level(), weapon);
         // 投掷物持有出手时的副本，切换武器不改变这次命中的攻击力和附魔。
-        setItem(weapon);
         damage = (float) (owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.6);
         Vec3 aim = owner.getLookAngle();
         shoot(aim.x, aim.y, aim.z, 1.55F, 0);
@@ -67,12 +66,12 @@ public final class AetherAxe extends ThrowableItemProjectile {
             point = box.clip(position(), position().add(getDeltaMovement())).orElse(box.getCenter());
             var source = damageSources().thrown(this, owner);
             float power = EnchantmentHelper.modifyDamage(server, getItem(), target, source, damage);
-            if (target.hurt(source, power)) {
+            if (target.hurtServer(server, source, power)) {
                 bite = true;
                 owner.setLastHurtMob(target);
                 EnchantmentHelper.doPostAttackEffectsWithItemSource(server, target, source, getItem());
                 if (target.isAlive()) {
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS), owner);
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS), owner);
                 }
             }
         }
@@ -86,7 +85,7 @@ public final class AetherAxe extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
-        if (!level().isClientSide && (tickCount >= LIFETIME || !(getOwner() instanceof Player owner)
+        if (!level().isClientSide() && (tickCount >= LIFETIME || !(getOwner() instanceof Player owner)
                 || !owner.isAlive() || owner.isSpectator() || owner.level() != level())) {
             discard();
             return;

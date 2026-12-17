@@ -3,28 +3,36 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.entity.DrakeSkill;
 import com.hp.caveexpansion.entity.StarsilverDrake;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static com.hp.caveexpansion.entity.DrakeSkill.*;
 
-final class StarsilverDrakeModel extends HierarchicalModel<StarsilverDrake> {
+final class StarsilverDrakeModel extends EntityModel<StarsilverDrakeModel.State> {
+    static final class State extends LivingEntityRenderState {
+        DrakeSkill skill = IDLE;
+        float elapsed;
+        boolean dormant;
+        boolean waking;
+        float aimOffset;
+    }
+
     private static final float RAD = Mth.DEG_TO_RAD;
-    private final ModelPart root, body, chest, hips, neck, head, jaw;
-    private final ModelPart[] parts, tail = new ModelPart[5], horn = new ModelPart[2];
+    private final ModelPart body, chest, hips, neck, head, jaw;
+    private final ModelPart[] tail = new ModelPart[5], horn = new ModelPart[2];
     private final ModelPart[] shoulder = new ModelPart[2], forearm = new ModelPart[2], forepaw = new ModelPart[2];
     private final ModelPart[] thigh = new ModelPart[2], shin = new ModelPart[2], hindpaw = new ModelPart[2];
 
     StarsilverDrakeModel(ModelPart root) {
-        this.root = root;
-        parts = root.getAllParts().toArray(ModelPart[]::new);
+        super(root);
         body = root.getChild("root").getChild("body");
         hips = body.getChild("hips");
         chest = body.getChild("chest");
@@ -271,22 +279,15 @@ final class StarsilverDrakeModel extends HierarchicalModel<StarsilverDrake> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(StarsilverDrake drake, float stride, float amount, float age, float yaw, float pitch) {
-        float partial = age - drake.tickCount;
-        DrakeSkill move = drake.isAlive() && !drake.isNoAi() ? drake.skill() : IDLE;
-        float t = drake.elapsed(partial);
-        if (drake.dormant() || drake.waking()) {
-            pose(IDLE, t, 0, 0, age, 0, 0, drake.dormant() ? 0 : t);
+    public void setupAnim(State state) {
+        if (state.dormant || state.waking) {
+            pose(IDLE, state.elapsed, 0, 0, state.ageInTicks, 0, 0, state.dormant ? 0 : state.elapsed);
             return;
         }
-        pose(move, t, stride, amount, age, yaw, pitch);
-        if (move != IDLE) {
-            root.yRot += Mth.wrapDegrees(drake.aim() - Mth.rotLerp(partial, drake.yBodyRotO, drake.yBodyRot)) * RAD;
+        pose(state.skill, state.elapsed, state.walkAnimationPos, state.walkAnimationSpeed,
+                state.ageInTicks, state.yRot, state.xRot);
+        if (state.skill != IDLE) {
+            root.yRot += state.aimOffset;
         }
     }
 
@@ -316,7 +317,7 @@ final class StarsilverDrakeModel extends HierarchicalModel<StarsilverDrake> {
     }
 
     void pose(DrakeSkill move, float t, float stride, float amount, float age, float yaw, float pitch, float wake) {
-        for (ModelPart part : parts) part.resetPose();
+        this.resetPose();
         float hit = move.hit;
         float rest = move == IDLE ? 1 : 1 - ease(t, 0, 2.5F) + ease(t, move.duration - 3.5F, move.duration);
         float gait = Math.min(1, amount * 1.7F) * rest;

@@ -6,13 +6,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.SpiderRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, ForestBroodmotherModel> {
-    private static final ResourceLocation BODY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother.png");
-    private static final ResourceLocation GLOW = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother_glowmask.png");
+final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, ForestBroodmotherModel.State, ForestBroodmotherModel> {
+    private static final Identifier BODY = Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother.png");
+    private static final Identifier GLOW = Identifier.fromNamespaceAndPath(MOD_ID, "textures/entity/forest_broodmother_glowmask.png");
 
     ForestBroodmotherRenderer(EntityRendererProvider.Context context) {
         super(context, new ForestBroodmotherModel(context.bakeLayer(ForestRenderers.BROODMOTHER)), 1.36F);
@@ -20,7 +21,20 @@ final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, For
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ForestBroodmother boss) {
+    public ForestBroodmotherModel.State createRenderState() {
+        return new ForestBroodmotherModel.State();
+    }
+
+    @Override
+    public void extractRenderState(ForestBroodmother boss, ForestBroodmotherModel.State state, float partial) {
+        super.extractRenderState(boss, state, partial);
+        state.action = boss.action();
+        state.elapsed = boss.elapsed(partial);
+        state.phase = boss.phase();
+    }
+
+    @Override
+    public Identifier getTextureLocation(ForestBroodmotherModel.State state) {
         return BODY;
     }
 
@@ -31,7 +45,7 @@ final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, For
         }
 
         @Override
-        protected void scale(Broodling child, PoseStack pose, float partial) {
+        protected void scale(LivingEntityRenderState state, PoseStack pose) {
             pose.scale(0.55F, 0.55F, 0.55F);
         }
     }

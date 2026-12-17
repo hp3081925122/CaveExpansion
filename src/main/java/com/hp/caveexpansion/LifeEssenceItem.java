@@ -1,22 +1,25 @@
 package com.hp.caveexpansion;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jspecify.annotations.Nullable;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
@@ -34,12 +37,12 @@ final class LifeEssenceItem extends Item {
     }
 
     // 矿石与背包共用结算。吸收盾和免疫不提供进度，减伤后的零头保留到下一次。
-    static float drain(LivingEntity target, float progress) {
+    static float drain(ServerLevel level, LivingEntity target, float progress) {
         if (progress >= FULL || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand
                 || target instanceof Player player && player.isCreative()) return progress;
         float before = target.getHealth();
         float amount = Math.min(1, (FULL - progress) / 2);
-        if (!target.hurt(target.damageSources().magic(), amount)) return progress;
+        if (!target.hurtServer(level, target.damageSources().magic(), amount)) return progress;
         float loss = Math.max(0, before - target.getHealth());
         if (loss == 0) return progress;
         float total = progress + loss * 2;
@@ -47,17 +50,19 @@ final class LifeEssenceItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
-        if (level.isClientSide || !(owner instanceof Player player) || player.tickCount % INTERVAL != 0) return;
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        if (!(owner instanceof Player player) || player.tickCount % INTERVAL != 0) return;
         float progress = stack.getOrDefault(VITALITY.get(), 0F);
-        float next = drain(player, progress);
+        float next = drain(level, player, progress);
         if (next > progress) stack.set(VITALITY.get(), next);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> lines, TooltipFlag flag) {
         int progress = stack.getOrDefault(VITALITY.get(), 0F).intValue();
-        lines.add(Component.translatable("item.caveexpansion.life_essence.progress", progress, FULL)
+        lines.accept(Component.translatable("item.caveexpansion.life_essence.progress", progress, FULL)
                 .withStyle(progress == FULL ? ChatFormatting.GREEN : ChatFormatting.AQUA));
     }
 }

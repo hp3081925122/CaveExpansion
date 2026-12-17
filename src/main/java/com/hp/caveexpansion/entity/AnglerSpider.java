@@ -7,10 +7,11 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -19,10 +20,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,6 +40,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -56,8 +60,8 @@ public final class AnglerSpider extends Monster {
             SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> CAST_AT =
             SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Optional<UUID>> CAPTIVE =
-            SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> CAPTIVE =
+            SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final EntityDataAccessor<Float> PIN_Y =
             SynchedEntityData.defineId(AnglerSpider.class, EntityDataSerializers.FLOAT);
     private static final byte REEL = 0, FISH = 1, DROP = 2, FEED = 3;
@@ -86,7 +90,7 @@ public final class AnglerSpider extends Monster {
         return null;
     }
 
-    public static boolean canSpawn(EntityType<AnglerSpider> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<AnglerSpider> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.isEmptyBlock(pos)
                 && level.isEmptyBlock(pos.below()) && level.isEmptyBlock(pos.below(2))
@@ -141,8 +145,12 @@ public final class AnglerSpider extends Monster {
         return Mth.lerp(partial, lastTension, tension);
     }
 
+    private UUID captiveId() {
+        return entityData.get(CAPTIVE).map(EntityReference::getUUID).orElse(null);
+    }
+
     public LivingEntity captive() {
-        if (getFirstPassenger() instanceof Mob mob && mob.getUUID().equals(entityData.get(CAPTIVE).orElse(null))) {
+        if (getFirstPassenger() instanceof Mob mob && mob.getUUID().equals(captiveId())) {
             return mob;
         }
         return null;
@@ -156,7 +164,7 @@ public final class AnglerSpider extends Monster {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity rider) {
-        return rider.getUUID().equals(entityData.get(CAPTIVE).orElse(null))
+        return rider.getUUID().equals(captiveId())
                 ? rider.position() : super.getDismountLocationForPassenger(rider);
     }
 
@@ -182,9 +190,8 @@ public final class AnglerSpider extends Monster {
                 getBoundingBoxForCulling().distanceToSqr(new Vec3(cameraX, cameraY, cameraZ)));
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
-        AABB box = super.getBoundingBoxForCulling();
+        AABB box = getBoundingBox();
         BlockPos leaf = anchor();
         if (leaf == null) return box;
         LivingEntity caught = captive();
@@ -217,12 +224,12 @@ public final class AnglerSpider extends Monster {
                 && !(mob instanceof ForestBroodmother) && !(mob instanceof Broodling)
                 && !mob.hasCustomName() && !mob.isLeashed() && !mob.isVehicle() && !RanchGoal.livestock(mob)
                 && (!mob.isPassenger() || mob.getVehicle() == this)
-                && !(mob instanceof OwnableEntity owned && owned.getOwnerUUID() != null);
+                && !(mob instanceof OwnableEntity owned && owned.getOwnerReference() != null);
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         LivingEntity target = getTarget();
         if (anchor() != null || target == null) {
             outOfSight = 0;
@@ -244,7 +251,7 @@ public final class AnglerSpider extends Monster {
         byte pose = entityData.get(POSE);
         long elapsed = Math.max(0, level().getGameTime() - entityData.get(CAST_AT) + 1);
         line = anchor() == null || pose != FISH ? 0 : Math.min(entityData.get(CAST), elapsed * 0.38F);
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             lastInversion = inversion;
             lastTension = tension;
             boolean up = anchor() != null && pose != DROP;
@@ -255,33 +262,35 @@ public final class AnglerSpider extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (home != null) tag.putLong("CanopyHome", home.asLong());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (home != null) output.putLong("CanopyHome", home.asLong());
         if (anchor() != null) {
-            tag.putLong("CanopyAnchor", anchor().asLong());
-            if (!super.isNoGravity()) tag.remove("NoGravity");
+            output.putLong("CanopyAnchor", anchor().asLong());
+            if (!super.isNoGravity()) output.discard("NoGravity");
         }
         if (captive() != null) {
-            tag.putUUID("SilkPrey", captive().getUUID());
-            if (entityData.get(POSE) == DROP) tag.putFloat("SilkHeight", entityData.get(PIN_Y));
+            output.store("SilkPrey", UUIDUtil.CODEC, captive().getUUID());
+            if (entityData.get(POSE) == DROP) output.putFloat("SilkHeight", entityData.get(PIN_Y));
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("CanopyHome")) home = BlockPos.of(tag.getLong("CanopyHome"));
-        if (!tag.contains("CanopyAnchor")) return;
-        home = BlockPos.of(tag.getLong("CanopyAnchor"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getLong("CanopyHome").ifPresent(pos -> home = BlockPos.of(pos));
+        var savedAnchor = input.getLong("CanopyAnchor");
+        if (savedAnchor.isEmpty()) return;
+        home = BlockPos.of(savedAnchor.get());
         entityData.set(ANCHOR, Optional.of(home));
-        if (tag.hasUUID("SilkPrey")) {
-            entityData.set(CAPTIVE, Optional.of(tag.getUUID("SilkPrey")));
-            if (tag.contains("SilkHeight")) {
-                entityData.set(PIN_Y, tag.getFloat("SilkHeight"));
+        input.read("SilkPrey", UUIDUtil.CODEC).ifPresent(id -> {
+            entityData.set(CAPTIVE, Optional.of(EntityReference.of(id)));
+            float height = input.getFloatOr("SilkHeight", Float.NaN);
+            if (!Float.isNaN(height)) {
+                entityData.set(PIN_Y, height);
                 entityData.set(POSE, DROP);
             }
-        }
+        });
     }
 
     @Override
@@ -441,7 +450,7 @@ public final class AnglerSpider extends Monster {
                     || prey.isPassenger() || isVehicle()) return false;
             AABB centered = prey.getBoundingBox().move(getX() - prey.getX(), 0, getZ() - prey.getZ());
             if (!level().noCollision(prey, centered) || !prey.startRiding(AnglerSpider.this)) return false;
-            entityData.set(CAPTIVE, Optional.of(prey.getUUID()));
+            entityData.set(CAPTIVE, Optional.of(EntityReference.of(prey)));
             entityData.set(PIN_Y, (float)prey.getY());
             LOGGER.debug("Angler spider {} wrapped prey {} at {}", getId(), prey.getId(), prey.blockPosition());
             prey.playSound(SoundEvents.WOOL_PLACE, 1, 0.72F);
@@ -470,10 +479,10 @@ public final class AnglerSpider extends Monster {
             }
             double drop = getY() - prey.getY(0.25);
             boolean contact = isWithinMeleeAttackRange(prey) && hasLineOfSight(prey);
-            if (contact || drop < 0.12 || tickCount >= limit || onGround() || isInWaterOrBubble()) {
-                if (contact) {
+            if (contact || drop < 0.12 || tickCount >= limit || onGround() || isInWater()) {
+                if (contact && level() instanceof ServerLevel server) {
                     swing(InteractionHand.MAIN_HAND);
-                    doHurtTarget(prey);
+                    doHurtTarget(server, prey);
                 }
                 // 脱离挂点但保留触丝目标，交由近战和寻路持续追击。
                 stop();
@@ -499,9 +508,9 @@ public final class AnglerSpider extends Monster {
                 case FEED -> {
                     setDeltaMovement(Vec3.ZERO);
                     if (caught == null || toLeaf.lengthSqr() > 0.05) reel(35);
-                    else if (tickCount >= nextBite) {
+                    else if (tickCount >= nextBite && level() instanceof ServerLevel server) {
                         swing(InteractionHand.MAIN_HAND);
-                        doHurtTarget(caught);
+                        doHurtTarget(server, caught);
                         nextBite = tickCount + 20;
                     }
                 }

@@ -1,6 +1,6 @@
 package com.hp.caveexpansion.entity;
 
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +14,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -50,15 +51,15 @@ public final class RotwoodBulwarkItem extends Item {
             }
         } else {
             bulwark.set(RESIN.get(), next);
-            player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK,
+            player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(),
                     SoundSource.PLAYERS, 0.5F, 1.1F + (next - 1) * 0.32F);
         }
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("item.caveexpansion.rotwood_bulwark.resin", charge(stack)).withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable("item.caveexpansion.rotwood_bulwark.effect").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, lines, flag);
+        lines.accept(Component.translatable("item.caveexpansion.rotwood_bulwark.resin", charge(stack)).withStyle(ChatFormatting.GOLD));
+        lines.accept(Component.translatable("item.caveexpansion.rotwood_bulwark.effect").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,7 +1,7 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.client.AmberEffects;
-import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,11 +12,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 final class AmberOre extends Block {
     private static final Direction[] SIDES = Direction.values();
@@ -27,12 +30,12 @@ final class AmberOre extends Block {
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
-        if (!level.isClientSide) level.scheduleTick(pos, this, 5);
+        if (!level.isClientSide()) level.scheduleTick(pos, this, 5);
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
-        if (!level.isClientSide) level.scheduleTick(pos, this, 5);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean moving) {
+        if (!level.isClientSide()) level.scheduleTick(pos, this, 5);
     }
 
     @Override
@@ -43,7 +46,7 @@ final class AmberOre extends Block {
             for (var drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(3))) {
                 var motion = drop.getDeltaMovement();
                 drop.setDeltaMovement(motion.x, Math.max(0.24, motion.y), motion.z);
-                drop.hasImpulse = true;
+                drop.needsSync = true;
             }
             level.scheduleTick(pos, this, 5);
             break;
@@ -68,13 +71,8 @@ final class AmberOre extends Block {
         }
     }
 
-    static void appendSourceTooltip(List<Component> lines) {
-        lines.add(Component.translatable("item.caveexpansion.aether_amber.source").withStyle(ChatFormatting.GRAY));
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        appendSourceTooltip(lines);
+    static void appendSourceTooltip(Consumer<Component> lines) {
+        lines.accept(Component.translatable("item.caveexpansion.aether_amber.source").withStyle(ChatFormatting.GRAY));
     }
 
     static final class Raw extends Item {
@@ -88,7 +86,9 @@ final class AmberOre extends Block {
         }
 
         @Override
-        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        @SuppressWarnings("deprecation")
+        public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                    Consumer<Component> lines, TooltipFlag flag) {
             appendSourceTooltip(lines);
         }
     }
@@ -97,7 +97,9 @@ final class AmberOre extends Block {
         Shard(Item.Properties properties) { super(properties.fireResistant()); }
 
         @Override
-        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        @SuppressWarnings("deprecation")
+        public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                    Consumer<Component> lines, TooltipFlag flag) {
             appendSourceTooltip(lines);
         }
     }

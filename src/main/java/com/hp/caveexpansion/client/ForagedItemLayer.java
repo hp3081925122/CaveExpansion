@@ -1,43 +1,46 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.Tuftail;
-import com.hp.caveexpansion.entity.Mosskin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 
-final class ForagedItemLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+final class ForagedItemLayer<S extends LivingEntityRenderState & ForagedItemLayer.Holder, M extends EntityModel<? super S>>
+        extends RenderLayer<S, M> {
+    interface Holder {
+        ItemStackRenderState foragedItem();
+    }
+
     private final ModelPart[] chain;
-    private final ItemInHandRenderer renderer;
+    private final float offsetY;
+    private final float offsetZ;
+    private final float size;
 
-    ForagedItemLayer(RenderLayerParent<T, M> parent, EntityRendererProvider.Context context, ModelPart body, String... path) {
+    ForagedItemLayer(RenderLayerParent<S, M> parent, ModelPart body, float offsetY, float offsetZ, float size, String... path) {
         super(parent);
-        renderer = context.getItemInHandRenderer();
+        this.offsetY = offsetY;
+        this.offsetZ = offsetZ;
+        this.size = size;
         chain = new ModelPart[path.length + 1];
         chain[0] = body;
         for (int i = 0; i < path.length; i++) chain[i + 1] = chain[i].getChild(path[i]);
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, int light, T mob, float stride,
-                       float amount, float partial, float age, float yaw, float pitch) {
-        var item = mob instanceof Mosskin keeper ? keeper.workItem() : mob.getMainHandItem();
-        if (mob.isInvisible() || item.isEmpty() || mob instanceof Tuftail pet && !pet.hasParcel()) return;
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, float yaw, float pitch) {
+        ItemStackRenderState item = state.foragedItem();
+        if (state.isInvisible || item.isEmpty()) return;
         if (chain[chain.length - 1].xScale <= 0) return;
         pose.pushPose();
         for (var part : chain) part.translateAndRotate(pose);
-        if (mob instanceof Tuftail) pose.translate(0, 0.08, -0.06);
-        if (mob instanceof Mosskin) pose.translate(0, 0.46, -0.1);
-        float size = mob instanceof Mosskin ? 0.86F : 0.58F;
+        if (offsetY != 0 || offsetZ != 0) pose.translate(0, offsetY, offsetZ);
         pose.scale(size, -size, -size);
-        renderer.renderItem(mob, item, ItemDisplayContext.GROUND, false, pose, buffer, light);
+        item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();
     }
 }

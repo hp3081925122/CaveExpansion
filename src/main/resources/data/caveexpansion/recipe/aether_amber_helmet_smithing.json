@@ -1,14 +1,8 @@
 {
   "type": "minecraft:smithing_transform",
-  "template": {
-    "item": "caveexpansion:aether_amber_upgrade_smithing_template"
-  },
-  "base": {
-    "item": "caveexpansion:starvine_silver_helmet"
-  },
-  "addition": {
-    "item": "caveexpansion:aether_amber_ingot"
-  },
+  "template": "caveexpansion:aether_amber_upgrade_smithing_template",
+  "base": "caveexpansion:starvine_silver_helmet",
+  "addition": "caveexpansion:aether_amber_ingot",
   "result": {
     "id": "caveexpansion:aether_amber_helmet",
     "count": 1

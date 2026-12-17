@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
@@ -88,7 +88,7 @@ final class CanopySite extends Structure {
             if (kind == Kind.NEST && facing != branchFacing(tree, peak)) continue;
             int access = kind == Kind.MARKET ? 17 : 3;
             BlockPos entry = trunk.offset(new BlockPos(0, 0, access).rotate(facing));
-            if (kind != Kind.MARKET && !new ChunkPos(entry).equals(new ChunkPos(
+            if (kind != Kind.MARKET && !ChunkPos.containing(entry).equals(ChunkPos.containing(
                     trunk.offset(new BlockPos(0, 0, 2).rotate(facing))))) continue;
             int floor = (int)Math.round(terrain.floorHeight(entry.getX(), entry.getZ(), 1));
             if (floor < ForestTerrain.WATER_LINE + 3 || !CanopyHamlet.dryLanding(terrain, entry, floor)) continue;
@@ -148,7 +148,7 @@ final class CanopySite extends Structure {
 
     private static void add(GenerationContext context, StructurePiecesBuilder builder, BlockPos trunk, Rotation facing,
                             String name, int x, int y, int z) {
-        var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, "canopy_sites/" + name);
+        var id = Identifier.fromNamespaceAndPath(MOD_ID, "canopy_sites/" + name);
         builder.addPiece(new MosslightPiece(CanopyHamlet.PIECE.get(), context.structureTemplateManager(), id,
                 trunk.offset(new BlockPos(x, y, z).rotate(facing)), facing));
     }

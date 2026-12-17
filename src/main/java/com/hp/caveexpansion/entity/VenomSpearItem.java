@@ -2,44 +2,45 @@ package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.StarvineSilver;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.SimpleTier;
 
-public final class VenomSpearItem extends TieredItem {
-    private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
-            1080, 8.5F, 3, 16, () -> Ingredient.of(StarvineSilver.INGOT.get()));
+public final class VenomSpearItem extends Item {
     public static final int RAISE = 10, DISMOUNT_END = RAISE + 60, PUSH_END = RAISE + 130, END = RAISE + 200;
     private static final double MIN_SPEED = 4.6, PUSH_SPEED = 5.1, DISMOUNT_SPEED = 10;
     private static final double MARGIN = 0.125;
@@ -58,27 +59,39 @@ public final class VenomSpearItem extends TieredItem {
     }
 
     VenomSpearItem(Properties props) {
-        super(TIER, props.attributes(SwordItem.createAttributes(TIER, 0, 1 / 1.05F - 4)));
+        super(props.durability(1080)
+                .enchantable(16)
+                .delayedComponent(DataComponents.REPAIRABLE,
+                        context -> new Repairable(HolderSet.direct(context.getOrThrow(StarvineSilver.INGOT.getKey()))))
+                .attributes(ItemAttributeModifiers.builder()
+                        .add(Attributes.ATTACK_DAMAGE,
+                                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 3.0F, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND)
+                        .add(Attributes.ATTACK_SPEED,
+                                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, 1.0F / 1.05F - 4.0F, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND)
+                        .build())
+                .component(DataComponents.WEAPON, new Weapon(1)));
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        var stack = player.getItemInHand(hand);
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(stack);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         player.startUsingItem(hand);
         if (player instanceof ServerPlayer server) {
             charges.put(server, new Charge(server));
             level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RETURN, player.getSoundSource(), 0.6F, 1.5F);
         }
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 
-    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.CUSTOM; }
+    @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.NONE; }
     @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 72000; }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
         if (user instanceof ServerPlayer player) charges.remove(player);
+        return false;
     }
 
     @Override
@@ -114,7 +127,7 @@ public final class VenomSpearItem extends TieredItem {
 
     // 沿用 Spear Legacy 的最短射程、方块裁剪、贯穿和分段冲锋判定。
     private void strike(ServerPlayer player, ItemStack stack, Charge charge, double speed, float damage, int elapsed) {
-        var level = player.serverLevel();
+        var level = player.level();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         Vec3 from = eye.add(look.scale(2));
@@ -141,14 +154,14 @@ public final class VenomSpearItem extends TieredItem {
             if (!CommonHooks.onPlayerAttackTarget(player, target) || target.skipAttackInteraction(player)) continue;
             var source = player.damageSources().playerAttack(player);
             float power = EnchantmentHelper.modifyDamage(level, stack, target, source, damage);
-            if (!target.hurt(source, power)) continue;
+            if (!target.hurtServer(level, source, power)) continue;
             hit = true;
             if (charge != null) {
                 charge.lastHit.put(target.getId(), elapsed);
                 target.addEffect(new MobEffectInstance(MobEffects.POISON, 80), player);
                 if (speed >= DISMOUNT_SPEED && elapsed <= DISMOUNT_END) {
                     if (target.isPassenger()) target.stopRiding();
-                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), player);
                 }
             }
             if (charge == null || speed >= PUSH_SPEED && elapsed <= PUSH_END) {
@@ -174,10 +187,10 @@ public final class VenomSpearItem extends TieredItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("item.caveexpansion.venom_spear.jab").withStyle(ChatFormatting.AQUA));
-        lines.add(Component.translatable("item.caveexpansion.venom_spear.charge").withStyle(ChatFormatting.GREEN));
-        lines.add(Component.translatable("item.caveexpansion.venom_spear.fast").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, lines, flag);
+        lines.accept(Component.translatable("item.caveexpansion.venom_spear.jab").withStyle(ChatFormatting.AQUA));
+        lines.accept(Component.translatable("item.caveexpansion.venom_spear.charge").withStyle(ChatFormatting.GREEN));
+        lines.accept(Component.translatable("item.caveexpansion.venom_spear.fast").withStyle(ChatFormatting.GRAY));
     }
 }

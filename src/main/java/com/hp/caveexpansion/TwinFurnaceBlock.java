@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -35,7 +36,10 @@ final class TwinFurnaceBlock extends AbstractFurnaceBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, StarvineSilver.FURNACE_ENTITY.get(), TwinFurnaceEntity::tick);
+        return level instanceof ServerLevel server
+                ? createTickerHelper(type, StarvineSilver.FURNACE_ENTITY.get(),
+                        (innerLevel, pos, blockState, furnace) -> TwinFurnaceEntity.tick(server, pos, blockState, furnace))
+                : null;
     }
 
     @Override

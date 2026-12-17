@@ -28,7 +28,7 @@ public final class BroodCamera {
 
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide && event.getEntity() instanceof ForestBroodmother boss && !playing) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof ForestBroodmother boss && !playing) {
             subject = boss;
         }
     }
@@ -62,8 +62,8 @@ public final class BroodCamera {
             }
             heading = subject.getYRot();
             playing = true;
-            player.displayClientMessage(Component.translatable("message.caveexpansion.brood_skip",
-                    mc.options.keyShift.getTranslatedKeyMessage()), true);
+            player.sendOverlayMessage(Component.translatable("message.caveexpansion.brood_skip",
+                    mc.options.keyShift.getTranslatedKeyMessage()));
         }
     }
 
@@ -88,7 +88,7 @@ public final class BroodCamera {
         if (!playing || subject == null || !subject.isAlive()) return null;
         Minecraft mc = Minecraft.getInstance();
         if (camera != mc.gameRenderer.getMainCamera() || mc.level != subject.level()
-                || camera.getEntity() != mc.player || mc.player == null || !mc.player.isAlive()) return null;
+                || camera.entity() != mc.player || mc.player == null || !mc.player.isAlive()) return null;
         float t = subject.elapsed(partial);
         float mix = ease(t / 12) * ease((ForestBroodmother.INTRO - t) / 14);
         if (mix <= 0) return null;
@@ -100,7 +100,7 @@ public final class BroodCamera {
         Vec3 bearing = Vec3.directionFromRotation(0, heading - 54 + 66 * orbit);
         Vec3 rail = center.add(bearing.scale(6.6 - 2.35 * orbit + 1.75 * pullback))
                 .add(0, 5.15 - 3.88 * orbit + 1.05 * pullback, 0);
-        Vec3 eye = camera.getPosition().lerp(rail, mix);
+        Vec3 eye = camera.position().lerp(rail, mix);
         // 遇到岩壁或树根时缩短镜头。
         var hit = mc.level.clip(new ClipContext(focus, eye, ClipContext.Block.VISUAL,
                 ClipContext.Fluid.NONE, mc.player));
@@ -110,7 +110,7 @@ public final class BroodCamera {
         Vec3 direction = focus.subtract(eye);
         float yaw = (float) Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG;
         float pitch = (float) Mth.atan2(-direction.y, direction.horizontalDistance()) * Mth.RAD_TO_DEG;
-        return new Shot(eye, Mth.rotLerp(mix, camera.getYRot(), yaw),
-                Mth.lerp(mix, camera.getXRot(), pitch), camera.getRoll() * (1 - mix));
+        return new Shot(eye, Mth.rotLerp(mix, camera.yRot(), yaw),
+                Mth.lerp(mix, camera.xRot(), pitch), camera.getRoll() * (1 - mix));
     }
 }

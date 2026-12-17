@@ -7,14 +7,10 @@
     "ASA"
   ],
   "key": {
-    "A": {
-      "item": "caveexpansion:aether_amber_shard"
-    },
-    "S": {
-      "tag": "c:ingots/starvine_silver"
-    },
+    "A": "caveexpansion:aether_amber_shard",
+    "S": "#c:ingots/starvine_silver",
     "L": {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "items": "caveexpansion:life_essence",
       "components": {
         "caveexpansion:vitality": 100.0

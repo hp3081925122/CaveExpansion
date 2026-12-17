@@ -1,23 +1,28 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.StarMoth;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
-final class StarMothModel extends HierarchicalModel<StarMoth> {
-    private final ModelPart root, fluff, left, right, lantern, feelers;
+final class StarMothModel extends EntityModel<StarMothModel.State> {
+    static final class State extends LivingEntityRenderState {
+        int entityId;
+        float folded;
+        boolean scattering;
+    }
+
+    private final ModelPart fluff, left, right, lantern, feelers;
 
     StarMothModel(ModelPart root) {
-        super(RenderType::entityTranslucent);
-        this.root = root;
+        super(root, RenderTypes::entityTranslucent);
         fluff = root.getChild("fluff");
         left = fluff.getChild("left_wing");
         right = fluff.getChild("right_wing");
@@ -50,24 +55,21 @@ final class StarMothModel extends HierarchicalModel<StarMoth> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(StarMoth moth, float stride, float amount, float age, float yaw, float pitch) {
-        float rest = moth.folded(age - moth.tickCount);
-        float t = age + moth.getId() * 0.73F;
-        float beat = moth.scattering() ? Mth.cos(t * 1.0472F) : Mth.sin(t * 0.4488F);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float age = state.ageInTicks;
+        float rest = state.folded;
+        float t = age + state.entityId * 0.73F;
+        float beat = state.scattering ? Mth.cos(t * 1.0472F) : Mth.sin(t * 0.4488F);
         float pulse = Mth.cos(t * 0.1122F);
-        float spread = 0.297F + beat * (moth.scattering() ? 0.785F : 0.56F);
+        float spread = 0.297F + beat * (state.scattering ? 0.785F : 0.56F);
         left.zRot = -Mth.lerp(rest, spread, 1.021F - 0.044F * pulse);
         right.zRot = -left.zRot;
         fluff.zRot = rest * (float) Math.PI;
-        fluff.xRot = (moth.scattering() ? -0.25F : 0.052F * beat) * (1 - rest);
+        fluff.xRot = (state.scattering ? -0.25F : 0.052F * beat) * (1 - rest);
         fluff.y = 18 + 0.46F * beat * (1 - rest);
         lantern.xRot = Mth.lerp(rest, -0.158F + 0.064F * beat, 0.105F - 0.052F * pulse);
         lantern.xScale = lantern.yScale = 1 - pulse * 0.04F;
-        feelers.xRot = moth.scattering() ? -0.227F : 0.401F + 0.1F * Mth.lerp(rest, beat, pulse);
+        feelers.xRot = state.scattering ? -0.227F : 0.401F + 0.1F * Mth.lerp(rest, beat, pulse);
     }
 }

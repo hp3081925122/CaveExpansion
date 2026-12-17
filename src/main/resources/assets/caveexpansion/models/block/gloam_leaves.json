@@ -3,5 +3,5 @@
   "textures": {
     "all": "caveexpansion:block/gloam_leaves"
   },
-  "render_type": "minecraft:cutout_mipped"
+  "render_type": "minecraft:cutout"
 }

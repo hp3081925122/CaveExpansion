@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/lantern_mimic_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 1926749
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 9630933
+      }
+    ]
+  }
+}

@@ -2,23 +2,20 @@ package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.StarvineSilver;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -26,12 +23,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -66,7 +69,7 @@ public final class BoughMonkey extends PathfinderMob {
         return state.is(LOG.get()) || state.is(LEAVES.get());
     }
 
-    public static boolean canSpawn(EntityType<BoughMonkey> type, LevelAccessor level, MobSpawnType reason,
+    public static boolean canSpawn(EntityType<BoughMonkey> type, LevelAccessor level, EntitySpawnReason reason,
                                    BlockPos pos, RandomSource random) {
         if (pos.getY() < -24 || pos.getY() > 26 || !level.isAreaLoaded(pos, 2)
                 || !level.getBiome(pos).is(FOREST) || !level.isEmptyBlock(pos)) return false;
@@ -105,7 +108,7 @@ public final class BoughMonkey extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide()) return;
         byte pose = entityData.get(POSE_ID);
         oldHang = hang;
         oldLeap = leap;
@@ -173,8 +176,9 @@ public final class BoughMonkey extends PathfinderMob {
     boolean acceptsFeed() {
         return guest == null && offering == null && landing == null && tickCount >= tradeDelay
                 && !entityData.get(SNACK) && getMainHandItem().isEmpty() && (grip != null || onGround())
-                && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                && EventHooks.canEntityGrief(level(), this);
+                && level() instanceof ServerLevel server
+                && server.getGameRules().get(GameRules.MOB_DROPS)
+                && EventHooks.canEntityGrief(server, this);
     }
 
     void feedAtRanch(Mosskin keeper) {
@@ -193,7 +197,7 @@ public final class BoughMonkey extends PathfinderMob {
         getNavigation().stop();
     }
 
-    private boolean barter() {
+    private boolean barter(ServerLevel server) {
         if (guest != null) {
             if (!getMainHandItem().isEmpty()) {
                 getNavigation().stop();
@@ -206,7 +210,7 @@ public final class BoughMonkey extends PathfinderMob {
                 entityData.set(SNACK, false);
                 heal(2);
                 returnTicks = 50;
-                if (grip == null && onGround() && !isLeashed() && !isPassenger() && !isOnFire() && !isInWaterOrBubble() && !isInLava()) {
+                if (grip == null && onGround() && !isLeashed() && !isPassenger() && !isOnFire() && !isInWater() && !isInLava()) {
                     if (returnBranch != null && usable(returnBranch) && distanceToSqr(feet(returnBranch)) <= 64
                             && clearArc(feet(returnBranch), false, returnBranch.hanging())) {
                         startLeap(returnBranch, false);
@@ -216,16 +220,15 @@ public final class BoughMonkey extends PathfinderMob {
             }
             // 挂点损坏或无法回到树上时就近交付，避免吞掉玩家的回礼。
             if (--returnTicks > 0 && (grip == null || returnTicks > 38)) return true;
-            Player player = level().getPlayerByUUID(guest);
+            Player player = server.getPlayerByUUID(guest);
             if (player != null && distanceToSqr(player) < 400) face(player.position());
-            var keeper = level() instanceof net.minecraft.server.level.ServerLevel server
-                    && server.getEntity(guest) instanceof Mosskin mosskin ? mosskin : null;
-            ItemStack gift = level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) ? gift() : ItemStack.EMPTY;
+            var keeper = server.getEntity(guest) instanceof Mosskin mosskin ? mosskin : null;
+            ItemStack gift = server.getGameRules().get(GameRules.MOB_DROPS) ? gift() : ItemStack.EMPTY;
             if (keeper != null && !gift.isEmpty() && RanchGoal.receiveGift(keeper, this, gift)) {
                 face(keeper.position());
                 gift = ItemStack.EMPTY;
             }
-            var result = gift.isEmpty() ? null : spawnAtLocation(gift, 0.3F);
+            var result = gift.isEmpty() ? null : spawnAtLocation(server, gift, 0.3F);
             if (result != null) {
                 if (keeper == null) result.setTarget(guest);
                 var direction = Vec3.directionFromRotation(0, getYRot());
@@ -240,9 +243,9 @@ public final class BoughMonkey extends PathfinderMob {
         if (offering == null) {
             if (tickCount < offerSearch || grip == null && !onGround()) return false;
             offerSearch = tickCount + 24 + random.nextInt(15);
-            if (!level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                    || !EventHooks.canEntityGrief(level(), this)) return false;
-            offering = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6, 7, 6),
+            if (!server.getGameRules().get(GameRules.MOB_DROPS)
+                    || !EventHooks.canEntityGrief(server, this)) return false;
+            offering = server.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(6, 7, 6),
                     item -> accepted(item) && hasLineOfSight(item) && item.getY() <= getY() + 1.2)
                     .stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
             if (offering == null) return false;
@@ -258,7 +261,7 @@ public final class BoughMonkey extends PathfinderMob {
         }
         face(offering.position());
         if (distanceToSqr(offering) <= 1.8 && hasLineOfSight(offering)) {
-            if (level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT) && EventHooks.canEntityGrief(level(), this)) {
+            if (server.getGameRules().get(GameRules.MOB_DROPS) && EventHooks.canEntityGrief(server, this)) {
                 var stack = offering.getItem();
                 beginBarter(offering.getOwner().getUUID(), stack.copyWithCount(1));
                 onItemPickup(offering);
@@ -288,13 +291,13 @@ public final class BoughMonkey extends PathfinderMob {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel server) {
+        super.customServerAiStep(server);
         warnOfMimic();
-        if (isInWaterOrBubble() || isInLava() || isLeashed() || isPassenger() || isOnFire()) {
+        if (isInWater() || isInLava() || isLeashed() || isPassenger() || isOnFire()) {
             offering = null;
             if (grip != null || landing != null) release();
-            if (guest != null) barter();
+            if (guest != null) barter(server);
             return;
         }
         if (landing != null) {
@@ -303,7 +306,7 @@ public final class BoughMonkey extends PathfinderMob {
             return;
         }
         if (grip != null && (!usable(grip) || distanceToSqr(feet(grip)) > 0.7)) release();
-        if (barter()) return;
+        if (barter(server)) return;
         if (grip == null) {
             if (tickCount < nextMove) return;
             BlockPos pos = blockPosition();
@@ -319,23 +322,23 @@ public final class BoughMonkey extends PathfinderMob {
         }
         getNavigation().stop();
         if (entityData.get(SNACK)) {
-            if (tickCount >= eatUntil) finishMeal();
+            if (tickCount >= eatUntil) finishMeal(server);
             else if ((eatUntil - tickCount) % 12 == 0) playSound(SoundEvents.FOX_EAT, 0.35F, 1.45F);
             return;
         }
-        if (fruit == null && tickCount >= nextMeal && tickCount >= nextSearch && level().isAreaLoaded(blockPosition(), 6)) {
+        if (fruit == null && tickCount >= nextMeal && tickCount >= nextSearch && server.isAreaLoaded(blockPosition(), 6)) {
             nextSearch = tickCount + 115 + random.nextInt(80);
-            if (EventHooks.canEntityGrief(level(), this)) {
-                fruit = BlockPos.findClosestMatch(blockPosition(), 5, 3, p -> level().getBlockState(p).is(FRUIT.get()))
+            if (EventHooks.canEntityGrief(server, this)) {
+                fruit = BlockPos.findClosestMatch(blockPosition(), 5, 3, p -> server.getBlockState(p).is(FRUIT.get()))
                         .map(BlockPos::immutable).orElse(null);
             }
         }
         if (fruit != null) {
-            if (!level().isLoaded(fruit) || !level().getBlockState(fruit).is(FRUIT.get())) fruit = null;
+            if (!server.isLoaded(fruit) || !server.getBlockState(fruit).is(FRUIT.get())) fruit = null;
             else if (distanceToSqr(fruit.getCenter()) <= 4.5) {
                 Vec3 eye = grip.hanging() ? position().add(0, 0.2, 0) : getEyePosition();
-                if (level().clip(new ClipContext(eye, fruit.getCenter(), ClipContext.Block.COLLIDER,
-                        ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS || !EventHooks.canEntityGrief(level(), this)) {
+                if (server.clip(new ClipContext(eye, fruit.getCenter(), ClipContext.Block.COLLIDER,
+                        ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS || !EventHooks.canEntityGrief(server, this)) {
                     fruit = null;
                     return;
                 }
@@ -353,13 +356,13 @@ public final class BoughMonkey extends PathfinderMob {
         }
     }
 
-    private void finishMeal() {
+    private void finishMeal(ServerLevel server) {
         entityData.set(SNACK, false);
         nextMove = tickCount + 16;
         // 只取一颗熟果，保留组成果串的方块，不切断整串或破坏玩家装饰。
-        if (random.nextInt(5) == 0 && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
-                && EventHooks.canEntityGrief(level(), this)) {
-            var dropped = spawnAtLocation(FRUIT.get().asItem());
+        if (random.nextInt(5) == 0 && server.getGameRules().get(GameRules.MOB_DROPS)
+                && EventHooks.canEntityGrief(server, this)) {
+            var dropped = spawnAtLocation(server, FRUIT.get().asItem());
             if (dropped != null) {
                 Vec3 forward = Vec3.directionFromRotation(0, getYRot());
                 dropped.setDeltaMovement(forward.x * 0.23, 0.04, forward.z * 0.23);
@@ -471,9 +474,9 @@ public final class BoughMonkey extends PathfinderMob {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!super.hurt(source, amount)) return false;
-        if (!level().isClientSide) release();
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!super.hurtServer(level, source, amount)) return false;
+        release();
         return true;
     }
 
@@ -481,26 +484,27 @@ public final class BoughMonkey extends PathfinderMob {
     protected void checkFallDamage(double distance, boolean grounded, BlockState state, BlockPos pos) {}
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("ForageDelay", Math.max(0, nextMeal - tickCount));
-        tag.putInt("BarterDelay", Math.max(0, tradeDelay - tickCount));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("ForageDelay", Math.max(0, nextMeal - tickCount));
+        output.putInt("BarterDelay", Math.max(0, tradeDelay - tickCount));
         if (guest != null) {
-            tag.putUUID("BarterPlayer", guest);
-            tag.putInt("BarterEating", Math.max(0, eatUntil - tickCount));
-            tag.putInt("BarterReturn", returnTicks);
+            output.store("BarterPlayer", UUIDUtil.CODEC, guest);
+            output.putInt("BarterEating", Math.max(0, eatUntil - tickCount));
+            output.putInt("BarterReturn", returnTicks);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        nextMeal = tickCount + tag.getInt("ForageDelay");
-        tradeDelay = tickCount + Mth.clamp(tag.getInt("BarterDelay"), 0, 1200);
-        if (tag.hasUUID("BarterPlayer")) {
-            guest = tag.getUUID("BarterPlayer");
-            eatUntil = tickCount + Mth.clamp(tag.getInt("BarterEating"), 0, 42);
-            returnTicks = Mth.clamp(tag.getInt("BarterReturn"), 0, 50);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        nextMeal = tickCount + input.getIntOr("ForageDelay", 0);
+        tradeDelay = tickCount + Mth.clamp(input.getIntOr("BarterDelay", 0), 0, 1200);
+        var savedGuest = input.read("BarterPlayer", UUIDUtil.CODEC);
+        if (savedGuest.isPresent()) {
+            guest = savedGuest.get();
+            eatUntil = tickCount + Mth.clamp(input.getIntOr("BarterEating", 0), 0, 42);
+            returnTicks = Mth.clamp(input.getIntOr("BarterReturn", 0), 0, 50);
         }
     }
 

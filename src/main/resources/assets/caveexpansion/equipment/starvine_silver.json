@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "caveexpansion:starvine_silver"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "caveexpansion:starvine_silver"
+      }
+    ]
+  }
+}

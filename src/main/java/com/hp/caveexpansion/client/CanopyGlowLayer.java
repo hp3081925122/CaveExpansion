@@ -2,40 +2,51 @@ package com.hp.caveexpansion.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import org.hp.hpslib.render.vfx.HpsVfxRenderTypes;
 
-final class CanopyGlowLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+final class CanopyGlowLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
     private final RenderType pass;
     private final int color;
 
-    CanopyGlowLayer(RenderLayerParent<T, M> parent, ResourceLocation mask) {
-        this(parent, RenderType.entityTranslucent(mask), -1);
+    CanopyGlowLayer(RenderLayerParent<S, M> parent, Identifier mask) {
+        this(parent, RenderTypes.entityTranslucent(mask), -1);
     }
 
-    private CanopyGlowLayer(RenderLayerParent<T, M> parent, RenderType pass, int color) {
+    private CanopyGlowLayer(RenderLayerParent<S, M> parent, RenderType pass, int color) {
         super(parent);
         this.pass = pass;
         this.color = color;
     }
 
-    static <T extends LivingEntity, M extends EntityModel<T>> CanopyGlowLayer<T, M> lamp(
-            RenderLayerParent<T, M> parent, ResourceLocation mask) {
+    static <S extends LivingEntityRenderState, M extends EntityModel<? super S>> CanopyGlowLayer<S, M> lamp(
+            RenderLayerParent<S, M> parent, Identifier mask) {
         // 灯芯不随朝向变暗。叠加约六成亮度，保留暖色灯圈和浅色灯芯的差别。
-        return new CanopyGlowLayer<>(parent, RenderType.eyes(mask), 0xFF999999);
+        return new CanopyGlowLayer<>(parent, HpsVfxRenderTypes.legacyEyes(mask), 0xFF999999);
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float stride,
-                       float amount, float partial, float age, float yaw, float pitch) {
-        if (mob.isInvisible()) return;
-        getParentModel().renderToBuffer(pose, buffers.getBuffer(pass),
-                LightTexture.FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(mob, 0), color);
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, float yaw, float pitch) {
+        if (state.isInvisible) return;
+        collector.order(1).submitModel(
+                getParentModel(),
+                state,
+                pose,
+                pass,
+                LightCoordsUtil.FULL_BRIGHT,
+                LivingEntityRenderer.getOverlayCoords(state, 0.0F),
+                color,
+                null,
+                state.outlineColor,
+                null
+        );
     }
 }

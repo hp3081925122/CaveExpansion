@@ -1,24 +1,40 @@
 package com.hp.caveexpansion.client;
 
-import com.hp.caveexpansion.entity.Tuftail;
 import java.util.EnumSet;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.DEG_TO_RAD;
 
-final class TuftailModel extends HierarchicalModel<Tuftail> {
-    private final ModelPart root, chest, head, snack, leftEar, rightEar;
+final class TuftailModel extends EntityModel<TuftailModel.State> {
+    static final class State extends LivingEntityRenderState implements ForagedItemLayer.Holder {
+        int entityId;
+        float hide;
+        float sifting;
+        boolean fleeing;
+        boolean chewing;
+        boolean carrying;
+        final ItemStackRenderState foragedItem = new ItemStackRenderState();
+
+        @Override
+        public ItemStackRenderState foragedItem() {
+            return foragedItem;
+        }
+    }
+
+    private final ModelPart chest, head, snack, leftEar, rightEar;
     private final ModelPart leftFore, rightFore, leftHind, rightHind, base, plume, tip;
 
     TuftailModel(ModelPart root) {
-        this.root = root;
+        super(root);
         chest = root.getChild("chest");
         head = chest.getChild("head");
         snack = head.getChild("snack");
@@ -67,25 +83,25 @@ final class TuftailModel extends HierarchicalModel<Tuftail> {
     }
 
     @Override
-    public ModelPart root() {
-        return root;
-    }
-
-    @Override
-    public void setupAnim(Tuftail beast, float stride, float amount, float age, float yaw, float pitch) {
-        float time = age + beast.getId() * 1.63F;
-        float partial = age - beast.tickCount;
-        float hide = beast.isInSittingPose() ? 0.82F : beast.curled(partial);
-        float dig = beast.sifting(partial);
+    public void setupAnim(State state) {
+        super.setupAnim(state);
+        float stride = state.walkAnimationPos;
+        float amount = state.walkAnimationSpeed;
+        float age = state.ageInTicks;
+        float yaw = state.yRot;
+        float pitch = state.xRot;
+        float time = age + state.entityId * 1.63F;
+        float hide = state.hide;
+        float dig = state.sifting;
         float step = stride * 0.92F;
-        float run = beast.fleeing() ? 1 : 0;
+        float run = state.fleeing ? 1 : 0;
         float walk = Mth.cos(step) * Math.min(1, amount * 1.7F) * (0.75F + run * 0.27F);
         float scratch = Mth.sin(time * 0.3927F);
-        float munch = beast.chewing() ? 0.5F + 0.5F * Mth.sin(time * 1.2566F) : 0;
+        float munch = state.chewing ? 0.5F + 0.5F * Mth.sin(time * 1.2566F) : 0;
         float idle = Mth.sin(time * 0.0982F);
         chest.y = 17.5F - 0.12F * idle + 1.53F * hide - Math.abs(walk) * 0.28F;
         float relaxed = 1 - Math.max(hide, dig);
-        float look = beast.carrying() ? Mth.clamp(pitch, -16, 8) - 7 : Mth.clamp(pitch, -25, 24);
+        float look = state.carrying ? Mth.clamp(pitch, -16, 8) - 7 : Mth.clamp(pitch, -25, 24);
         head.xRot = (look * DEG_TO_RAD - munch * 0.16F) * relaxed
                 + (0.60F - 0.066F * Mth.cos(time * 0.7854F)) * dig + 0.16F * hide;
         head.yRot = Mth.clamp(yaw, -55, 55) * DEG_TO_RAD * (1 - hide) + scratch * 0.1F * dig;
@@ -95,7 +111,7 @@ final class TuftailModel extends HierarchicalModel<Tuftail> {
         rightEar.xRot = -fold - 0.22F * Math.max(0, Mth.sin(time * 0.29F + 2) - 0.75F) * 4;
         leftEar.zRot = (17 + 13 * dig + 19 * hide) * DEG_TO_RAD;
         rightEar.zRot = -leftEar.zRot;
-        snack.visible = beast.carrying();
+        snack.visible = state.carrying;
         snack.xScale = snack.yScale = snack.zScale = 1 - 0.16F * munch;
         snack.y = 2 - 0.55F * munch - 0.4F * hide;
         leftFore.xRot = Mth.lerp(hide, Mth.lerp(dig, walk, -0.27F + 0.59F * scratch), -1.1345F);

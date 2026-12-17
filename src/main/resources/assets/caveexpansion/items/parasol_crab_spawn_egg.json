@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/parasol_crab_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 8990790
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16761180
+      }
+    ]
+  }
+}

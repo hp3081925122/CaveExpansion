@@ -3,6 +3,7 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.entity.DrakeSkill;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.hp.hpslib.render.vfx.HpsVfxGeometry;
@@ -45,10 +46,18 @@ final class DrakeVfx {
     private void strip(Tile tile, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float from, float to, float alpha) {
         if (alpha < 0.04F) return;
         float left = tile.x + 0.25F, width = tile.w - 0.5F;
-        HpsVfxGeometry.texturedQuad(vertices, pose, a, b, c, d,
-                (left + width * from) / 128, (tile.y + 0.25F) / 128,
-                (left + width * to) / 128, (tile.y + tile.h - 0.25F) / 128,
-                HpsVfxGeometry.argb(0xffffff, alpha), false);
+        float u0 = (left + width * from) / 128F, v0 = (tile.y + 0.25F) / 128F;
+        float u1 = (left + width * to) / 128F, v1 = (tile.y + tile.h - 0.25F) / 128F;
+        int argb = HpsVfxGeometry.argb(0xFFFFFF, alpha);
+        vertex(a, u0, v0, argb);
+        vertex(b, u1, v0, argb);
+        vertex(c, u1, v1, argb);
+        vertex(d, u0, v1, argb);
+    }
+
+    private void vertex(Vec3 at, float u, float v, int argb) {
+        vertices.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
+                .setUv(u, v).setColor(argb).setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 x, Vec3 y, float alpha) {

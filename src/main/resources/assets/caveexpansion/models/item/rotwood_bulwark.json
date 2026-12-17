@@ -1,61 +1,6 @@
 {
-  "gui_light": "front",
-  "loader": "neoforge:separate_transforms",
-  "base": {
-    "parent": "caveexpansion:item/rotwood_bulwark_in_hand",
-    "textures": { "skin": "caveexpansion:item/rotwood_bulwark" }
-  },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/generated",
-      "textures": { "layer0": "caveexpansion:item/rotwood_bulwark_inventory" }
-    }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "blocking": 1
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_blocking"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 0.33
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_1"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 0.33,
-        "blocking": 1
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_1_blocking"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 0.66
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_2"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 0.66,
-        "blocking": 1
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_2_blocking"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 1
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_3"
-    },
-    {
-      "predicate": {
-        "caveexpansion:resin": 1,
-        "blocking": 1
-      },
-      "model": "caveexpansion:item/rotwood_bulwark_3_blocking"
-    }
-  ]
+  "parent": "caveexpansion:item/rotwood_bulwark_in_hand",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_bulwark"
+  }
 }

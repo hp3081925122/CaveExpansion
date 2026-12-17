@@ -1,17 +1,17 @@
 package com.hp.caveexpansion.entity;
 
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -43,7 +43,7 @@ final class ParasitismEffect extends MobEffect {
     }
 
     private static void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || event.getNewDamage() <= 0) return;
+        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || event.getInflictedDamage() <= 0) return;
         // 箭保存发射时的弓，飞行期间切换物品不会影响判定。
         ItemStack weapon = arrow.getWeaponItem();
         LivingEntity target = event.getEntity();
@@ -53,18 +53,18 @@ final class ParasitismEffect extends MobEffect {
                 || owner.isAlliedTo(target) || target.isAlliedTo(owner)) return;
 
         CompoundTag data = target.getPersistentData();
-        ListTag links = target.hasEffect(EFFECT) ? data.getList(LINKS, Tag.TAG_COMPOUND) : new ListTag();
+        ListTag links = target.hasEffect(EFFECT) ? data.getListOrEmpty(LINKS) : new ListTag();
         if (!target.addEffect(new MobEffectInstance(EFFECT, DURATION), owner) && !target.hasEffect(EFFECT)) return;
         UUID id = owner.getUUID();
         for (int i = 0; i < links.size(); i++) {
-            CompoundTag link = links.getCompound(i);
-            if (id.equals(link.getUUID("Owner"))) {
+            CompoundTag link = links.getCompoundOrEmpty(i);
+            if (link.read("Owner", UUIDUtil.CODEC).map(id::equals).orElse(false)) {
                 link.putInt("Remaining", DURATION);
                 return;
             }
         }
         CompoundTag link = new CompoundTag();
-        link.putUUID("Owner", id);
+        link.store("Owner", UUIDUtil.CODEC, id);
         link.putInt("Remaining", DURATION);
         link.putInt("NextHeal", INTERVAL);
         links.add(link);
@@ -87,23 +87,23 @@ final class ParasitismEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity target, int amplifier) {
-        if (!(target.level() instanceof ServerLevel level)) return true;
+    public boolean applyEffectTick(ServerLevel level, LivingEntity target, int amplifier) {
         // 只在携带效果的目标身上计时。不同射手独立计时，同一射手续时不重置回血节拍。
         CompoundTag data = target.getPersistentData();
-        ListTag links = data.getList(LINKS, Tag.TAG_COMPOUND);
+        ListTag links = data.getListOrEmpty(LINKS);
         boolean pulse = false;
         for (int i = links.size() - 1; i >= 0; i--) {
-            CompoundTag link = links.getCompound(i);
-            int next = link.getInt("NextHeal") - 1;
+            CompoundTag link = links.getCompoundOrEmpty(i);
+            int next = link.getIntOr("NextHeal", 0) - 1;
             if (next <= 0) {
-                if (level.getEntity(link.getUUID("Owner")) instanceof LivingEntity owner && owner.isAlive()) {
+                var ownerId = link.read("Owner", UUIDUtil.CODEC);
+                if (ownerId.isPresent() && level.getEntity(ownerId.get()) instanceof LivingEntity owner && owner.isAlive()) {
                     owner.heal(owner.getMaxHealth() * HEAL_PERCENT / 100.0F);
                     pulse = true;
                 }
                 next = INTERVAL;
             }
-            int left = link.getInt("Remaining") - 1;
+            int left = link.getIntOr("Remaining", 0) - 1;
             if (left <= 0) {
                 links.remove(i);
             } else {

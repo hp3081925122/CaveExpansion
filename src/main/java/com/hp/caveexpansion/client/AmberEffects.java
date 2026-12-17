@@ -3,20 +3,18 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
 import com.hp.caveexpansion.mixin.AetherArrowAccess;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -26,8 +24,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.hp.hpslib.render.vfx.HpsVfxGeometry;
 import org.joml.Matrix4f;
 
@@ -35,15 +34,8 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class AmberEffects {
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/aether.png");
-    private static final RenderType GLOW = RenderType.create("caveexpansion_aether", DefaultVertexFormat.PARTICLE,
-            VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
-                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
-                    .createCompositeState(false));
+    private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(MOD_ID, "textures/effect/aether.png");
+    private static final RenderType GLOW = CaveVfxPipelines.glow("caveexpansion_aether", ATLAS, 65536);
 
     private static final List<Trace> ARROWS = new ArrayList<>();
     private static final List<Flash> FLASHES = new ArrayList<>();
@@ -83,11 +75,26 @@ public final class AmberEffects {
         }
     }
 
-    private AmberEffects(RenderLevelStageEvent event, VertexConsumer out) {
+    private AmberEffects(PoseStack poseStack, Camera camera, VertexConsumer out) {
         this.out = out;
-        pose = event.getPoseStack().last().pose();
-        left = new Vec3(event.getCamera().getLeftVector());
-        up = new Vec3(event.getCamera().getUpVector());
+        pose = poseStack.last().pose();
+        left = new Vec3(camera.leftVector());
+        up = new Vec3(camera.upVector());
+    }
+
+    @SubscribeEvent
+    public static void payloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(AmberMotion.AxeImpact.TYPE, (impact, context) ->
+                RotwoodEffects.impact(context.player().level(), impact));
+        event.register(AmberMotion.TYPE, (motion, context) -> {
+            var entity = context.player().level().getEntity(motion.id());
+            if (entity instanceof AbstractArrow arrow) {
+                arrow.setDeltaMovement(motion.x(), motion.y(), motion.z());
+                track(arrow);
+            } else if (entity instanceof Player player) {
+                step(player);
+            }
+        });
     }
 
     public static void track(AbstractArrow arrow) {
@@ -107,7 +114,7 @@ public final class AmberEffects {
         // 客户端 LivingEntity.hurt 恒返回 false，会导致穿透箭在本地误判反弹并使尾迹倒转；实体命中交由服务端权威结算。
         if (event.getRayTraceResult().getType() == HitResult.Type.ENTITY
                 && event.getProjectile() instanceof AbstractArrow arrow
-                && arrow.level().isClientSide
+                && arrow.level().isClientSide()
                 && arrow.getPierceLevel() > 0
                 && (isTracked(arrow) || arrow.isNoGravity() && arrow.getPierceLevel() == Byte.MAX_VALUE)) {
             event.setCanceled(true);
@@ -132,10 +139,10 @@ public final class AmberEffects {
     public static void input(MovementInputUpdateEvent event) {
         // 在本刻执行普通跳跃之前记录按键边沿，服务端再独立检查装备和空中状态。
         Player player = event.getEntity();
-        boolean key = event.getInput().jumping && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
+        boolean key = event.getInput().keyPresses.jump() && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
         if (key != jumpDown) {
             jumpDown = key;
-            PacketDistributor.sendToServer(new AmberMotion.Jump(key, !player.onGround()));
+            ClientPacketDistributor.sendToServer(new AmberMotion.Jump(key, !player.onGround()));
         }
     }
 
@@ -154,14 +161,15 @@ public final class AmberEffects {
     }
 
     @SubscribeEvent
-    public static void draw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ARROWS.isEmpty() && FLASHES.isEmpty()) return;
+    public static void draw(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        if (ARROWS.isEmpty() && FLASHES.isEmpty()) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var buffers = mc.renderBuffers().bufferSource();
-        Vec3 eye = event.getCamera().getPosition();
-        float delta = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        var fx = new AmberEffects(event, buffers.getBuffer(GLOW));
+        var camera = mc.gameRenderer.getMainCamera();
+        Vec3 eye = camera.position();
+        float delta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var fx = new AmberEffects(event.getPoseStack(), camera, buffers.getBuffer(GLOW));
         for (var t : ARROWS) {
             if (t.arrow.level() != mc.level || t.last.distanceToSqr(eye) > 128 * 128) continue;
             Vec3 head = t.fade == 0 ? t.arrow.getPosition(delta) : t.last;
@@ -239,8 +247,8 @@ public final class AmberEffects {
     }
 
     private void vertex(Vec3 p, int tile, float u, float v, int color, float alpha) {
-        out.addVertex(pose, (float)p.x, (float)p.y, (float)p.z)
+        out.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
                 .setUv((tile * 32 + 0.5F + 31 * u) / 128, (0.5F + 31 * v) / 32)
-                .setColor(HpsVfxGeometry.argb(color, alpha)).setLight(LightTexture.FULL_BRIGHT);
+                .setColor(HpsVfxGeometry.argb(color, alpha)).setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 }

@@ -3,6 +3,7 @@ package com.hp.caveexpansion.entity;
 import com.hp.caveexpansion.StarfruitBlock;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -48,7 +49,7 @@ public final class RanchGoal extends Goal {
 
     static void restoreYard(Mob mob) {
         if (livestock(mob) && (mob instanceof Tuftail || mob instanceof MossAntlerDeer)) {
-            mob.restrictTo(anchor(mob), 5);
+            mob.setHomeTo(anchor(mob), 5);
         }
     }
 
@@ -56,7 +57,7 @@ public final class RanchGoal extends Goal {
         if (!livestock(tuft)) return;
         tuft.getPersistentData().remove(HOME);
         tuft.getPersistentData().remove(ANCHOR);
-        tuft.clearRestriction();
+        tuft.clearHome();
     }
 
     static boolean livestock(Mob mob) {
@@ -64,7 +65,7 @@ public final class RanchGoal extends Goal {
     }
 
     static BlockPos anchor(Mob mob) {
-        return BlockPos.of(mob.getPersistentData().getLong(ANCHOR));
+        return BlockPos.of(mob.getPersistentData().getLongOr(ANCHOR, 0L));
     }
 
     static boolean outsideYard(Mob mob, BlockPos pos) {
@@ -76,10 +77,10 @@ public final class RanchGoal extends Goal {
         return (mob instanceof Tuftail || mob instanceof MossAntlerDeer || mob instanceof ParasolCrab
                 || mob instanceof BoughMonkey || mob instanceof StarMoth || mob instanceof LanternLoach)
                 && keeper.isAlive() && keeper.ranch() != null && livestock(mob)
-                && keeper.ranch().pos.asLong() == mob.getPersistentData().getLong(HOME)
+                && keeper.ranch().pos.asLong() == mob.getPersistentData().getLongOr(HOME, 0L)
                 && keeper.level() == mob.level() && mob.isAlive() && !mob.isNoAi()
                 && !mob.hasCustomName() && !mob.isLeashed() && !mob.isPassenger() && !mob.isVehicle()
-                && !(mob instanceof OwnableEntity owned && owned.getOwnerUUID() != null)
+                && !(mob instanceof OwnableEntity owned && owned.getOwnerReference() != null)
                 && keeper.ranch().pos.closerToCenterThan(mob.position(), 15);
     }
 
@@ -90,7 +91,8 @@ public final class RanchGoal extends Goal {
 
     static boolean receiveGift(Mosskin keeper, BoughMonkey monkey, ItemStack gift) {
         if (!belongs(keeper, monkey) || !keeper.getMainHandItem().isEmpty() || keeper.distanceToSqr(monkey) > 64
-                || !keeper.hasLineOfSight(monkey) || !EventHooks.canEntityGrief(keeper.level(), keeper)) return false;
+                || !keeper.hasLineOfSight(monkey)
+                || !(keeper.level() instanceof ServerLevel server) || !EventHooks.canEntityGrief(server, keeper)) return false;
         carry(keeper, gift);
         return true;
     }
@@ -100,10 +102,10 @@ public final class RanchGoal extends Goal {
         RanchStock ranch = keeper.ranch();
         if (ranch == null || keeper.trading() || keeper.tickCount < nextCheck) return false;
         nextCheck = keeper.tickCount + 50 + keeper.getRandom().nextInt(31);
-        var level = keeper.level();
+        if (!(keeper.level() instanceof ServerLevel level)) return false;
         var barrel = ranch.barrel();
         if (barrel == null || !level.isAreaLoaded(ranch.pos, 15)) return false;
-        long time = level.getDayTime() % 24000;
+        long time = level.getOverworldClockTime() % 24000;
         if (time >= 12000 && keeper.getMainHandItem().isEmpty()) {
             return select(Job.REST, null, ranch.pos, null);
         }
@@ -128,7 +130,7 @@ public final class RanchGoal extends Goal {
                 return select(Job.BOTTLE, target, null, Items.GLASS_BOTTLE);
             } else if (time >= 8000) {
                 if (target instanceof BoughMonkey monkey && ready(target, Job.TRADE, ranch.quota)
-                        && monkey.acceptsFeed() && (barrel.getPersistentData().getInt("CaveRanchFeed") > 0
+                        && monkey.acceptsFeed() && (barrel.getPersistentData().getIntOr("CaveRanchFeed", 0) > 0
                         || stock(barrel, Items.APPLE) > 0)) return select(Job.TRADE, target, null, Items.APPLE);
                 if (target instanceof Tuftail tuft && tuft.readyToSift() && ready(target, Job.GUIDE, 3 * ranch.quota))
                     return select(Job.GUIDE, target, null, LITTER.get());
@@ -158,14 +160,14 @@ public final class RanchGoal extends Goal {
     private boolean ready(Mob mob, Job task, int limit) {
         var data = mob.getPersistentData();
         String key = "CaveRanch" + task.name();
-        return data.getLong(key + "Day") != keeper.level().getDayTime() / 24000 || data.getInt(key) < limit;
+        return data.getLongOr(key + "Day", 0L) != keeper.level().getOverworldClockTime() / 24000 || data.getIntOr(key, 0) < limit;
     }
 
     private void recordWork() {
         var data = (animal == null ? keeper : animal).getPersistentData();
         String key = "CaveRanch" + job.name();
-        long day = keeper.level().getDayTime() / 24000;
-        data.putInt(key, data.getLong(key + "Day") == day ? data.getInt(key) + 1 : 1);
+        long day = keeper.level().getOverworldClockTime() / 24000;
+        data.putInt(key, data.getLongOr(key + "Day", -1L) == day ? data.getIntOr(key, 0) + 1 : 1);
         data.putLong(key + "Day", day);
     }
 
@@ -214,7 +216,7 @@ public final class RanchGoal extends Goal {
         if (action < 14) return;
         keeper.workWith(ItemStack.EMPTY);
         var barrel = keeper.ranch().barrel();
-        if (barrel != null && EventHooks.canEntityGrief(keeper.level(), keeper)
+        if (barrel != null && keeper.level() instanceof ServerLevel server && EventHooks.canEntityGrief(server, keeper)
                 && (job == Job.STORE || RanchStock.room(barrel)) && perform(barrel)) recordWork();
         if (waitUntil == 0) job = null;
     }
@@ -252,7 +254,7 @@ public final class RanchGoal extends Goal {
                 var monkey = (BoughMonkey)animal;
                 if (!monkey.acceptsFeed()) return false;
                 var data = barrel.getPersistentData();
-                int apples = data.getInt("CaveRanchFeed");
+                int apples = data.getIntOr("CaveRanchFeed", 0);
                 if (apples > 0) {
                     data.putInt("CaveRanchFeed", apples - 1);
                     barrel.setChanged();
