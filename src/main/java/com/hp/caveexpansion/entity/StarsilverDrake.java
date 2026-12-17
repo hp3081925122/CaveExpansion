@@ -62,7 +62,8 @@ public final class StarsilverDrake extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, 0.24).add(Attributes.FOLLOW_RANGE, 26)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.75).add(Attributes.ATTACK_KNOCKBACK, 0)
                 .add(Attributes.MAX_HEALTH, StarsilverDrakeConfig.DEFAULT_HEALTH)
-                .add(Attributes.ATTACK_DAMAGE, StarsilverDrakeConfig.DEFAULT_ATTACK);
+                .add(Attributes.ATTACK_DAMAGE, StarsilverDrakeConfig.DEFAULT_ATTACK)
+                .add(Attributes.ARMOR, StarsilverDrakeConfig.DEFAULT_ARMOR);
     }
 
     @Override
@@ -80,6 +81,10 @@ public final class StarsilverDrake extends Monster {
         var attack = getAttribute(Attributes.ATTACK_DAMAGE);
         if (attack.getBaseValue() == StarsilverDrakeConfig.DEFAULT_ATTACK) {
             attack.setBaseValue(StarsilverDrakeConfig.ATTACK.get());
+        }
+        var armor = getAttribute(Attributes.ARMOR);
+        if (armor.getBaseValue() == StarsilverDrakeConfig.DEFAULT_ARMOR) {
+            armor.setBaseValue(StarsilverDrakeConfig.ARMOR.get());
         }
         getPersistentData().putBoolean(CONFIGURED, true);
     }

@@ -1,0 +1,131 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "skin": "caveexpansion:item/rotwood_bulwark",
+    "particle": "#skin"
+  },
+  "display": {
+    "gui": {
+      "rotation": [0, 11, 0],
+      "translation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.47, 0.47, 0.47]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    },
+    "thirdperson_righthand": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 1, 0],
+      "scale": [1.1, 1.1, 1.1]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 1, 0],
+      "scale": [1.1, 1.1, 1.1]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -46, 4],
+      "translation": [0, -0.5, -0.3],
+      "scale": [0.84, 0.84, 0.84]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, -46, 4],
+      "translation": [0, -0.5, -0.3],
+      "scale": [0.84, 0.84, 0.84]
+    }
+  },
+  "elements": [
+    {
+      "name": "顶部甲片",
+      "from": [5, 14, 7],
+      "to": [11, 15.5, 9],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [2, 0.5, 5, 2] },
+        "north": { "texture": "#skin", "uv": [10, 0.5, 13, 2] },
+        "east": { "texture": "#skin", "uv": [7, 0.5, 8, 2] },
+        "west": { "texture": "#skin", "uv": [7, 0.5, 8, 2] },
+        "up": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "上护缘",
+      "from": [3, 12.5, 7],
+      "to": [13, 14, 9],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [1, 2, 6, 3.5] },
+        "north": { "texture": "#skin", "uv": [9, 2, 14, 3.5] },
+        "east": { "texture": "#skin", "uv": [7, 2, 8, 3.5] },
+        "west": { "texture": "#skin", "uv": [7, 2, 8, 3.5] },
+        "up": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "主甲片",
+      "from": [1.5, 5, 7],
+      "to": [14.5, 12.5, 9],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [0.25, 3.5, 6.75, 11] },
+        "north": { "texture": "#skin", "uv": [8.25, 3.5, 14.75, 11] },
+        "east": { "texture": "#skin", "uv": [7, 3.5, 8, 11] },
+        "west": { "texture": "#skin", "uv": [7, 3.5, 8, 11] },
+        "up": { "texture": "#skin", "uv": [7, 0, 8, 1.5] },
+        "down": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "下护缘",
+      "from": [3, 3, 7],
+      "to": [13, 5, 9],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [1, 11, 6, 13] },
+        "north": { "texture": "#skin", "uv": [9, 11, 14, 13] },
+        "east": { "texture": "#skin", "uv": [7, 11, 8, 13] },
+        "west": { "texture": "#skin", "uv": [7, 11, 8, 13] },
+        "down": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "尾甲",
+      "from": [5, 0.5, 7],
+      "to": [11, 3, 9],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [2, 13, 5, 15.5] },
+        "north": { "texture": "#skin", "uv": [10, 13, 13, 15.5] },
+        "east": { "texture": "#skin", "uv": [7, 13, 8, 15.5] },
+        "west": { "texture": "#skin", "uv": [7, 13, 8, 15.5] },
+        "down": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "星银甲芯",
+      "from": [6, 6.5, 9],
+      "to": [10, 10.5, 10],
+      "faces": {
+        "south": { "texture": "#skin", "uv": [2.5, 5.5, 4.5, 9.5] },
+        "east": { "texture": "#skin", "uv": [7, 5.5, 8, 9.5] },
+        "west": { "texture": "#skin", "uv": [7, 5.5, 8, 9.5] },
+        "up": { "texture": "#skin", "uv": [7, 0, 8, 1.5] },
+        "down": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    },
+    {
+      "name": "背握",
+      "from": [7, 5.5, 5.5],
+      "to": [9, 11, 7],
+      "faces": {
+        "north": { "texture": "#skin", "uv": [7, 0, 8, 5.5] },
+        "east": { "texture": "#skin", "uv": [7, 5, 8, 10.5] },
+        "west": { "texture": "#skin", "uv": [7, 5, 8, 10.5] },
+        "up": { "texture": "#skin", "uv": [7, 0, 8, 1.5] },
+        "down": { "texture": "#skin", "uv": [7, 0, 8, 1.5] }
+      }
+    }
+  ]
+}

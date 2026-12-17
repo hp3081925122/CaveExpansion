@@ -1,9 +1,9 @@
 package com.hp.caveexpansion;
 
-import com.mojang.serialization.MapCodec;
 import com.hp.caveexpansion.entity.Tuftail;
+import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -27,13 +29,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.LifeEssenceItem.*;
 
-final class LifeEssenceOre extends BaseEntityBlock {
+public final class LifeEssenceOre extends BaseEntityBlock {
     private static final MapCodec<LifeEssenceOre> CODEC = simpleCodec(LifeEssenceOre::new);
     static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     private static final DeferredHolder<BlockEntityType<?>, BlockEntityType<Core>> CORE =
             ENTITIES.register("life_essence_ore", () -> BlockEntityType.Builder.of(Core::new, LIFE_ORE.get()).build(null));
-    private static final int RADIUS = 5;
-    private static final Direction[] SIDES = Direction.values();
+    private static final int RADIUS = 16;
+    public static final int WARNING_RADIUS = RADIUS + 2;
+    private static final String ROOT = "CaveLifeRoot";
+    private static final BlockPos[] SECTION_OFFSETS = sectionOffsets();
 
     LifeEssenceOre(Properties properties) {
         super(properties);
@@ -48,35 +52,48 @@ final class LifeEssenceOre extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(type, CORE.get(), Core::tick);
     }
 
-    private static boolean exposed(Level level, BlockPos pos) {
-        for (Direction direction : SIDES) {
-            BlockPos neighbor = pos.relative(direction);
-            if (!level.isLoaded(neighbor)) continue;
-            BlockState state = level.getBlockState(neighbor);
-            if (state.isAir() || state.canBeReplaced() && state.getFluidState().isEmpty()) return true;
+    static void bindRoot(WorldGenLevel level, BlockPos pos, BlockPos root) {
+        if (level.getBlockEntity(pos) instanceof Core core) {
+            core.getPersistentData().putLong(ROOT, root.asLong());
+            core.setChanged();
         }
-        return false;
+    }
+
+    private static BlockPos[] sectionOffsets() {
+        int reach = (RADIUS + 15) / 16;
+        var offsets = new ArrayList<BlockPos>();
+        for (var offset : BlockPos.withinManhattan(BlockPos.ZERO, reach, reach, reach)) {
+            offsets.add(offset.immutable());
+        }
+        return offsets.toArray(BlockPos[]::new);
     }
 
     private static final class Core extends BlockEntity {
+        private int sectionCursor;
+
         Core(BlockPos pos, BlockState state) {
             super(CORE.get(), pos, state);
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Core core) {
-            // 按坐标错开矿石检查。封闭或充满的矿石不扫描四周。
+            // 按坐标错开矿石检查，封在根部岩层里也会吸取生机。
             if ((level.getGameTime() + pos.hashCode()) % INTERVAL != 0 || !(level instanceof ServerLevel server)) return;
             float progress = core.components().getOrDefault(VITALITY.get(), 0F);
-            if (progress >= FULL || !exposed(level, pos)) return;
+            if (progress >= FULL) {
+                core.checkFracture(server, progress);
+                return;
+            }
             Vec3 center = Vec3.atCenterOf(pos);
             float total = progress;
-            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(RADIUS + 2))) {
-                if (target instanceof Tuftail pet && pet.distanceToSqr(center) <= 49) pet.senseOre(center);
-                if (target.distanceToSqr(center) > RADIUS * RADIUS) continue;
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(WARNING_RADIUS))) {
+                double distance = target.distanceToSqr(center);
+                if (target instanceof Tuftail pet && distance <= WARNING_RADIUS * WARNING_RADIUS) pet.senseOre(center);
+                if (distance > RADIUS * RADIUS) continue;
                 total = drain(target, total);
                 if (total >= FULL) break;
             }
-            if (total < FULL && witherLog(level, pos)) total = Math.min(FULL, total + 1);
+            if (total < FULL && core.witherLog(server, pos)) total = Math.min(FULL, total + 1);
+            core.checkFracture(server, total);
             if (total <= progress || core.isRemoved()) return;
             // 方块实体保存组件，采矿掉落表只把生机进度复制给精华。
             core.setComponents(DataComponentMap.builder().addAll(core.components()).set(VITALITY.get(), total).build());
@@ -84,18 +101,76 @@ final class LifeEssenceOre extends BaseEntityBlock {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y, center.z, 4, 0.42, 0.42, 0.42, 0);
         }
 
-        private static boolean witherLog(Level level, BlockPos pos) {
-            for (BlockPos wood : BlockPos.withinManhattan(pos, RADIUS, RADIUS, RADIUS)) {
-                if (wood.distSqr(pos) > RADIUS * RADIUS || !level.isLoaded(wood)) continue;
-                BlockState log = level.getBlockState(wood);
-                if (log.is(DECAYED.get()) || log.hasBlockEntity() || !log.is(BlockTags.LOGS)) continue;
-                BlockState dead = DECAYED.get().defaultBlockState();
-                if (log.hasProperty(RotatedPillarBlock.AXIS)) {
-                    dead = dead.setValue(RotatedPillarBlock.AXIS, log.getValue(RotatedPillarBlock.AXIS));
-                }
-                if (level.setBlock(wood.immutable(), dead, Block.UPDATE_ALL)) return true;
+        private void checkFracture(ServerLevel level, float total) {
+            if (total < 25 || !getPersistentData().contains(ROOT)) return;
+            BlockPos root = BlockPos.of(getPersistentData().getLong(ROOT));
+            if (!level.isAreaLoaded(root, 16)) return;
+            // 每棵树只判定一次，即使重载区块或继续吸收也不重抽。
+            getPersistentData().remove(ROOT);
+            setChanged();
+            if (level.random.nextInt(4) == 0) FallingCrown.breakTree(level, root);
+        }
+
+        private boolean witherLog(ServerLevel level, BlockPos pos) {
+            // 先腐化矿石正下方的根须，即使它恰好跨过区段边界。
+            BlockPos root = pos.below();
+            if (level.isLoaded(root) && liveLog(level.getBlockState(root))) return decay(level, root);
+            // 仅查询已加载区块。无原木的区段由调色板排除，每个周期至多细查一个区段。
+            for (int i = 0; i < SECTION_OFFSETS.length; i++) {
+                BlockPos offset = SECTION_OFFSETS[sectionCursor];
+                sectionCursor = (sectionCursor + 1) % SECTION_OFFSETS.length;
+                int sx = (pos.getX() >> 4) + offset.getX();
+                int sy = (pos.getY() >> 4) + offset.getY();
+                int sz = (pos.getZ() >> 4) + offset.getZ();
+                if (sy < level.getMinSection() || sy >= level.getMaxSection()) continue;
+                int dx = (sx << 4) - pos.getX(), dy = (sy << 4) - pos.getY(), dz = (sz << 4) - pos.getZ();
+                if (gapSquared(dx) + gapSquared(dy) + gapSquared(dz) > RADIUS * RADIUS) continue;
+                var chunk = level.getChunkSource().getChunkNow(sx, sz);
+                if (chunk == null) continue;
+                var section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
+                if (section.hasOnlyAir() || !section.maybeHas(Core::liveLog)) continue;
+                BlockPos wood = nearestLog(section, pos, dx, dy, dz);
+                return wood != null && decay(level, wood);
             }
             return false;
+        }
+
+        private static int gapSquared(int start) {
+            int gap = Math.max(0, Math.max(start, -start - 15));
+            return gap * gap;
+        }
+
+        private static boolean liveLog(BlockState state) {
+            return !state.isAir() && !state.is(DECAYED.get()) && !state.hasBlockEntity() && state.is(BlockTags.LOGS);
+        }
+
+        private static BlockPos nearestLog(LevelChunkSection section, BlockPos pos, int dx, int dy, int dz) {
+            int best = RADIUS * RADIUS + 1;
+            BlockPos wood = null;
+            for (int y = 0; y < 16; y++) {
+                int yy = (dy + y) * (dy + y);
+                if (yy >= best) continue;
+                for (int z = 0; z < 16; z++) {
+                    int yz = yy + (dz + z) * (dz + z);
+                    if (yz >= best) continue;
+                    for (int x = 0; x < 16; x++) {
+                        int distance = yz + (dx + x) * (dx + x);
+                        if (distance >= best || !liveLog(section.getBlockState(x, y, z))) continue;
+                        best = distance;
+                        wood = pos.offset(dx + x, dy + y, dz + z);
+                    }
+                }
+            }
+            return wood;
+        }
+
+        private static boolean decay(ServerLevel level, BlockPos wood) {
+            BlockState log = level.getBlockState(wood);
+            BlockState dead = DECAYED.get().defaultBlockState();
+            if (log.hasProperty(RotatedPillarBlock.AXIS)) {
+                dead = dead.setValue(RotatedPillarBlock.AXIS, log.getValue(RotatedPillarBlock.AXIS));
+            }
+            return level.setBlock(wood, dead, Block.UPDATE_ALL);
         }
     }
 }

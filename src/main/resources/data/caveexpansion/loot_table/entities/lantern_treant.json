@@ -56,6 +56,25 @@
         ]
       }],
       "entries": [{ "type": "minecraft:item", "name": "caveexpansion:treant_heart" }]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:killed_by_player" },
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": { "nbt": "{TreantVital:1b}" }
+        }
+      ],
+      "entries": [{
+        "type": "minecraft:item",
+        "name": "caveexpansion:life_essence",
+        "functions": [{
+          "function": "minecraft:set_components",
+          "components": { "caveexpansion:vitality": 100.0 }
+        }]
+      }]
     }
   ]
 }

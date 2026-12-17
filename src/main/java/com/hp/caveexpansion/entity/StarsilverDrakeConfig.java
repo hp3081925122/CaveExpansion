@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class StarsilverDrakeConfig {
     static final double DEFAULT_HEALTH = 240.0;
     static final double DEFAULT_ATTACK = 9.0;
+    static final double DEFAULT_ARMOR = 12.0;
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     static final ModConfigSpec.BooleanValue PALACE = BUILDER.comment("是否在新生成的星银古殿中庭放置沉睡的星银地龙。")
@@ -15,6 +16,8 @@ public final class StarsilverDrakeConfig {
             .defineInRange("maxHealth", DEFAULT_HEALTH, 1.0, 1024.0);
     static final ModConfigSpec.DoubleValue ATTACK = BUILDER.comment("星银地龙首次加入世界时的基础攻击力。")
             .defineInRange("attackDamage", DEFAULT_ATTACK, 0.0, 256.0);
+    static final ModConfigSpec.DoubleValue ARMOR = BUILDER.comment("星银地龙首次加入世界时的护甲值。")
+            .defineInRange("armor", DEFAULT_ARMOR, 0.0, 30.0);
     static final ModConfigSpec.DoubleValue BITE = BUILDER.comment("裂颚伤害倍率。")
             .defineInRange("biteMultiplier", 1.0, 0.0, 10.0);
     static final ModConfigSpec.DoubleValue SWEEP = BUILDER.comment("环尾斩伤害倍率。")

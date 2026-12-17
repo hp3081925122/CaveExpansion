@@ -435,29 +435,16 @@ public final class ForestCavern {
         int x = tree.x(), z = tree.z(), base = tree.base();
         long h = tree.shape();
         double phase = tree.phase();
-        int radius = 2 + (int)(h >> 20 & 1);
+        int radius = tree.radius();
         boolean rooted = tree.rooted();
         boolean fallen = (h >>> 56 & 7) == 7;
         boolean alongX = h < 0;
         BlockState sideways = log.setValue(RotatedPillarBlock.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
-        if (rooted) radius = 3;
         // 每棵树固定选一条根须，在根尖与岩顶接合处形成矿脉。相邻区块使用同一树心和角度。
         double veinAngle = (Math.floorMod(h >>> 44, 5) * Math.PI * 2 - phase) / 5;
         int veinX = (int)Math.round((radius + 7.0) * Math.cos(veinAngle));
         int veinZ = (int)Math.round((radius + 7.0) * Math.sin(veinAngle));
-        for (int i = 0; i < 7; i++) {
-            double angle = phase + i * Math.PI * 2 / 7;
-            double dx = Math.cos(angle), dz = Math.sin(angle);
-            int length = 6 + (int)(h >> (21 + i*2) & 3);
-            int tip = tree.tip(i);
-            for (int j = 0; j <= length; j++) {
-                int bx = x + (int)Math.round(dx*j), bz = z + (int)Math.round(dz*j);
-                int by = tip + (length-j);
-                blob(bx,by,bz,j < 4 ? 2 : 1,2,false);
-                if (j == length) blob(bx,tip,bz,4 + i%3,3 + i%2,true);
-            }
-        }
-        blob(x,base-2,z,6,4,true);
+        tree.crown(this::blob);
         for (int i = 0; i < 256; i++) {
             if (roof[i] <= floor[i]) continue;
             int bx = x0 + (i & 15), bz = z0 + (i >> 4);
@@ -530,11 +517,9 @@ public final class ForestCavern {
                 int i = (bz-z0)*16 + bx-x0;
                 // 建筑或洞壁截断树冠中心面时，不保留孤立的上下尖角。
                 if (foliage && (floor[i] >= y || roof[i] <= y)) continue;
-                double dist = ((bx-x)*(bx-x)+(bz-z)*(bz-z))/(double)(r*r);
-                if (foliage) dist += (terrain.hash(bx,bz) & 7) * 0.026;
-                if (dist > 1) continue;
                 // 木质分枝在穿过阶道的地方也要有连续厚度。
-                int dy = Math.max(foliage ? 0 : 1, (int)(height*Math.sqrt(1-dist)));
+                int dy = terrain.thickness(bx-x, bz-z, bx, bz, r, height, foliage);
+                if (dy < 0) continue;
                 for (int by = Math.max(floor[i]+1,y-dy); by <= Math.min(roof[i]-1,y+dy); by++) {
                     if (!foliage || chunk.getBlockState(pos.set(bx,by,bz)).isAir()) {
                         put(bx,by,bz,foliage ? leaves : log);

@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -29,7 +30,7 @@ public final class RotwoodMandibleClient implements IClientItemExtensions {
 
     @SubscribeEvent
     public static void register(RegisterClientExtensionsEvent event) {
-        event.registerItem(new RotwoodMandibleClient(), ForestMobs.ROTWOOD_MANDIBLE.get());
+        event.registerItem(new RotwoodMandibleClient(), ForestMobs.ROTWOOD_MANDIBLE.get(), AetherAmber.MANDIBLE.get());
     }
 
     @SubscribeEvent
@@ -49,10 +50,10 @@ public final class RotwoodMandibleClient implements IClientItemExtensions {
             wasPrimed = used >= RotwoodMandibleItem.WINDUP;
             cleaveTicks = cancelTicks = 0;
         } else if (wasCharging) {
-            if (wasPrimed && player.onGround() && player.swinging && player.swingingArm == InteractionHand.MAIN_HAND) {
+            if (wasPrimed && player.swinging && player.swingingArm == InteractionHand.MAIN_HAND) {
                 cleaveTicks = CLEAVE_TICKS;
                 cancelTicks = 0;
-                HpsCameraShake.shake(0.28F, 6);
+                HpsCameraShake.shake(player.getMainHandItem().is(AetherAmber.MANDIBLE.get()) ? 0.14F : 0.28F, 6);
             } else if (releasedCharge > 0.05F) {
                 cancelTicks = CANCEL_TICKS;
                 cleaveTicks = 0;
@@ -95,6 +96,20 @@ public final class RotwoodMandibleClient implements IClientItemExtensions {
         }
 
         if (cleaveTicks > 0) {
+            if (stack.is(AetherAmber.MANDIBLE.get())) {
+                // 过肩前掷，手腕向内翻转后回收，投掷时不沿用砸地的停顿。
+                float t = CLEAVE_TICKS - cleaveTicks + partial;
+                float reach = 1 - Mth.clamp(t / 2.5F, 0, 1);
+                float back = Mth.clamp((t - 2.5F) / (CLEAVE_TICKS - 2.5F), 0, 1);
+                float raised = reach * reach;
+                float follow = 1 - raised - back * back * (3 - 2 * back);
+                pose.translate(side * 0.56F, -0.52F, -0.72F);
+                applyRaisedPose(pose, side, raised, 0, 0);
+                pose.translate(-side * 0.17F * follow, -0.09F * follow, -0.48F * follow);
+                pose.rotateAround(Axis.XP.rotationDegrees(-53 * follow), 0, -0.22F, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(side * 33 * follow));
+                return true;
+            }
             // 松手释放裂木穿根时，直接从高举过肩位垂直重劈向地面并短暂压实顿帧，再沉稳回正。
             pose.translate(side * 0.56F, -0.52F, -0.72F);
             float t = CLEAVE_TICKS - cleaveTicks + partial;

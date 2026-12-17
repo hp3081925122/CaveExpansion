@@ -64,6 +64,19 @@ final class ForestTerrain {
         return hash(x, z, 0);
     }
 
+    @FunctionalInterface
+    interface TreePart {
+        void add(int x, int y, int z, int radius, int height, boolean leaves);
+    }
+
+    // 雕刻和断树共用原始树形，避免沿连在一起的树叶搜到邻树。
+    int thickness(int dx, int dz, int x, int z, int radius, int height, boolean leaves) {
+        double dist = (dx * dx + dz * dz) / (double) (radius * radius);
+        if (leaves) dist += (hash(x, z) & 7) * 0.026;
+        if (dist > 1) return -1;
+        return Math.max(leaves ? 0 : 1, (int) (height * Math.sqrt(1 - dist)));
+    }
+
     // 树冠建筑和洞室共用树心，不能让两处独立抽取树木的位置或高度。
     record Tree(int x, int z, long shape) {
         int base() { return (int)(shape >> 8 & 15) - 10; }
@@ -71,6 +84,22 @@ final class ForestTerrain {
         double phase() { return (shape >> 12 & 255) * Math.PI / 128; }
         int tip(int branch) { return base() + (int)(shape >> (35 + branch * 3) & 7); }
         int leafTop(int branch) { return tip(branch) + 3 + branch % 2; }
+        int radius() { return rooted() ? 3 : 2 + (int) (shape >> 20 & 1); }
+
+        void crown(TreePart part) {
+            for (int i = 0; i < 7; i++) {
+                double angle = phase() + i * Math.PI * 2 / 7;
+                double dx = Math.cos(angle), dz = Math.sin(angle);
+                int length = 6 + (int) (shape >> (21 + i * 2) & 3);
+                int tip = tip(i);
+                for (int j = 0; j <= length; j++) {
+                    int bx = x + (int) Math.round(dx * j), bz = z + (int) Math.round(dz * j);
+                    part.add(bx, tip + length - j, bz, j < 4 ? 2 : 1, 2, false);
+                    if (j == length) part.add(bx, tip, bz, 4 + i % 3, 3 + i % 2, true);
+                }
+            }
+            part.add(x, base() - 2, z, 6, 4, true);
+        }
     }
 
     Tree tree(int gx, int gz) {

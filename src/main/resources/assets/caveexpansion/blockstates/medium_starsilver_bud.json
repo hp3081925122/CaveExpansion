@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "caveexpansion:block/medium_starsilver_bud"
+    },
+    "facing=down": {
+      "model": "caveexpansion:block/medium_starsilver_bud",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "caveexpansion:block/medium_starsilver_bud",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "caveexpansion:block/medium_starsilver_bud",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "caveexpansion:block/medium_starsilver_bud",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "caveexpansion:block/medium_starsilver_bud",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

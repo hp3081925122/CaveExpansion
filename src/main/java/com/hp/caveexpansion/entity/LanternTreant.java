@@ -46,6 +46,7 @@ public final class LanternTreant extends Monster {
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(LanternTreant.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> AIM = SynchedEntityData.defineId(LanternTreant.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(LanternTreant.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> VITAL = SynchedEntityData.defineId(LanternTreant.class, EntityDataSerializers.BOOLEAN);
     private boolean configured, rooted, interrupted, hooked;
     private int nextHook, nextAction;
 
@@ -65,11 +66,17 @@ public final class LanternTreant extends Monster {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (level().isClientSide || configured) return;
+        // 仅在初次加入世界时按配置判定生机变体并应用一次基础属性，避免重载覆盖外部修改。
+        if (!vital() && random.nextDouble() < TreantConfig.VITAL_CHANCE.get()) {
+            entityData.set(VITAL, true);
+        }
         float fraction = getHealth() / getMaxHealth();
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(TreantConfig.HEALTH.get());
+        double maxHealth = TreantConfig.HEALTH.get() * (vital() ? TreantConfig.VITAL_HEALTH_MULTIPLIER.get() : 1.0);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHealth);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(TreantConfig.ATTACK.get());
         getAttribute(Attributes.ARMOR).setBaseValue(TreantConfig.ARMOR.get());
         setHealth(fraction * getMaxHealth());
+        if (vital()) xpReward = 25;
         configured = true;
     }
 
@@ -94,6 +101,7 @@ public final class LanternTreant extends Monster {
         if (hasRestriction()) tag.putLong("CourtyardPost", getRestrictCenter().asLong());
         if (action() == DORMANT) tag.putBoolean("CourtyardDormant", true);
         tag.putBoolean("TreantConfigured", configured);
+        tag.putBoolean("TreantVital", vital());
         tag.putBoolean("TreantRooted", rooted);
         tag.putBoolean("TreantInterrupted", interrupted);
         tag.putInt("VineDelay", Math.max(0, nextHook - tickCount));
@@ -103,6 +111,10 @@ public final class LanternTreant extends Monster {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         configured = tag.getBoolean("TreantConfigured");
+        if (tag.getBoolean("TreantVital")) {
+            entityData.set(VITAL, true);
+            xpReward = 25;
+        }
         if (tag.contains("CourtyardPost")) restrictTo(BlockPos.of(tag.getLong("CourtyardPost")), 13);
         if (tag.getBoolean("CourtyardDormant")) begin(DORMANT);
         rooted = tag.getBoolean("TreantRooted");
@@ -156,10 +168,12 @@ public final class LanternTreant extends Monster {
         data.define(START, 0L);
         data.define(AIM, 0F);
         data.define(LENGTH, 0F);
+        data.define(VITAL, false);
     }
 
     public byte action() { return entityData.get(ACTION); }
     public float aim() { return entityData.get(AIM); }
+    public boolean vital() { return entityData.get(VITAL); }
 
     public float elapsed(float partial) {
         return Math.max(0, level().getGameTime() - entityData.get(START)) + partial;

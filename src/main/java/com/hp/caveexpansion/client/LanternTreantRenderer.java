@@ -23,6 +23,11 @@ final class LanternTreantRenderer extends MobRenderer<LanternTreant, LanternTrea
     }
 
     @Override
+    protected void scale(LanternTreant treant, PoseStack pose, float partial) {
+        if (treant.vital()) pose.scale(1.12F, 1.12F, 1.12F);
+    }
+
+    @Override
     protected void setupRotations(LanternTreant treant, PoseStack pose, float age, float yaw, float partial, float scale) {
         super.setupRotations(treant, pose, age, treant.action() == LanternTreant.IDLE ? yaw : treant.aim(), partial, scale);
     }

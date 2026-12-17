@@ -43,6 +43,5 @@ public final class EchoDetectorItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.caveexpansion.echo_detector.range", RANGE, DURATION / 20).withStyle(ChatFormatting.AQUA));
-        lines.add(Component.translatable("item.caveexpansion.echo_detector.delay", COOLDOWN / 20).withStyle(ChatFormatting.GRAY));
     }
 }

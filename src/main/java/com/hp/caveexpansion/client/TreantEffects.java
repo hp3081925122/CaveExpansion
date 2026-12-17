@@ -88,10 +88,12 @@ public final class TreantEffects {
             if (treant.level() != mc.level || !treant.isAlive() || treant.isInvisible()
                     || treant.distanceToSqr(eye) > 42 * 42) continue;
             byte action = treant.action();
-            if (action == IDLE || action == DORMANT) continue;
+            boolean vital = treant.vital();
+            if (!vital && (action == IDLE || action == DORMANT)) continue;
 
             float t = treant.elapsed(partial);
-            float yaw = action == WAKING ? Mth.rotLerp(partial, treant.yBodyRotO, treant.yBodyRot) : treant.aim();
+            float yaw = action == IDLE || action == DORMANT || action == WAKING
+                    ? Mth.rotLerp(partial, treant.yBodyRotO, treant.yBodyRot) : treant.aim();
             Vec3 dir = Vec3.directionFromRotation(0, yaw);
             Vec3 worldPos = treant.getPosition(partial);
             long castStamp = treant.level().getGameTime() - (long) treant.elapsed(0);
@@ -106,6 +108,7 @@ public final class TreantEffects {
 
             var fx = new TreantEffects(matrix, buffers.getBuffer(GROVE_FX),
                     worldPos.subtract(eye).add(0, 0.05, 0), dir);
+            if (vital) fx.vitalAura(treant.tickCount + partial, action == DORMANT);
             switch (action) {
                 case WAKING -> fx.waking(t);
                 case SLAM -> fx.slam(t);
@@ -124,19 +127,57 @@ public final class TreantEffects {
     }
 
     private void vertex(Tile tile, Vec3 at, float u, float v, float alpha) {
+        vertex(tile, at, u, v, 255, 255, 255, alpha);
+    }
+
+    private void vertex(Tile tile, Vec3 at, float u, float v, int r, int g, int b, float alpha) {
         out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
                 .setUv((tile.x + 0.5F + u * (tile.w - 1)) / 128.0F, (tile.y + 0.5F + v * (tile.h - 1)) / 128.0F)
-                .setColor(255, 255, 255, (int) (unit(alpha) * 255))
+                .setColor(r, g, b, (int) (unit(alpha) * 255))
                 .setLight(LightTexture.FULL_BRIGHT);
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 halfAcross, Vec3 halfUp, float alpha) {
+        quad(tile, center, halfAcross, halfUp, 255, 255, 255, alpha);
+    }
+
+    private void quad(Tile tile, Vec3 center, Vec3 halfAcross, Vec3 halfUp, int r, int g, int b, float alpha) {
         if (alpha < 0.05F) return;
         Vec3 leftEdge = center.subtract(halfAcross), rightEdge = center.add(halfAcross);
-        vertex(tile, leftEdge.add(halfUp), 0, 0, alpha);
-        vertex(tile, rightEdge.add(halfUp), 1, 0, alpha);
-        vertex(tile, rightEdge.subtract(halfUp), 1, 1, alpha);
-        vertex(tile, leftEdge.subtract(halfUp), 0, 1, alpha);
+        vertex(tile, leftEdge.add(halfUp), 0, 0, r, g, b, alpha);
+        vertex(tile, rightEdge.add(halfUp), 1, 0, r, g, b, alpha);
+        vertex(tile, rightEdge.subtract(halfUp), 1, 1, r, g, b, alpha);
+        vertex(tile, leftEdge.subtract(halfUp), 0, 1, r, g, b, alpha);
+    }
+
+    // 生机变体周身持续流转翠金生命光晕与缓升灵点，便于洞穴内一眼辨识。
+    private void vitalAura(float age, boolean dormant) {
+        float dim = dormant ? 0.52F : 1.0F;
+        float pulse = 0.5F + 0.5F * Mth.sin(age * 0.085F);
+        if (!dormant) {
+            Vec3 ax = right.scale(Mth.cos(age * 0.018F)).add(front.scale(Mth.sin(age * 0.018F))).scale(1.55F + 0.12F * pulse);
+            Vec3 az = front.scale(Mth.cos(age * 0.018F)).subtract(right.scale(Mth.sin(age * 0.018F))).scale(1.55F + 0.12F * pulse);
+            quad(ROOT_SIGIL, origin, ax, az, 130, 255, 165, 0.34F + 0.12F * pulse);
+        }
+        Vec3 chest = origin.add(0, 1.48, 0).add(front.scale(0.58));
+        float flare = (0.30F + 0.10F * pulse) * dim;
+        quad(HEART_FLARE, chest, right.scale(flare), new Vec3(0, flare, 0), 150, 255, 175, (0.58F + 0.22F * pulse) * dim);
+
+        int count = dormant ? 4 : 6;
+        for (int i = 0; i < count; i++) {
+            float p = ((age * 0.018F) + i / (float) count) % 1.0F;
+            float ang = i * (Mth.TWO_PI / count) + age * 0.032F;
+            double radius = 1.05 + 0.28 * Mth.sin(p * Mth.PI);
+            Vec3 pos = origin.add(right.scale(Mth.cos(ang) * radius))
+                    .add(front.scale(Mth.sin(ang) * radius))
+                    .add(0, 0.35 + p * 2.55, 0);
+            Tile sprite = i % 3 == 0 ? LANTERN_MOTE : (i % 3 == 1 ? GLOAM_LEAF : AMBER_SPARK);
+            float s = (0.16F + 0.05F * (i % 2)) * Mth.sin(p * Mth.PI);
+            int r = (i & 1) == 0 ? 130 : 238;
+            int g = 255;
+            int b = (i & 1) == 0 ? 160 : 155;
+            quad(sprite, pos, right.scale(s), new Vec3(0, s, 0), r, g, b, 0.85F * dim * Mth.sin(p * Mth.PI));
+        }
     }
 
     private void groundDisc(Vec3 center, float radius, float spinRad, float alpha) {

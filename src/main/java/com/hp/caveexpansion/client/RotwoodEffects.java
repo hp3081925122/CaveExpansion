@@ -1,11 +1,15 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.AmberMotion;
+import com.hp.caveexpansion.entity.AetherAxe;
 import com.hp.caveexpansion.entity.RotwoodBeetle;
 import com.hp.caveexpansion.entity.RotwoodPulse;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -15,10 +19,12 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -31,17 +37,31 @@ import static com.hp.caveexpansion.entity.RotwoodBeetle.*;
 public final class RotwoodEffects {
     private static final Set<RotwoodBeetle> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<RotwoodPulse> PULSES = Collections.newSetFromMap(new WeakHashMap<>());
-    private static final ResourceLocation ATLAS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/rotwood_beetle.png");
-    private static final RenderType WOOD = RenderType.create("rotwood_bark", DefaultVertexFormat.PARTICLE,
+    private static final Set<AetherAxe> AXES = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final List<Impact> IMPACTS = new ArrayList<>();
+    private static final Vec3 FORWARD = new Vec3(0, 0, 1);
+    private record Impact(Level level, Vec3 point, long start, boolean bite) {}
+    private static final RenderType WOOD = material("rotwood_bark", "rotwood_beetle");
+    private static final RenderType AMBER = material("aether_axe", "aether_mandible");
+
+    private static RenderType material(String name, String texture) {
+        var atlas = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/effect/" + texture + ".png");
+        return RenderType.create(name, DefaultVertexFormat.PARTICLE,
             VertexFormat.Mode.QUADS, 65536, RenderType.CompositeState.builder()
                     .setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getParticleShader))
-                    .setTextureState(new RenderStateShard.TextureStateShard(ATLAS, false, false))
+                    .setTextureState(new RenderStateShard.TextureStateShard(atlas, false, false))
                     .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
                     .setCullState(RenderStateShard.NO_CULL).setLightmapState(RenderStateShard.LIGHTMAP)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE).setOutputState(RenderStateShard.PARTICLES_TARGET)
                     .createCompositeState(false));
+    }
 
-    private record Tile(int x, int y, int w, int h) {}
+    private record Tile(int x, int y, int w, int h, int width, int height) {
+        Tile(int x, int y, int w, int h) { this(x, y, w, h, 128, 128); }
+    }
+    private static final Tile EDGE = new Tile(0, 0, 64, 16, 64, 32),
+            SHARD = new Tile(0, 16, 16, 16, 64, 32), FLASH = new Tile(16, 16, 32, 16, 64, 32),
+            SPARK = new Tile(48, 16, 16, 16, 64, 32);
     private static final Tile STUMP = new Tile(80, 0, 48, 48), THORN = new Tile(0, 0, 48, 80),
             TUSK = new Tile(48, 0, 32, 80), TRACK = new Tile(80, 48, 48, 32),
             SAW = new Tile(0, 80, 96, 32), LEAF = new Tile(96, 80, 32, 32),
@@ -62,17 +82,32 @@ public final class RotwoodEffects {
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide && event.getEntity() instanceof RotwoodBeetle beetle) ACTIVE.add(beetle);
         if (event.getLevel().isClientSide && event.getEntity() instanceof RotwoodPulse pulse) PULSES.add(pulse);
+        if (event.getLevel().isClientSide && event.getEntity() instanceof AetherAxe axe) AXES.add(axe);
     }
 
     @SubscribeEvent
     public static void left(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide && event.getEntity() instanceof RotwoodBeetle beetle) ACTIVE.remove(beetle);
         if (event.getLevel().isClientSide && event.getEntity() instanceof RotwoodPulse pulse) PULSES.remove(pulse);
+        if (event.getLevel().isClientSide && event.getEntity() instanceof AetherAxe axe) AXES.remove(axe);
+    }
+
+    public static void impact(Level level, AmberMotion.AxeImpact hit) {
+        if (IMPACTS.size() >= 64) IMPACTS.remove(0);
+        IMPACTS.add(new Impact(level, new Vec3(hit.x(), hit.y(), hit.z()), level.getGameTime(), hit.bite()));
+    }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        if (IMPACTS.isEmpty()) return;
+        var level = Minecraft.getInstance().level;
+        IMPACTS.removeIf(hit -> hit.level != level || level.getGameTime() - hit.start >= 14);
     }
 
     @SubscribeEvent
     public static void draw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty() && PULSES.isEmpty()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES
+                || ACTIVE.isEmpty() && PULSES.isEmpty() && AXES.isEmpty() && IMPACTS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -104,7 +139,40 @@ public final class RotwoodEffects {
             if (pulse.roots() == 0) fx.spin(WHIRL + elapsed);
             else fx.roots(SPLIT + elapsed, pulse.roots());
         }
+        if (IMPACTS.isEmpty() && AXES.isEmpty()) {
+            buffers.endBatch(WOOD);
+            return;
+        }
+        var poseStack = event.getPoseStack();
+        Vec3 right = new Vec3(event.getCamera().getLeftVector()).scale(-1);
+        Vec3 up = new Vec3(event.getCamera().getUpVector());
+        for (var hit : IMPACTS) {
+            if (hit.level != mc.level || hit.point.distanceToSqr(eye) > 64 * 64) continue;
+            float age = hit.level.getGameTime() - hit.start + partial;
+            var fx = new RotwoodEffects(poseStack.last().pose(), buffers.getBuffer(WOOD),
+                    hit.point.subtract(eye), FORWARD);
+            if (hit.bite) fx.snap(age, right, up);
+            fx.woodChips(fx.origin, hit.bite ? age - 2 : age, hit.bite ? 0.78F : 0.36F);
+        }
         buffers.endBatch(WOOD);
+        for (var axe : AXES) {
+            if (axe.level() != mc.level || axe.isRemoved() || axe.distanceToSqr(eye) > 64 * 64) continue;
+            Vec3 at = axe.getPosition(partial).subtract(eye);
+            poseStack.pushPose();
+            poseStack.translate(at.x, at.y, at.z);
+            AetherAxeRenderer.orient(poseStack, axe, partial);
+            var fx = new RotwoodEffects(poseStack.last().pose(), buffers.getBuffer(AMBER), Vec3.ZERO, FORWARD);
+            fx.bladeArc(0.52F);
+            fx.bladeArc(Mth.PI - 0.52F);
+            poseStack.popPose();
+        }
+        for (var hit : IMPACTS) {
+            if (hit.level != mc.level || hit.point.distanceToSqr(eye) > 64 * 64) continue;
+            var fx = new RotwoodEffects(poseStack.last().pose(), buffers.getBuffer(AMBER),
+                    hit.point.subtract(eye), FORWARD);
+            fx.splinters(hit.level.getGameTime() - hit.start + partial, right, up, hit.bite);
+        }
+        buffers.endBatch(AMBER);
     }
 
     private static float unit(float x) {
@@ -113,7 +181,7 @@ public final class RotwoodEffects {
 
     private void vertex(Tile tile, Vec3 at, float u, float v, float alpha) {
         out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z)
-                .setUv((tile.x + 0.5F + u * (tile.w - 1)) / 128, (tile.y + 0.5F + v * (tile.h - 1)) / 128)
+                .setUv((tile.x + 0.5F + u * (tile.w - 1)) / tile.width, (tile.y + 0.5F + v * (tile.h - 1)) / tile.height)
                 .setColor(255, 255, 255, (int) (unit(alpha) * 255)).setLight(LightTexture.FULL_BRIGHT);
     }
 
@@ -130,12 +198,69 @@ public final class RotwoodEffects {
         return new Vec3(dir.z, 0, -dir.x);
     }
 
+    // 斧头在局部平面顺时针旋转，两道锯齿纹沿各自刃口反向收尖。
+    private void bladeArc(float start) {
+        Vec3 edge = null, inner = null;
+        for (int i = 0; i <= 12; i++) {
+            float f = i / 12F;
+            float angle = start + 1.82F * f;
+            Vec3 radial = new Vec3(Mth.cos(angle), Mth.sin(angle), 0);
+            Vec3 outer = radial.scale(0.60 - 0.05 * f).add(0, 0, -0.012);
+            Vec3 next = radial.scale(0.39 + 0.145 * f).add(0, 0, -0.012);
+            if (i > 0) {
+                float prev = (i - 1) / 12F;
+                vertex(EDGE, edge, prev, 0, 1 - prev);
+                vertex(EDGE, outer, f, 0, 1 - f);
+                vertex(EDGE, next, f, 1, 1 - f);
+                vertex(EDGE, inner, prev, 1, 1 - prev);
+            }
+            edge = outer;
+            inner = next;
+        }
+    }
+
+    private void snap(float age, Vec3 right, Vec3 up) {
+        if (age >= 7) return;
+        float close = unit(age / 2.5F);
+        float gap = 0.18F + 0.64F * (1 - close) * (1 - close);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 at = origin.add(right.scale(s * gap));
+            Vec3 blade = up.scale(0.83 + 0.16 * close).add(right.scale(-s * 0.22 * close));
+            quad(TUSK, at, right.scale(-0.40 * s), blade, unit((7 - age) / 4));
+        }
+    }
+
+    private void splinters(float age, Vec3 right, Vec3 up, boolean bite) {
+        double size = bite ? 1 : 0.42;
+        // 先收颚再迸出晶屑，撞墙时只保留短促的碎晶和木屑。
+        float delay = bite ? 2 : 0;
+        if (age < delay + 4) {
+            float flash = unit(1 - (age - delay) / 4) * (bite ? unit((age - 0.5F) / 1.5F) : 1);
+            quad(FLASH, origin, right.scale(1.07 * size * flash), up.scale(0.53 * size * flash), flash);
+        }
+        if (age < delay || age >= delay + 10) return;
+        float f = (age - delay) / 10;
+        for (int i = 0; i < (bite ? 7 : 3); i++) {
+            float angle = 2.4F * i + 0.33F;
+            Vec3 dir = right.scale(Mth.cos(angle)).add(up.scale(Mth.sin(angle)));
+            Vec3 tangent = up.scale(Mth.cos(angle)).subtract(right.scale(Mth.sin(angle)));
+            Vec3 at = origin.add(dir.scale(size * (0.24 + (1.45 + 0.24 * (i % 3)) * f * (2 - f))))
+                    .add(0, -0.48 * f * f, 0);
+            quad(i % 2 == 0 ? SHARD : SPARK, at, tangent.scale(size * 0.13), dir.scale(size * 0.23), 1 - f * f);
+        }
+    }
+
     private void disc(Vec3 center, float radius, float alpha) {
         quad(STUMP, center, across.scale(radius), front.scale(radius), alpha);
     }
 
-    // 碎木沿抛物线飞散，叶片翻面后飘落，不创建额外实体。
     private void burst(Vec3 at, float age, float size) {
+        woodChips(at, age, size);
+        if (age >= 0 && age < 5) quad(GLINT, at.add(0, 0.53, 0), across.scale(size * 1.35), new Vec3(0, size, 0), 1 - age / 5);
+    }
+
+    // 碎木沿抛物线飞散，叶片翻面后飘落，不创建额外实体。
+    private void woodChips(Vec3 at, float age, float size) {
         if (age < 0 || age >= 12) return;
         float f = age / 12;
         for (int i = 0; i < 10; i++) {
@@ -146,7 +271,6 @@ public final class RotwoodEffects {
             Vec3 longAxis = side(dir).scale(size * 0.24).add(0, Mth.sin(age * 0.8F + i) * 0.21 * size, 0);
             quad(i % 3 == 0 ? LEAF : CHIP, pos, longAxis, dir.scale(0.065).add(0, 0.13 * size, 0), unit(1.7F - f * 1.7F));
         }
-        if (age < 5) quad(GLINT, at.add(0, 0.53, 0), across.scale(size * 1.35), new Vec3(0, size, 0), 1 - age / 5);
     }
 
     private void clamp(float t) {

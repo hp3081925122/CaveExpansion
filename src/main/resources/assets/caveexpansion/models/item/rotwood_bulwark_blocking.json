@@ -1,28 +1,14 @@
 {
-  "parent": "caveexpansion:item/rotwood_bulwark",
-  "textures": {
-    "skin": "caveexpansion:item/rotwood_bulwark"
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "caveexpansion:item/rotwood_bulwark_blocking_in_hand",
+    "textures": { "skin": "caveexpansion:item/rotwood_bulwark" }
   },
-  "display": {
-    "firstperson_lefthand": {
-      "rotation": [0, -14, 0],
-      "translation": [-4.8, 0.45, -1.6],
-      "scale": [0.84, 0.84, 0.84]
-    },
-    "firstperson_righthand": {
-      "rotation": [0, -14, 0],
-      "translation": [-4.8, 0.45, -1.6],
-      "scale": [0.84, 0.84, 0.84]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [48, 155, 0],
-      "translation": [0, 2.6, 1.4],
-      "scale": [1.1, 1.1, 1.1]
-    },
-    "thirdperson_righthand": {
-      "rotation": [48, 155, 0],
-      "translation": [0, 2.6, 1.4],
-      "scale": [1.1, 1.1, 1.1]
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": { "layer0": "caveexpansion:item/rotwood_bulwark_inventory" }
     }
   }
 }

@@ -8,7 +8,7 @@ public final class BroodConfig {
             .comment("启用森林巢母。关闭后中止战斗，未击败的虫巢可在重新启用后唤醒。")
             .define("enabled", true);
     static final ModConfigSpec.DoubleValue HEALTH = BUILDER.comment("仅在巢母首次加入世界时写入最大生命。")
-            .defineInRange("maxHealth", 240.0, 1.0, 1024.0);
+            .defineInRange("maxHealth", 300.0, 1.0, 1024.0);
     static final ModConfigSpec.DoubleValue ATTACK = BUILDER.comment("仅在巢母首次加入世界时写入基础攻击。")
             .defineInRange("attackDamage", 9.0, 0.0, 256.0);
     static final ModConfigSpec.DoubleValue BITE = BUILDER.comment("前肢横扫造成当前攻击力乘以该倍率的伤害。")

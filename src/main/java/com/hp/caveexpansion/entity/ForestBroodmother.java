@@ -76,7 +76,7 @@ public final class ForestBroodmother extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 240)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 300)
                 .add(Attributes.ATTACK_DAMAGE, 9).add(Attributes.MOVEMENT_SPEED, 0.255)
                 .add(Attributes.FOLLOW_RANGE, 28).add(Attributes.ARMOR, 6)
                 .add(Attributes.ATTACK_KNOCKBACK, 0).add(Attributes.KNOCKBACK_RESISTANCE, 0.85);

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "caveexpansion:block/starsilver_cluster"
+    },
+    "facing=down": {
+      "model": "caveexpansion:block/starsilver_cluster",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "caveexpansion:block/starsilver_cluster",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "caveexpansion:block/starsilver_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south": {
+      "model": "caveexpansion:block/starsilver_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "caveexpansion:block/starsilver_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

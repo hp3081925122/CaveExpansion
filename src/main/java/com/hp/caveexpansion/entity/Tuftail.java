@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import com.mojang.logging.LogUtils;
+import com.hp.caveexpansion.LifeEssenceOre;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -208,8 +209,10 @@ public final class Tuftail extends TamableAnimal {
         }
         @Override public void tick() {
             getLookControl().setLookAt(ore);
-            if (tickCount < next || distanceToSqr(ore) >= 49) return;
-            Vec3 away = DefaultRandomPos.getPosAway(Tuftail.this, 8, 3, ore);
+            int warning = LifeEssenceOre.WARNING_RADIUS;
+            if (tickCount < next || distanceToSqr(ore) >= warning * warning) return;
+            // 预警范围扩大后仍分段逃离，避免一次寻路跨过太多未加载地形。
+            Vec3 away = DefaultRandomPos.getPosAway(Tuftail.this, 13, 3, ore);
             if (away != null && away.distanceToSqr(ore) > distanceToSqr(ore)) {
                 getNavigation().moveTo(away.x, away.y, away.z, 1.38);
             }

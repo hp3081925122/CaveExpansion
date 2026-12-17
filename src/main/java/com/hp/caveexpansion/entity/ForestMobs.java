@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.FallingCrown;
 import com.hp.caveexpansion.StarfruitBlock;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -117,11 +118,17 @@ public final class ForestMobs {
     public static final DeferredHolder<EntityType<?>, EntityType<RotwoodPulse>> ROTWOOD_PULSE = TYPES.register("rotwood_pulse",
             id -> EntityType.Builder.<RotwoodPulse>of(RotwoodPulse::new, MobCategory.MISC).noSave().noSummon()
                     .sized(0.1F, 0.1F).clientTrackingRange(6).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<AetherAxe>> AETHER_AXE = TYPES.register("aether_axe",
+            id -> EntityType.Builder.<AetherAxe>of(AetherAxe::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.45F, 0.45F).clientTrackingRange(6).updateInterval(1).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<FallingCrown>> FALLING_CROWN = TYPES.register("falling_crown",
+            id -> EntityType.Builder.<FallingCrown>of(FallingCrown::new, MobCategory.MISC).noSummon()
+                    .sized(1, 1).clientTrackingRange(8).updateInterval(1).build(id.toString()));
     public static final DeferredItem<Item> ANTLER_MOSS = MOB_ITEMS.registerSimpleItem("antler_moss");
     public static final DeferredItem<Item> AMBER_FUNGUS = MOB_ITEMS.registerSimpleItem("amber_fungus");
     public static final DeferredItem<Item> MOTH_DUST = MOB_ITEMS.registerItem("moth_dust", StarfruitBlock.MothDust::new);
     public static final DeferredItem<Item> AMBER_STEW = MOB_ITEMS.registerItem("amber_stew",
-            props -> new Item(props.stacksTo(1).food(net.minecraft.world.food.Foods.RABBIT_STEW)));
+            props -> new Item(props.stacksTo(16).food(net.minecraft.world.food.Foods.RABBIT_STEW)));
     public static final DeferredItem<Item> ECHO_MEMBRANE = MOB_ITEMS.registerSimpleItem("echo_membrane");
     public static final DeferredItem<Item> CLIMBER_PAD = MOB_ITEMS.registerSimpleItem("climber_pad");
     public static final DeferredItem<EchoDetectorItem> ECHO_DETECTOR = MOB_ITEMS.registerItem("echo_detector", EchoDetectorItem::new);
@@ -132,6 +139,8 @@ public final class ForestMobs {
     public static final DeferredItem<MosskinQuiverItem> QUIVER = MOB_ITEMS.registerItem("mosskin_quiver", MosskinQuiverItem::new);
     public static final DeferredItem<Item> TREANT_HEART =
             MOB_ITEMS.registerSimpleItem("treant_heart", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<AetherweaveKnotItem> AETHERWEAVE_KNOT =
+            MOB_ITEMS.registerItem("aetherweave_knot", AetherweaveKnotItem::new);
     public static final DeferredItem<Item> ROTWOOD_PLATE = MOB_ITEMS.registerSimpleItem("rotwood_plate");
     public static final DeferredItem<Item> BROKEN_MANDIBLE = MOB_ITEMS.registerSimpleItem("broken_mandible");
     public static final DeferredItem<Item> VENOM_WEAVER_FANG = MOB_ITEMS.registerSimpleItem("venom_weaver_fang");
@@ -193,6 +202,7 @@ public final class ForestMobs {
             GlovesCurio.register();
             QuiverCurio.register();
             TreantHeartCurio.register();
+            BulwarkCurio.register();
         }));
     }
 
@@ -272,6 +282,7 @@ public final class ForestMobs {
             event.accept(BROODMOTHER_SILK_GLOVES.get());
             event.accept(QUIVER.get());
             event.accept(TREANT_HEART.get());
+            event.accept(AETHERWEAVE_KNOT.get());
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(AMBER_STEW.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {

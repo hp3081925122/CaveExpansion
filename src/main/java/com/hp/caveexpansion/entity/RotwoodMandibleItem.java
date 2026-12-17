@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.AetherAmber;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,18 +21,28 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.SimpleTier;
 
 public final class RotwoodMandibleItem extends SwordItem {
     private static final Tier TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             680, 7, 3, 14, () -> Ingredient.of(ForestMobs.ROTWOOD_PLATE.get()));
+    private static final Tier AETHER = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
+            2031, 9, 5, 15, () -> Ingredient.of(AetherAmber.INGOT.get()));
     public static final int WINDUP = 12;
-    private static final int COOLDOWN = 160;
+    private static final int COOLDOWN = 160, THROW_COOLDOWN = 80;
+    private static final int ROOT_COUNT = 7;
 
     RotwoodMandibleItem(Properties props) {
-        super(TIER, props.attributes(SwordItem.createAttributes(TIER, 4, -2.7F)));
+        this(TIER, props);
+    }
+
+    public static RotwoodMandibleItem aether(Properties props) {
+        return new RotwoodMandibleItem(AETHER, props.fireResistant());
+    }
+
+    private RotwoodMandibleItem(Tier tier, Properties props) {
+        super(tier, props.attributes(SwordItem.createAttributes(tier, 4, -2.7F)));
     }
 
     @Override
@@ -58,7 +69,11 @@ public final class RotwoodMandibleItem extends SwordItem {
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         if (!level.isClientSide && getUseDuration(stack, user) - remaining == WINDUP) {
-            level.playSound(null, user.blockPosition(), SoundEvents.AXE_STRIP, SoundSource.PLAYERS, 0.85F, 0.7F);
+            if (getTier() == AETHER) {
+                level.playSound(null, user.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.45F);
+            } else {
+                level.playSound(null, user.blockPosition(), SoundEvents.AXE_STRIP, SoundSource.PLAYERS, 0.85F, 0.7F);
+            }
         }
     }
 
@@ -66,16 +81,20 @@ public final class RotwoodMandibleItem extends SwordItem {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
         if (!(user instanceof Player player) || !player.isAlive() || player.isSpectator()
                 || player.getMainHandItem() != stack || player.getCooldowns().isOnCooldown(this)
-                || getUseDuration(stack, user) - remaining < WINDUP || !player.onGround()) return;
-        int roots = RotwoodPulse.countRoots(player, Vec3.directionFromRotation(0, player.getYRot()));
-        if (roots == 0) return;
+                || getUseDuration(stack, user) - remaining < WINDUP) return;
         if (level.isClientSide) {
             player.swing(InteractionHand.MAIN_HAND);
             return;
         }
-        float power = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.2);
-        if (!RotwoodPulse.cast(player, roots, power)) return;
-        player.getCooldowns().addCooldown(this, COOLDOWN);
+        if (getTier() == AETHER) {
+            if (!level.addFreshEntity(new AetherAxe(player, stack))) return;
+            level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.74F);
+            player.getCooldowns().addCooldown(this, THROW_COOLDOWN);
+        } else {
+            float power = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.2);
+            if (!RotwoodPulse.cast(player, ROOT_COUNT, power)) return;
+            player.getCooldowns().addCooldown(this, COOLDOWN);
+        }
         player.swing(InteractionHand.MAIN_HAND, true);
         player.awardStat(Stats.ITEM_USED.get(this));
         stack.hurtAndBreak(2, player, EquipmentSlot.MAINHAND);
@@ -84,9 +103,10 @@ public final class RotwoodMandibleItem extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable("item.caveexpansion.rotwood_mandible.roots", COOLDOWN / 20).withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable("item.caveexpansion.rotwood_mandible.use").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.caveexpansion.rotwood_mandible.hit").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.caveexpansion.rotwood_mandible.shield").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(getDescriptionId() + ".use").withStyle(ChatFormatting.GRAY));
+        if (getTier() == AETHER) {
+            lines.add(Component.translatable(getDescriptionId() + ".hit", AetherAxe.SLOW_TICKS / 20,
+                    THROW_COOLDOWN / 20).withStyle(ChatFormatting.GOLD));
+        }
     }
 }

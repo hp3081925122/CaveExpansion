@@ -1,0 +1,6 @@
+{
+  "parent": "caveexpansion:item/aether_mandible",
+  "textures": {
+    "skin": "caveexpansion:item/aether_mandible_primed"
+  }
+}

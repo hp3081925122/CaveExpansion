@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": { "item": "caveexpansion:aether_amber_upgrade_smithing_template" },
+  "base": { "item": "caveexpansion:rotwood_mandible" },
+  "addition": { "item": "caveexpansion:aether_amber_ingot" },
+  "result": { "id": "caveexpansion:aether_mandible", "count": 1 }
+}

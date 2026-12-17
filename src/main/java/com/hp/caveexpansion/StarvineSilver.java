@@ -14,10 +14,13 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -44,6 +47,13 @@ public final class StarvineSilver {
 
     static final DeferredBlock<Block> ORE = BLOCKS.registerSimpleBlock("starvine_silver_ore",
             Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE).lightLevel(state -> 6));
+    private static final DeferredBlock<StarsilverMotherRock> MOTHER_ROCK = BLOCKS.registerBlock("starsilver_mother_rock",
+            StarsilverMotherRock::new, Properties.ofFullCopy(Blocks.BUDDING_AMETHYST)
+                    .mapColor(MapColor.DEEPSLATE).pushReaction(PushReaction.BLOCK).lightLevel(state -> 6));
+    static final DeferredBlock<AmethystClusterBlock> SMALL_BUD = crystal("small_starsilver_bud", Blocks.SMALL_AMETHYST_BUD, 3, 4);
+    static final DeferredBlock<AmethystClusterBlock> MEDIUM_BUD = crystal("medium_starsilver_bud", Blocks.MEDIUM_AMETHYST_BUD, 4, 3);
+    static final DeferredBlock<AmethystClusterBlock> LARGE_BUD = crystal("large_starsilver_bud", Blocks.LARGE_AMETHYST_BUD, 5, 3);
+    static final DeferredBlock<AmethystClusterBlock> CLUSTER = crystal("starsilver_cluster", Blocks.AMETHYST_CLUSTER, 7, 3);
     private static final DeferredBlock<Block> RAW_BLOCK = BLOCKS.registerSimpleBlock("raw_starvine_silver_block",
             Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK));
     private static final DeferredBlock<Block> BLOCK = BLOCKS.registerSimpleBlock("starvine_silver_block",
@@ -81,6 +91,11 @@ public final class StarvineSilver {
 
     private StarvineSilver() {}
 
+    private static DeferredBlock<AmethystClusterBlock> crystal(String id, Block template, int height, int inset) {
+        return BLOCKS.registerBlock(id, props -> new AmethystClusterBlock(height, inset, props),
+                Properties.ofFullCopy(template).mapColor(MapColor.COLOR_LIGHT_BLUE));
+    }
+
     private static DeferredItem<ArmorItem> armor(Type type) {
         return ITEMS.registerItem("starvine_silver_" + type.getName(),
                 p -> new ArmorItem(MATERIAL, type, p.durability(type.getDurability(27))) {
@@ -94,7 +109,11 @@ public final class StarvineSilver {
     }
 
     static void register(IEventBus bus) {
-        BLOCKS.getEntries().forEach(block -> ITEMS.registerSimpleBlockItem(block));
+        for (var block : BLOCKS.getEntries()) {
+            var properties = new Item.Properties();
+            if (block == MOTHER_ROCK) properties.rarity(Rarity.RARE);
+            ITEMS.registerSimpleBlockItem(block, properties);
+        }
         BLOCKS.register(bus);
         MATERIALS.register(bus);
         ITEMS.register(bus);
@@ -133,6 +152,11 @@ public final class StarvineSilver {
         if (tab == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(ORE.get());
             event.accept(RAW_BLOCK.get());
+            event.accept(MOTHER_ROCK.get());
+            event.accept(SMALL_BUD.get());
+            event.accept(MEDIUM_BUD.get());
+            event.accept(LARGE_BUD.get());
+            event.accept(CLUSTER.get());
         } else if (tab == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(BLOCK.get());
         } else if (tab == CreativeModeTabs.INGREDIENTS) {

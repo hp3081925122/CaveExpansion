@@ -1,6 +1,8 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.StarvineSilver;
+import com.hp.caveexpansion.entity.AetherAxe;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodBulwarkItem;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
@@ -66,26 +68,28 @@ public final class ForestRenderers {
                 HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
                 HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
-                        ForestMobs.BROODMOTHER_SILK_GLOVES.get())));
+                        ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(),
+                        ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
+                        ForestMobs.AETHERWEAVE_KNOT.get())));
     }
 
     @SubscribeEvent
     public static void itemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            for (var bow : java.util.List.of(ForestMobs.PARASITIC_BOW.get(), com.hp.caveexpansion.AetherAmber.BOW.get())) {
+            for (var bow : java.util.List.of(ForestMobs.PARASITIC_BOW.get(), AetherAmber.BOW.get())) {
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
                         user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, user, seed) ->
                         user != null && user.getUseItem() == stack ? user.getTicksUsingItem() / 20.0F : 0);
             }
-            var shield = ForestMobs.ROTWOOD_BULWARK.get();
-            ItemProperties.register(shield, ResourceLocation.withDefaultNamespace("blocking"), (stack, level, user, seed) ->
-                    user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);
-            ItemProperties.register(shield, ResourceLocation.fromNamespaceAndPath(MOD_ID, "resin"), (stack, level, user, seed) ->
-                    RotwoodBulwarkItem.charge(stack) / 3.0F);
-            ItemProperties.register(ForestMobs.ROTWOOD_MANDIBLE.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "primed"),
-                    (stack, level, user, seed) -> user != null && user.getUseItem() == stack
-                            && user.getTicksUsingItem() >= RotwoodMandibleItem.WINDUP ? 1 : 0);
+            ItemProperties.register(ForestMobs.ROTWOOD_BULWARK.get(), ResourceLocation.fromNamespaceAndPath(MOD_ID, "resin"),
+                    (stack, level, user, seed) -> RotwoodBulwarkItem.charge(stack) / 3.0F);
+            for (var mandible : java.util.List.of(ForestMobs.ROTWOOD_MANDIBLE.get(), AetherAmber.MANDIBLE.get())) {
+                ItemProperties.register(mandible, ResourceLocation.fromNamespaceAndPath(MOD_ID, "primed"),
+                        (stack, level, user, seed) -> stack.getEntityRepresentation() instanceof AetherAxe
+                                || user != null && user.getUseItem() == stack
+                                && user.getTicksUsingItem() >= RotwoodMandibleItem.WINDUP ? 1 : 0);
+            }
         });
     }
 
@@ -115,6 +119,7 @@ public final class ForestRenderers {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ForestMobs.FALLING_CROWN.get(), FallingCrownRenderer::new);
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
         event.registerEntityRenderer(ForestMobs.BOUGH_MONKEY.get(), BoughMonkeyRenderer::new);
         event.registerEntityRenderer(ForestMobs.MOSS_ANTLER_DEER.get(), MossAntlerDeerRenderer::new);
@@ -128,6 +133,7 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.GLOAM_CLIMBER.get(), GloamClimberRenderer::new);
         event.registerEntityRenderer(ForestMobs.ROTWOOD_BEETLE.get(), RotwoodBeetleRenderer::new);
         event.registerEntityRenderer(ForestMobs.ROTWOOD_PULSE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ForestMobs.AETHER_AXE.get(), AetherAxeRenderer::new);
         event.registerEntityRenderer(ForestMobs.BROODMOTHER.get(), ForestBroodmotherRenderer::new);
         event.registerEntityRenderer(ForestMobs.BROODLING.get(), ForestBroodmotherRenderer.Young::new);
         event.registerEntityRenderer(ForestMobs.BROOD_WEB.get(), BroodWebRenderer::new);

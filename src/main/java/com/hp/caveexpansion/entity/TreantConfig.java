@@ -29,6 +29,12 @@ public final class TreantConfig {
             .comment("首次半血扎根时分三次恢复的总生命比例，设为 0 可关闭扎根。",
                     "Fraction of maximum health restored over three pulses at half health. Set to 0 to disable rooting.")
             .defineInRange("rootHealFraction", 0.18, 0.0, 1.0);
+    static final ModConfigSpec.DoubleValue VITAL_CHANCE = BUILDER
+            .comment("初次加入世界的垂灯树人成为三倍血量生机变体的概率，设为 0 可关闭。")
+            .defineInRange("vitalVariantChance", 0.15, 0.0, 1.0);
+    static final ModConfigSpec.DoubleValue VITAL_HEALTH_MULTIPLIER = BUILDER
+            .comment("生机变体垂灯树人的最大生命值倍率，仅在初次加入世界时生效。")
+            .defineInRange("vitalHealthMultiplier", 3.0, 1.0, 10.0);
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private TreantConfig() {}

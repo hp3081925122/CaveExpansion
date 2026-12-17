@@ -134,7 +134,7 @@ final class DrakeVfx {
     private void spires(float age, int mask) {
         for (int row = 0; row < ROWS; row++) {
             float a = age - 2 * row;
-            if (a > 8) continue;
+            if (a > 8.5F) continue;
             for (int lane = -1; lane <= 1; lane++) {
                 if ((mask & spireBit(row, lane)) == 0) continue;
                 Vec3 axis = spire(forward, row, lane);
@@ -142,19 +142,31 @@ final class DrakeVfx {
                 Vec3 dir = axis.normalize();
                 Vec3 width = side.yRot(28 * lane * Mth.DEG_TO_RAD);
                 if (a < 0) {
-                    quad(CRACK, at, dir.scale(1.14), width.scale(SPIRE_RADIUS), ramp(a, -13, -6));
+                    quad(CRACK, at, dir.scale(1.18), width.scale(SPIRE_RADIUS), ramp(a, -13, -5));
                     continue;
                 }
-                float fade = 1 - ramp(a, 4, 8);
-                double height = (2.7 + row * 0.19) * (0.32 + 0.68 * ramp(a, 0, 1.5F)) * fade;
-                Vec3 rise = UP.scale(height / 2).add(dir.scale(height * 0.12));
+                // 晶簇破土后保持刚性切面高度，末段崩裂为飞散晶屑，避免像橡胶一样缩回地面。
+                float fade = 1 - ramp(a, 5.2F, 8.5F);
+                float erupt = 1 - (float) Math.pow(1 - ramp(a, 0, 1.6F), 3);
+                quad(CRACK, at, dir.scale(1.22), width.scale(SPIRE_RADIUS * 1.04), fade * 0.92F);
+                if (a < 5.5F) {
+                    float ring = (0.58F + 0.34F * ramp(a, 0, 2.2F)) * (float) SPIRE_RADIUS;
+                    quad(SEAL, at.add(0, 0.02, 0), dir.scale(ring), width.scale(ring), (1 - ramp(a, 1.5F, 5.5F)) * 0.82F);
+                }
+                double height = (2.75 + row * 0.20) * (0.28 + 0.72 * erupt);
+                Vec3 rise = UP.scale(height / 2).add(dir.scale(height * 0.11));
                 Vec3 center = at.add(rise);
-                quad(SPIKE, center, width.scale(0.93), rise, fade);
-                quad(SPIKE, center, dir.scale(0.64), rise, fade);
-                quad(SPIKE, at.add(width.scale(0.52)).add(rise.scale(0.53)), width.scale(0.54),
-                        rise.scale(0.53).add(width.scale(0.41)), fade);
-                flash(BURST, at.add(0, 0.36, 0), 1.03, 1 - ramp(a, 0, 3));
-                shards(at, a, 0.62, 4);
+                Vec3 diagA = dir.scale(0.7071).add(width.scale(0.7071));
+                Vec3 diagB = dir.scale(0.7071).subtract(width.scale(0.7071));
+                quad(SPIKE, center, diagA.scale(0.88), rise, fade);
+                quad(SPIKE, center, diagB.scale(0.88), rise, fade);
+                Vec3 subRise = rise.scale(0.56).add(width.scale(0.32 * (lane == 0 ? 1 : lane)));
+                quad(SPIKE, at.add(subRise), width.scale(0.56), subRise, fade * 0.95F);
+                flash(BURST, at.add(0, 0.38, 0), 1.05, 1 - ramp(a, 0, 3));
+                shards(at, a, 0.65, 5);
+                if (a >= 5.0F) {
+                    shards(at.add(0, height * 0.42, 0), a - 5.0F, 0.72, 5);
+                }
             }
         }
     }
@@ -223,14 +235,24 @@ final class DrakeVfx {
                 quad(METEOR, center, forward.scale(r * 0.55), UP.scale(r * 0.75), power);
                 flash(STAR, point, r * 0.45, power);
             } else {
-                float fade = 1 - ramp(a, 1, 7);
+                float fade = 1 - ramp(a, 1.5F, 7.5F);
                 if (fade == 0) continue;
-                Vec3 center = at.add(0, 2.65, 0);
-                quad(BOLT, center, side.scale(r * fade), UP.scale(2.65), fade);
-                quad(BOLT, center, forward.scale(r * fade), UP.scale(2.65), fade);
-                flash(BURST, at.add(0, 0.8, 0), r * (1.35 - a * 0.08), fade);
-                quad(STAR, at, side.scale(r), forward.scale(r), fade);
-                shards(at, a, r * 0.72, 9);
+                float erupt = 1 - (float) Math.pow(1 - ramp(a, 0, 1.5F), 3);
+                Vec3 center = at.add(0, 2.75, 0);
+                double colW = r * (0.68 + 0.24 * (1 - ramp(a, 0, 4)));
+                quad(BOLT, center, side.scale(colW), UP.scale(2.75), fade);
+                quad(BOLT, center, forward.scale(colW), UP.scale(2.75), fade);
+                quad(SEAL, at.add(0, 0.02, 0), side.scale(r * 1.06), forward.scale(r * 1.06), fade);
+                for (int k = 0; k < 4; k++) {
+                    Vec3 radial = forward.yRot((k * 0.5F + 0.25F) * Mth.PI);
+                    Vec3 tangent = new Vec3(radial.z, 0, -radial.x);
+                    Vec3 crownBase = at.add(radial.scale(r * 0.58));
+                    Vec3 crownRise = UP.scale(0.76 * erupt).add(radial.scale(0.28 * erupt));
+                    quad(SPIKE, crownBase.add(crownRise), tangent.scale(0.48), crownRise, fade);
+                }
+                flash(BURST, at.add(0, 0.82, 0), r * (1.35 - a * 0.08), fade);
+                quad(STAR, at.add(0, 0.04, 0), side.scale(r * 0.88), forward.scale(r * 0.88), fade);
+                shards(at, a, r * 0.76, 10);
             }
         }
     }

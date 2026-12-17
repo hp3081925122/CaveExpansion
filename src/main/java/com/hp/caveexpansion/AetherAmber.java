@@ -1,5 +1,6 @@
 package com.hp.caveexpansion;
 
+import com.hp.caveexpansion.entity.RotwoodMandibleItem;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -35,9 +36,10 @@ public final class AetherAmber {
 
     static final DeferredItem<AmberOre.Raw> RAW = ITEMS.registerItem("raw_aether_amber", AmberOre.Raw::new);
     static final DeferredItem<AmberOre.Shard> SHARD = ITEMS.registerItem("aether_amber_shard", AmberOre.Shard::new);
-    static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("aether_amber_ingot", new Item.Properties().fireResistant());
+    public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("aether_amber_ingot", new Item.Properties().fireResistant());
     private static final DeferredItem<Item> TEMPLATE = ITEMS.registerSimpleItem("aether_amber_upgrade_smithing_template");
     public static final DeferredItem<AetherBow> BOW = ITEMS.registerItem("aether_bow", AetherBow::new);
+    public static final DeferredItem<RotwoodMandibleItem> MANDIBLE = ITEMS.registerItem("aether_mandible", RotwoodMandibleItem::aether);
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> MATERIAL = MATERIALS.register("aether_amber",
             id -> new ArmorMaterial(Map.of(Type.HELMET, 3, Type.CHESTPLATE, 8, Type.LEGGINGS, 6, Type.BOOTS, 3),
                     15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(INGOT.get()),
@@ -88,7 +90,7 @@ public final class AetherAmber {
             event.accept(TEMPLATE.get());
         }
         if (tab == CreativeModeTabs.COMBAT) {
-            for (var item : List.of(BOW, HELMET, CHEST, LEGS, BOOTS)) event.accept(item.get());
+            for (var item : List.of(BOW, MANDIBLE, HELMET, CHEST, LEGS, BOOTS)) event.accept(item.get());
         }
     }
 }
