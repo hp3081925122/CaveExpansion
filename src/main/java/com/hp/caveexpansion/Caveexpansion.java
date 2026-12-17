@@ -125,6 +125,7 @@ public final class Caveexpansion {
         LifeEssenceOre.ENTITIES.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
+        ForestCavern.register(bus);
         LanternWaystation.register(bus);
         MosslightVillage.register(bus);
         MosskinRing.register(bus);

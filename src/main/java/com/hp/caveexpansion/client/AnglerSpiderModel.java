@@ -79,29 +79,78 @@ final class AnglerSpiderModel extends HierarchicalModel<AnglerSpider> {
         return root;
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void setupAnim(AnglerSpider spider, float stride, float amount, float age, float yaw, float pitch) {
         float partial = age - spider.tickCount;
         float fold = spider.coiled(partial);
         float hang = spider.hanging(partial);
+        float flip = 1 - 2 * hang;
         float walk = spider.anchor() == null ? amount : 0;
-        float bite = Mth.sin(attackTime * Mth.PI);
+
+        // 地面扑咬与悬吊进食共用的非线性捕食突刺：高抬镰钩张颚 -> 爆发前冲抱杀咬合 -> 平顺回位。
+        float biteCoil = 0, biteStrike = 0;
+        if (attackTime > 0) {
+            if (attackTime < 0.26F) {
+                biteCoil = quadOut(attackTime / 0.26F);
+            } else if (attackTime < 0.52F) {
+                biteStrike = snapOut((attackTime - 0.26F) / 0.26F);
+                biteCoil = 1 - biteStrike;
+            } else {
+                biteStrike = 1 - ease((attackTime - 0.52F) / 0.48F);
+            }
+        }
+
         mantle.zRot = hang * Mth.PI;
-        mantle.y = 17 - walk * Math.abs(Mth.sin(stride * 1.4F)) * 0.7F;
-        mask.yRot = Mth.clamp(yaw, -32, 32) * Mth.DEG_TO_RAD * (1 - 2 * hang);
-        mask.xRot = Mth.lerp(hang, Mth.clamp(pitch, -15, 32) * Mth.DEG_TO_RAD, -0.32F - 0.18F * fold);
-        jaws.xRot = 0.225F - fold * 0.54F + 0.08F * Mth.sin(age * 0.18F) - bite * 0.64F;
-        mask.z = -3.75F - bite * 1.5F;
-        spool.xRot = 0.1745F + 0.04F * Mth.sin(age * 0.12F) + fold * 0.23F;
+        mantle.xRot = flip * (-0.19F * biteCoil + 0.24F * biteStrike);
+        mantle.y = 17 - walk * Math.abs(Mth.sin(stride * 1.4F)) * 0.7F
+                + hang * (-0.7F * biteCoil + 1.6F * biteStrike)
+                + (1 - hang) * (-0.55F * biteCoil + 0.45F * biteStrike);
+        mantle.z = 1.25F * biteCoil - 2.6F * biteStrike;
+
+        mask.yRot = Mth.clamp(yaw, -32, 32) * Mth.DEG_TO_RAD * flip;
+        mask.xRot = Mth.lerp(hang, Mth.clamp(pitch, -15, 32) * Mth.DEG_TO_RAD, -0.32F - 0.18F * fold)
+                + flip * (-0.14F * biteCoil + 0.20F * biteStrike);
+        mask.z = -3.75F + 0.65F * biteCoil - 1.85F * biteStrike;
+
+        jaws.xRot = 0.225F - fold * 0.54F + 0.08F * Mth.sin(age * 0.18F)
+                - 0.56F * biteCoil + 0.72F * biteStrike;
+        spool.xRot = 0.1745F + 0.04F * Mth.sin(age * 0.12F) + fold * 0.23F
+                - 0.14F * biteCoil + 0.30F * biteStrike;
+
         cocoon.visible = false;
         pendant.visible = spider.captive() == null && spider.lineLength(partial) < 0.1F;
         for (int i = 0; i < 8; i++) {
             int side = i % 2 == 0 ? 1 : -1, row = i / 2;
             float beat = stride * 1.45F + ((row + i) % 2) * Mth.PI;
-            thighs[i].yRot = side * SPREAD[row] * Mth.DEG_TO_RAD + Mth.cos(beat) * 0.34F * walk;
-            thighs[i].zRot = side * (-0.576F - 0.33F * fold - Math.max(0, Mth.sin(beat)) * walk * 0.3F);
+            float hookYaw = row == 0 ? (0.18F * biteCoil + 0.28F * biteStrike)
+                    : row == 1 ? (0.10F * biteCoil + 0.20F * biteStrike)
+                    : (0.08F * biteCoil - 0.18F * biteStrike);
+            float hookLift = row == 0 ? (-0.60F * biteCoil + 0.24F * biteStrike)
+                    : row == 1 ? (-0.36F * biteCoil + 0.16F * biteStrike)
+                    : (-0.10F * biteCoil + 0.08F * biteStrike);
+            float tibiaClamp = row == 0 ? (-0.34F * biteCoil + 0.56F * biteStrike)
+                    : row == 1 ? (-0.20F * biteCoil + 0.38F * biteStrike)
+                    : (0.10F * biteCoil - 0.12F * biteStrike);
+
+            thighs[i].yRot = side * (SPREAD[row] * Mth.DEG_TO_RAD + hookYaw) + Mth.cos(beat) * 0.34F * walk;
+            thighs[i].zRot = side * (-0.576F - 0.33F * fold - Math.max(0, Mth.sin(beat)) * walk * 0.3F + hookLift);
             knees[i].zRot = side * ((row == 0 || row == 3 ? 0.07F : 0.14F) + fold * 1.06F
-                    + hang * Mth.sin(age * 0.13F + row) * 0.07F);
+                    + hang * Mth.sin(age * 0.13F + row) * 0.07F + tibiaClamp);
         }
     }
 }

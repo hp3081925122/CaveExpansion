@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -281,7 +282,10 @@ public final class GloamClimber extends Monster {
                 playSound(SoundEvents.FROG_LONG_JUMP, 0.68F, 1.4F);
             } else if (stance == LEAP) {
                 boolean contact = getBoundingBox().inflate(0.19).intersects(prey.getBoundingBox()) && hasLineOfSight(prey);
-                if (contact) doHurtTarget(prey);
+                if (contact) {
+                    swing(InteractionHand.MAIN_HAND);
+                    doHurtTarget(prey);
+                }
                 if (contact || onGround() || horizontalCollision || isInWaterOrBubble()) {
                     entityData.set(STANCE, LOW);
                     recoverAt = tickCount + 10;

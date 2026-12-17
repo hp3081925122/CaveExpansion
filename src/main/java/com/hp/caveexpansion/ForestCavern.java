@@ -1,6 +1,8 @@
 package com.hp.caveexpansion;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,12 +22,58 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.ForestTerrain.*;
 
 public final class ForestCavern {
     static final int SURFACE_CLEARANCE = 12;
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
+    // 半成品区块可能先保存再继续装饰。每列只暂存一个高度，升为完整区块后立即移除。
+    private static final DeferredHolder<AttachmentType<?>, AttachmentType<ByteBuffer>> ROOF_HEIGHTS =
+            ATTACHMENTS.register("pending_forest_roof", () -> AttachmentType.builder(() -> ByteBuffer.allocate(256))
+                    .serialize(Codec.BYTE_BUFFER).build());
+
+    static void register(IEventBus bus) {
+        ATTACHMENTS.register(bus);
+        NeoForge.EVENT_BUS.addListener(ForestCavern::stabilizeRoof);
+    }
+
+    // 邻区块的沙砾矿脉也可能改写岩壳。等所有装饰完成，在首次方块更新前只检查本区块的两层原始岩顶。
+    private static void stabilizeRoof(ChunkEvent.Load event) {
+        if (!event.isNewChunk()) return;
+        var chunk = event.getChunk();
+        if (!chunk.hasData(ROOF_HEIGHTS)) return;
+        ByteBuffer heights = chunk.removeData(ROOF_HEIGHTS);
+        if (heights == null || heights.remaining() != 256) return;
+        int restored = 0;
+        for (int i = 0; i < 256; i++) {
+            // 相对于洞底下限编码，零表示此列没有雕刻洞室。
+            int high = MIN_FLOOR + heights.get(heights.position() + i);
+            if (high < MIN_FLOOR + MIN_HEIGHT || high > MAX_ROOF) continue;
+            int x = i & 15, z = i >> 4;
+            for (int y = high; y <= high + 1; y++) {
+                var section = chunk.getSection(chunk.getSectionIndex(y));
+                var state = section.getBlockState(x, y & 15, z);
+                if (!state.is(Blocks.GRAVEL) && !state.is(Blocks.SAND) && !state.is(Blocks.RED_SAND)) continue;
+                // 两者都是不透光的完整方块，直接替换区段数据，不触发邻区块加载或流体更新。
+                section.setBlockState(x, y & 15, z, Blocks.DEEPSLATE.defaultBlockState());
+                restored++;
+            }
+        }
+        if (restored > 0) {
+            LogUtils.getLogger().debug("[Cave Expansion] Stabilized {} falling roof blocks in chunk {}", restored, chunk.getPos());
+        }
+    }
+
     private final ChunkAccess chunk;
     private final NoiseBasedChunkGenerator generator;
     private final RandomState random;
@@ -76,6 +124,7 @@ public final class ForestCavern {
         if (chunk.hasAnyStructureReferences()) protectFoundations(structures);
         sealWater(coverage.a(),coverage.b(),coverage.c(),coverage.d());
         matchCavernBiomes(coverage.forest(),climate);
+        ByteBuffer heights = null;
         for (int i = 0; i < 256; i++) {
             if (roof[i] - floor[i] < MIN_HEIGHT) {
                 floor[i] = roof[i] = 0;
@@ -91,6 +140,8 @@ public final class ForestCavern {
             // 岩壳覆盖切面，陡坡多补两层深板岩，避免薄壳下的含水层从侧面露出。
             put(x,high,z,Blocks.DEEPSLATE.defaultBlockState());
             put(x,high+1,z,Blocks.DEEPSLATE.defaultBlockState());
+            if (heights == null) heights = ByteBuffer.allocate(256);
+            heights.put(i, (byte)(high - MIN_FLOOR));
             int depth = high-low < 55 || foundation[i] ? 5 : 3;
             for (int j = 1; j <= depth; j++) put(x,low-j,z,Blocks.DEEPSLATE.defaultBlockState());
             if (foundation[i]) put(x,low,z,Blocks.TUFF.defaultBlockState());
@@ -98,6 +149,7 @@ public final class ForestCavern {
             // 地表装饰保留在矿道下方，树冠不能穿过矿道、试炼密室等结构的内部。
             floor[i] = Math.max(low,structureTop[i]);
         }
+        if (heights != null) chunk.setData(ROOF_HEIGHTS, heights);
         // 每个候选树的全部随机量仅由树心决定。邻区块重建同一树形，各写自己的一段。
         for (int gx = Math.floorDiv(x0-16,32); gx <= Math.floorDiv(x0+31,32); gx++) {
             for (int gz = Math.floorDiv(z0-16,32); gz <= Math.floorDiv(z0+31,32); gz++) {

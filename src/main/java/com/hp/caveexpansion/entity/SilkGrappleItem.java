@@ -21,13 +21,21 @@ public final class SilkGrappleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        SilkHook active = SilkHook.active(player);
+        if (active != null) {
+            if (level.isClientSide) {
+                active.cancelClient();
+            } else {
+                active.manualRetract(player);
+            }
+            player.playSound(SoundEvents.FISHING_BOBBER_RETRIEVE, 0.7F, 1.3F);
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         if (player.isPassenger() || player.isSpectator() || player.getCooldowns().isOnCooldown(this)) {
             return InteractionResultHolder.fail(stack);
         }
         if (!level.isClientSide) {
             if (!level.addFreshEntity(new SilkHook(player, hand))) return InteractionResultHolder.fail(stack);
-            // 飞行和牵引期间共用冷却，收钩时提前结束，避免双手同时牵引。
-            player.getCooldowns().addCooldown(this, SilkHook.MAX_AGE);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
         player.playSound(SoundEvents.FISHING_BOBBER_THROW, 0.8F, 1.25F);

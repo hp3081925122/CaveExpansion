@@ -83,34 +83,86 @@ final class MosskinArcherModel<T extends Mob> extends HumanoidModel<T> {
         pose.translate((arm == HumanoidArm.RIGHT ? 1 : -1) / 16F, -2.7F / 16F, 0);
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void setupAnim(T mob, float stride, float amount, float age, float yaw, float pitch) {
+        float partial = age - mob.tickCount;
         float breath = Mth.sin(age * 0.105F + mob.getId());
         float walk = Mth.cos(stride * 0.85F) * amount;
-        float use = mob.isUsingItem() ? mob.getTicksUsingItem() + age - mob.tickCount : 0;
-        float lift = Mth.clamp(use / 5, 0, 1);
-        float draw = Mth.clamp(use / 20, 0, 1);
-        float tug = Mth.sin(age * 0.34F) * 0.026F + draw * 0.2F;
-        head.yRot = Mth.clamp(yaw, -58, 58) * DEG_TO_RAD;
-        head.xRot = Mth.clamp(pitch, -38, 40) * DEG_TO_RAD + (1 - lift) * (0.09F + 0.03F * breath);
-        head.zRot = bound ? (1 - lift) * (0.11F + tug) : 0;
-        leftEar.zRot = 0.09F + 0.06F * breath - tug;
-        rightEar.zRot = bound ? -0.52F + tug : -leftEar.zRot;
-        leftSilk.zRot = -0.04F + 0.035F * breath - tug * 0.46F;
-        rightSilk.zRot = 0.06F - 0.04F * breath + tug * 0.57F;
-        leftSilk.xRot = rightSilk.xRot = 0.15F + amount * 0.24F - 0.11F * draw;
-        tail.xRot = -0.23F + breath * 0.04F;
-        leftLeg.xRot = -walk * 1.08F - 0.1F * draw;
-        rightLeg.xRot = -leftLeg.xRot;
+        float use = mob.isUsingItem() ? mob.getTicksUsingItem() + partial : 0;
+        float lift = quadOut(Mth.clamp(use / 5.0F, 0, 1));
+        float draw = ease(Mth.clamp((use - 2.0F) / 18.0F, 0, 1));
+
+        // 撒放瞬间利用挥手周期驱动拉弦手向耳后弹开、持弓臂微扬回震，随后平顺落臂，消除单帧瞬移。
+        float postHold = 0, releaseKick = 0;
+        if (use <= 0 && attackTime > 0) {
+            postHold = 1.0F - ease(Mth.clamp((attackTime - 0.20F) / 0.80F, 0, 1));
+            releaseKick = attackTime < 0.26F
+                    ? snapOut(attackTime / 0.26F)
+                    : 1.0F - ease((attackTime - 0.26F) / 0.74F);
+        }
+        float activeLift = Math.max(lift, postHold);
+        float stance = Math.max(draw, postHold);
+        float aimTremor = draw > 0.85F ? Mth.sin(age * 1.65F) * 0.014F * draw : 0;
+        float tug = Mth.sin(age * 0.34F) * 0.026F + stance * 0.2F + releaseKick * 0.16F;
+
         var hold = mob.getMainArm() == HumanoidArm.RIGHT ? rightArm : leftArm;
         var pull = hold == rightArm ? leftArm : rightArm;
         float side = hold == rightArm ? 1 : -1;
+
+        // 侧身站姿瞄准：持弓肩前探、拉弦肩后撤，双臂肩点随躯干偏航同步移位保证严密衔接。
+        body.yRot = -side * 0.35F * stance + side * 0.08F * releaseKick;
+        body.xRot = 0.06F * stance - 0.08F * releaseKick;
+        float cosBody = Mth.cos(body.yRot);
+        float sinBody = Mth.sin(body.yRot);
+        rightArm.x = -5.55F * cosBody;
+        rightArm.z = 5.55F * sinBody;
+        leftArm.x = 5.55F * cosBody;
+        leftArm.z = -5.55F * sinBody;
+
+        head.yRot = Mth.clamp(yaw, -58, 58) * DEG_TO_RAD;
+        head.xRot = Mth.clamp(pitch, -38, 40) * DEG_TO_RAD + (1 - activeLift) * (0.09F + 0.03F * breath) - 0.05F * releaseKick;
+        head.zRot = bound ? (1 - activeLift) * (0.11F + tug) + side * 0.05F * draw : side * 0.04F * draw;
+        leftEar.zRot = 0.09F + 0.06F * breath - tug - 0.14F * releaseKick;
+        rightEar.zRot = bound ? -0.52F + tug + 0.14F * releaseKick : -leftEar.zRot;
+        leftSilk.zRot = -0.04F + 0.035F * breath - tug * 0.46F;
+        rightSilk.zRot = 0.06F - 0.04F * breath + tug * 0.57F;
+        leftSilk.xRot = rightSilk.xRot = 0.15F + amount * 0.24F - 0.11F * stance + 0.14F * releaseKick;
+        tail.xRot = -0.23F + breath * 0.04F - 0.10F * stance + 0.14F * releaseKick;
+
+        leftLeg.xRot = -walk * 1.08F * (1 - 0.55F * stance) - 0.08F * stance;
+        rightLeg.xRot = walk * 1.08F * (1 - 0.55F * stance) + 0.08F * stance;
+        leftLeg.yRot = -0.10F * stance;
+        rightLeg.yRot = 0.10F * stance;
+        leftLeg.zRot = -0.06F * stance;
+        rightLeg.zRot = 0.06F * stance;
+        leftLeg.z = 0.1F - side * 0.85F * stance;
+        rightLeg.z = 0.1F + side * 0.85F * stance;
+
         float reach = head.xRot - Mth.HALF_PI;
-        hold.xRot = Mth.lerp(lift, -0.57F - side * walk * 0.58F, reach - 0.09F);
-        hold.yRot = Mth.lerp(lift, side * 0.78F, head.yRot - side * 0.18F);
-        hold.zRot = side * (0.12F - 0.1F * lift);
-        pull.xRot = Mth.lerp(lift, -0.08F + side * walk * 0.6F, reach - 0.12F * draw);
-        pull.yRot = lift * (head.yRot + side * (0.96F - 0.4F * draw));
-        pull.zRot = -side * (0.15F + 0.08F * draw);
+        hold.xRot = Mth.lerp(activeLift, -0.57F - side * walk * 0.58F,
+                reach - 0.08F - 0.05F * draw - 0.22F * releaseKick + aimTremor);
+        hold.yRot = Mth.lerp(activeLift, side * 0.78F,
+                head.yRot - side * (0.15F - 0.05F * draw + 0.10F * releaseKick));
+        hold.zRot = side * (0.12F - 0.10F * activeLift + 0.08F * releaseKick);
+
+        pull.xRot = Mth.lerp(activeLift, -0.08F + side * walk * 0.6F,
+                reach - 0.14F * draw - 0.18F * releaseKick - aimTremor);
+        pull.yRot = activeLift * (head.yRot + side * (0.96F - 0.50F * draw - 0.36F * releaseKick));
+        pull.zRot = -side * (0.15F + 0.10F * draw + 0.18F * releaseKick);
     }
 }

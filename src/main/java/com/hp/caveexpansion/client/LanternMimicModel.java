@@ -81,36 +81,76 @@ final class LanternMimicModel extends HierarchicalModel<LanternMimic> {
         return root;
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void setupAnim(LanternMimic insect, float stride, float amount, float age, float yaw, float pitch) {
-        float spread = insect.opened(age - insect.tickCount);
-        float flying = insect.wingBeat(age - insect.tickCount);
+        float partial = age - insect.tickCount;
+        float spread = insect.opened(partial);
+        float flying = insect.wingBeat(partial);
+        float diving = insect.diving(partial);
         float pulse = Mth.sin(age * 0.17F + insect.getId());
-        float flap = Mth.cos(age * 2.0944F);
+        float flap = Mth.cos(age * (2.0944F + 0.75F * diving));
         float unfold = Mth.clamp(spread * 1.5F - 0.5F, 0, 1);
-        heart.xRot = (10 * spread + 15 * flying) * DEG;
+        // 威慑悬停期后仰张颚，俯冲期压低流线角并前探捕食镰足，触敌瞬间收钩合颚抱杀。
+        float threat = unfold * (1 - flying);
+        float stingCoil = 0, stingSnap = 0;
+        if (attackTime > 0) {
+            if (attackTime < 0.24F) {
+                stingCoil = quadOut(attackTime / 0.24F);
+            } else if (attackTime < 0.52F) {
+                stingSnap = snapOut((attackTime - 0.24F) / 0.28F);
+                stingCoil = 1 - stingSnap;
+            } else {
+                stingSnap = 1 - ease((attackTime - 0.52F) / 0.48F);
+            }
+        }
+
+        heart.xRot = (10 * spread - 16 * threat + 15 * flying + 16 * diving - 10 * stingCoil + 16 * stingSnap) * DEG;
         heart.zRot = DEG * (1.9F * pulse + flying * Mth.sin(age * 0.42F) * 4);
-        heart.y = 16.5F - 0.4F * flying * Mth.cos(age * 1.0472F);
-        face.z = -0.65F - 1.28F * unfold;
-        face.y = 1.1F - 0.25F * unfold;
-        face.xRot = -15 * DEG * flying;
-        stalk.xRot = 56 * DEG * spread;
+        heart.y = 16.5F - 0.4F * flying * Mth.cos(age * 1.0472F) - 0.45F * threat + 0.35F * stingSnap;
+        heart.z = 0.85F * threat - 1.4F * diving + 0.7F * stingCoil - 1.9F * stingSnap;
+
+        face.z = -0.65F - 1.28F * unfold - 0.55F * diving - 0.65F * stingSnap;
+        face.y = 1.1F - 0.25F * unfold + 0.15F * stingSnap;
+        face.xRot = (-15 * flying - 11 * diving + 12 * threat + 10 * stingSnap) * DEG;
+        stalk.xRot = (56 * spread + 16 * diving + 10 * stingSnap) * DEG;
+
         for (int i = 0; i < 2; i++) {
             int side = i == 0 ? 1 : -1;
-            husks[i].zRot = -(74 + 3 * flying * flap) * spread * side * DEG;
-            husks[i].yRot = -12 * spread * side * DEG;
-            husks[i].xRot = 9 * spread * DEG;
-            veils[i].zRot = (78 - 96 * unfold - 32 * flap * flying) * side * DEG;
-            veils[i].yRot = -(14 * unfold + 19 * flap * flying) * side * DEG;
-            mandibles[i].xRot = -(16 + 9 * unfold) * DEG;
-            mandibles[i].zRot = -(11 + 15 * unfold * Mth.sin(age * 1.08F)) * side * DEG;
-            hooks[i].zRot = (65 - 42 * unfold) * side * DEG;
-            hooks[i].yRot = 38 * side * DEG * unfold;
-            hooks[i].xRot = -14 * DEG * unfold;
-            knees[i].zRot = (77 - 66 * spread + 17 * flying) * side * DEG;
-            spurs[i].zRot = (85 - 84 * spread + 7 * flying) * side * DEG;
-            spurs[i].yRot = -31 * side * DEG * spread;
-            spurs[i].xRot = 10 * DEG * spread;
+            husks[i].zRot = -(74 + 10 * threat + (3 + 4 * diving) * flying * flap) * spread * side * DEG;
+            husks[i].yRot = -(12 + 8 * diving) * spread * side * DEG;
+            husks[i].xRot = (9 + 8 * diving) * spread * DEG;
+            veils[i].zRot = (78 - 96 * unfold - 12 * threat - (32 + 12 * diving) * flap * flying) * side * DEG;
+            veils[i].yRot = -(14 * unfold + (19 + 8 * diving) * flap * flying) * side * DEG;
+
+            mandibles[i].xRot = -(16 + 9 * unfold - 8 * stingSnap + 3 * side * stingSnap) * DEG;
+            float jawChatter = (15 * unfold * (1 - diving) * Mth.sin(age * (1.08F + 1.1F * threat)));
+            mandibles[i].zRot = (-11 - jawChatter - 16 * diving - 18 * stingCoil + 25 * stingSnap) * side * DEG;
+
+            hooks[i].zRot = (65 - 42 * unfold - 22 * threat - 15 * diving - 26 * stingCoil + 14 * stingSnap) * side * DEG;
+            hooks[i].yRot = (38 * unfold + 10 * threat + 16 * diving - 6 * stingCoil + 30 * stingSnap) * side * DEG;
+            hooks[i].xRot = (-14 * unfold - 8 * diving - 10 * stingCoil + 22 * stingSnap) * DEG;
+
+            knees[i].zRot = (77 - 66 * spread + 17 * flying - 12 * diving - 14 * stingCoil + 18 * stingSnap) * side * DEG;
+            knees[i].yRot = (14 * diving - 6 * stingCoil + 26 * stingSnap) * side * DEG;
+
+            spurs[i].zRot = (85 - 84 * spread + 7 * flying + 12 * diving - 10 * stingSnap) * side * DEG;
+            spurs[i].yRot = (-31 * spread - 12 * diving - 10 * stingSnap) * side * DEG;
+            spurs[i].xRot = (10 * spread + 8 * diving) * DEG;
         }
     }
 }

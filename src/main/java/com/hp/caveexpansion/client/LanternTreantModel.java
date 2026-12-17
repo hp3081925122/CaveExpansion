@@ -257,9 +257,9 @@ final class LanternTreantModel extends HierarchicalModel<LanternTreant> {
             legs[i].y += hipDrop - Math.max(0, s * walk) * 1.9F;
             legs[i].z += hipZ - s * (0.9F * lift - 1.6F * strike + 1.2F * hookShoot - 1.1F * hookYank);
 
-            plates[i].yRot = s * (3 - 43 * rooted - 38 * hookCoil - 52 * hookShoot - 20 * hookYank - 12 * stun) * DEG;
+            plates[i].yRot = s * (3 - 43 * rooted - 38 * hookCoil - 42 * hookShoot - 20 * hookYank - 12 * stun) * DEG;
             plates[i].zRot = -s * (4 + 11 * rooted + 8 * chestOpen) * DEG;
-            plates[i].x += s * (2.6F * rooted + 2.8F * chestOpen);
+            plates[i].x += s * (2.6F * rooted + 2.45F * chestOpen);
             plates[i].z -= 0.9F * rooted + 0.8F * hookShoot;
             roots[i].visible = rooted > 0.01F;
             roots[i].xScale = roots[i].yScale = rooted;

@@ -1,5 +1,9 @@
 package com.hp.caveexpansion.entity;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -11,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -38,8 +43,13 @@ public final class SilkHook extends Projectile {
             SynchedEntityData.defineId(SilkHook.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> ATTACHED_FACE =
             SynchedEntityData.defineId(SilkHook.class, EntityDataSerializers.BYTE);
+    // 客户端与服务端分表登记当前活跃钩头，避免单人模式同 JVM 并发冲突并阻止双手同时射出两枚钩头。
+    private static final Map<UUID, SilkHook> SERVER_ACTIVE = new HashMap<>();
+    private static final Map<UUID, SilkHook> CLIENT_ACTIVE = new HashMap<>();
 
     private final long expiresAt;
+    private UUID trackedOwner;
+    private boolean clientRetracted;
     private ItemStack grapple = ItemStack.EMPTY;
     private BlockHitResult anchor;
     private Vec3 clientTarget;
@@ -71,6 +81,80 @@ public final class SilkHook extends Projectile {
         return entityData.get(OFF_HAND) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
 
+    public boolean isClientRetracted() {
+        return clientRetracted;
+    }
+
+    private static Map<UUID, SilkHook> activeMap(Level level) {
+        return level.isClientSide ? CLIENT_ACTIVE : SERVER_ACTIVE;
+    }
+
+    static SilkHook active(Player player) {
+        var map = activeMap(player.level());
+        SilkHook hook = map.get(player.getUUID());
+        if (hook == null) return null;
+        if (hook.isRemoved() || hook.level() != player.level() || hook.clientRetracted) {
+            map.remove(player.getUUID(), hook);
+            return null;
+        }
+        if (!player.level().isClientSide && player.level().getGameTime() >= hook.expiresAt) {
+            map.remove(player.getUUID(), hook);
+            hook.discard();
+            return null;
+        }
+        return hook;
+    }
+
+    private void track() {
+        Entity owner = getOwner();
+        if (owner instanceof Player player && !isRemoved() && !clientRetracted) {
+            UUID id = player.getUUID();
+            if (trackedOwner != null && !trackedOwner.equals(id)) {
+                activeMap(level()).remove(trackedOwner, this);
+            }
+            trackedOwner = id;
+            activeMap(level()).put(id, this);
+        }
+    }
+
+    private void untrack() {
+        if (trackedOwner != null) {
+            activeMap(level()).remove(trackedOwner, this);
+            trackedOwner = null;
+        }
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
+        if (isAddedToLevel()) track();
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        track();
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        untrack();
+        super.onRemovedFromLevel();
+    }
+
+    void cancelClient() {
+        clientRetracted = true;
+        untrack();
+    }
+
+    void manualRetract(Player player) {
+        // 牵引中途主动收回时重置摔落距离，不额外赋予抵达缓降。
+        if (anchor != null) {
+            player.resetFallDistance();
+        }
+        retract(player);
+    }
+
     @Override
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
         // 在客户端下一刻应用服务端位置，保留上一刻的位置供帧间插值。
@@ -81,6 +165,7 @@ public final class SilkHook extends Projectile {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
+            if (clientRetracted) return;
             if (clientTarget != null) {
                 setPos(clientTarget);
                 clientTarget = null;
@@ -182,6 +267,7 @@ public final class SilkHook extends Projectile {
     }
 
     private void retract(Player player) {
+        untrack();
         player.getCooldowns().addCooldown(ForestMobs.SILK_GRAPPLE.get(), 10);
         discard();
     }

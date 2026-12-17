@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -38,7 +39,7 @@ public final class LanternMimic extends Monster {
     private BlockPos roost;
     private Vec3 strike, patrol;
     private int changeAt, lookAgain, huntAgain, returnUntil;
-    private float open, oldOpen, flutter, oldFlutter;
+    private float open, oldOpen, flutter, oldFlutter, dive, oldDive;
 
     public LanternMimic(EntityType<? extends LanternMimic> type, Level level) {
         super(type, level);
@@ -102,15 +103,21 @@ public final class LanternMimic extends Monster {
         return Mth.lerp(partial, oldFlutter, flutter);
     }
 
+    public float diving(float partial) {
+        return Mth.lerp(partial, oldDive, dive);
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (!level().isClientSide) return;
         oldOpen = open;
         oldFlutter = flutter;
+        oldDive = dive;
         byte state = entityData.get(MODE);
         open = Mth.clamp(open + (state == CLOSED ? -0.12F : 0.13F), 0, 1);
         flutter = Mth.clamp(flutter + (state == DIVE || state == FLY ? 0.24F : -0.22F), 0, 1);
+        dive = Mth.clamp(dive + (state == DIVE ? 0.34F : -0.26F), 0, 1);
     }
 
     @Override
@@ -172,7 +179,10 @@ public final class LanternMimic extends Monster {
         // 只向展翅结束时的位置飞一次，接触目标才结算伤害，扑空也要返回。
         Vec3 to = strike.subtract(position());
         boolean bite = getBoundingBox().inflate(0.16).intersects(prey.getBoundingBox());
-        if (bite) doHurtTarget(prey);
+        if (bite) {
+            swing(InteractionHand.MAIN_HAND);
+            doHurtTarget(prey);
+        }
         if (bite || to.lengthSqr() < 0.075 || tickCount >= changeAt || horizontalCollision || verticalCollision) {
             retreat();
             return;

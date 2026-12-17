@@ -28,10 +28,14 @@ public final class ForestBossBars {
     private static final Style CRIMSON = new Style(BROOD, 102, 13, 67, 0xFFE6AF);
     private static final Style STARLIGHT = new Style(DRAKE, 134, 13, 45, 0xD2F8FF);
     private static final Style ENRAGED = new Style(DRAKE, 134, 102, 56, 0xFFE6AF);
-    private static final int WIDTH = 273, HEIGHT = 44;
-    // 外框缩小一半，铭牌保留原字号，顶部额外留出半块铭牌的高度。
-    private static final int HEADER = 13, ROW_HEIGHT = (HEIGHT + HEADER + 1) / 2 + 1;
-    private static final int GAUGE_X = 36, GAUGE_Y = 17, GAUGE_WIDTH = 201, GAUGE_HEIGHT = 8;
+    // 图集坐标。两端各取 63 像素，保留完整的龙角和蛛腿。
+    private static final int WIDTH = 273, HEADER = 13, SIDE = 63, BODY = 31, CRYSTAL = 49;
+    private static final int GAUGE_X = 36, GAUGE_WIDTH = 201, GAUGE_HEIGHT = 8;
+    // 界面坐标。端饰等比缩小，铭牌下沿与上边框重合两像素。
+    private static final int END_WIDTH = 45, END_TOP = 9, FRAME_TOP = 10, FRAME_HEIGHT = 22;
+    private static final int CRYSTAL_WIDTH = 35;
+    private static final int ROW_HEIGHT = FRAME_TOP + FRAME_HEIGHT + 1;
+    private static final int INSET = 26, FILL_HEIGHT = 6;
     private static final int HOLD_TICKS = 4, DRAIN_TICKS = 14;
     // 每条原版血条独立计时，离场后再次进入会得到新的血条对象。
     private static final Map<LerpingBossEvent, DamageTrail> TRAILS = new WeakHashMap<>();
@@ -72,44 +76,56 @@ public final class ForestBossBars {
         event.setCanceled(true);
         event.setIncrement(ROW_HEIGHT);
         int nameWidth = mc.font.width(name);
-        boolean wide = nameWidth > 40;
-        int panelWidth = wide ? 119 : 89;
-        int panelSource = wide ? 52 : 84;
+        boolean wide = nameWidth > 44;
+        int panelSource = wide ? 52 : 78;
+        int panelWidth = WIDTH - 2 * panelSource;
         RenderSystem.enableBlend();
         var pose = gui.pose();
         pose.pushPose();
-        pose.translate(center, y + HEADER, 0);
-        pose.scale(0.5F, 0.5F, 1);
-        int left = -WIDTH / 2;
-        // 只保留顶部两端的角和蛛腿，中央铭牌单独绘制。
-        int side = 63;
-        gui.blit(style.atlas, left, -HEADER, 0, 0, side, HEADER, WIDTH, style.height);
-        gui.blit(style.atlas, left + WIDTH - side, -HEADER, WIDTH - side, 0, side, HEADER, WIDTH, style.height);
-        gui.blit(style.atlas, left, 0, 0, style.frameY, WIDTH, HEIGHT - HEADER, WIDTH, style.height);
-        drawGauge(gui, style, left + GAUGE_X, GAUGE_Y - HEADER, filled, trail);
+        pose.translate(center - WIDTH / 2, y + FRAME_TOP, 0);
+        drawFrame(gui, style);
+        gui.blit(style.atlas, panelSource, -FRAME_TOP, panelWidth, FRAME_TOP + 2,
+                panelSource, wide ? 88 : 0, panelWidth, HEADER, WIDTH, style.height);
+        pose.translate(INSET, 3, 0);
+        pose.scale((WIDTH - 2 * INSET) / (float) GAUGE_WIDTH, FILL_HEIGHT / (float) GAUGE_HEIGHT, 1);
+        drawGauge(gui, style, filled, trail);
         pose.popPose();
-        gui.blit(style.atlas, center - panelWidth / 2, y, panelWidth, HEADER,
-                panelSource, wide ? 88 : 0, WIDTH - 2 * panelSource, HEADER, WIDTH, style.height);
         RenderSystem.disableBlend();
-        if (nameWidth <= 88) {
-            gui.drawCenteredString(mc.font, name, center, y + 5, style.textColor);
+        if (nameWidth <= 122) {
+            gui.drawCenteredString(mc.font, name, center, y + 4, style.textColor);
         } else {
-            String shortName = mc.font.plainSubstrByWidth(name.getString(), 88 - mc.font.width("…")) + "…";
-            gui.drawCenteredString(mc.font, shortName, center, y + 5, style.textColor);
+            String shortName = mc.font.plainSubstrByWidth(name.getString(), 122 - mc.font.width("…")) + "…";
+            gui.drawCenteredString(mc.font, shortName, center, y + 4, style.textColor);
         }
     }
 
-    private static void drawGauge(GuiGraphics gui, Style style, int x, int y, int filled, DamageTrail trail) {
+    private static void drawFrame(GuiGraphics gui, Style style) {
+        int rail = (WIDTH - CRYSTAL_WIDTH) / 2 - END_WIDTH;
+        int sourceRail = (WIDTH - CRYSTAL) / 2 - SIDE;
+        for (int i = 0; i < 2; i++) {
+            int x = i * (WIDTH - END_WIDTH);
+            int u = i * (WIDTH - SIDE);
+            gui.blit(style.atlas, x, -END_TOP, END_WIDTH, END_TOP, u, 0, SIDE, HEADER, WIDTH, style.height);
+            gui.blit(style.atlas, x, 0, END_WIDTH, FRAME_HEIGHT,
+                    u, style.frameY, SIDE, BODY, WIDTH, style.height);
+            gui.blit(style.atlas, END_WIDTH + i * (rail + CRYSTAL_WIDTH), 0, rail, FRAME_HEIGHT,
+                    SIDE + i * (sourceRail + CRYSTAL), style.frameY, sourceRail, BODY, WIDTH, style.height);
+        }
+        gui.blit(style.atlas, END_WIDTH + rail, 0, CRYSTAL_WIDTH, FRAME_HEIGHT,
+                SIDE + sourceRail, style.frameY, CRYSTAL, BODY, WIDTH, style.height);
+    }
+
+    private static void drawGauge(GuiGraphics gui, Style style, int filled, DamageTrail trail) {
         int lost = Math.round(trail.edge) - filled;
         if (lost > 0) {
             gui.setColor(1, 1, 1, trail.alpha);
-            gui.blit(style.atlas, x + filled, y, GAUGE_X + filled, 78, lost, GAUGE_HEIGHT, WIDTH, style.height);
+            gui.blit(style.atlas, filled, 0, GAUGE_X + filled, 78, lost, GAUGE_HEIGHT, WIDTH, style.height);
             gui.setColor(1, 1, 1, 1);
         }
         if (filled == 0) return;
-        gui.blit(style.atlas, x, y, GAUGE_X, style.fillY, filled, GAUGE_HEIGHT, WIDTH, style.height);
+        gui.blit(style.atlas, 0, 0, GAUGE_X, style.fillY, filled, GAUGE_HEIGHT, WIDTH, style.height);
         if (filled < GAUGE_WIDTH) {
-            gui.blit(style.atlas, x + filled - 1, y, 242, style.fillY, 1, GAUGE_HEIGHT, WIDTH, style.height);
+            gui.blit(style.atlas, filled - 1, 0, 242, style.fillY, 1, GAUGE_HEIGHT, WIDTH, style.height);
         }
     }
 

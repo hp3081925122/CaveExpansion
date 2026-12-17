@@ -111,15 +111,15 @@
     "creature": [
       {
         "type": "caveexpansion:moss_antler_deer",
-        "maxCount": 4,
+        "maxCount": 3,
         "minCount": 2,
-        "weight": 12
+        "weight": 7
       },
       {
         "type": "caveexpansion:bough_monkey",
         "maxCount": 3,
-        "minCount": 1,
-        "weight": 9
+        "minCount": 2,
+        "weight": 18
       },
       {
         "type": "caveexpansion:parasol_crab",
@@ -130,8 +130,8 @@
       {
         "type": "caveexpansion:tuftail",
         "maxCount": 3,
-        "minCount": 1,
-        "weight": 15
+        "minCount": 2,
+        "weight": 21
       }
     ],
     "misc": [],
@@ -176,7 +176,7 @@
         "type": "caveexpansion:echo_bat",
         "minCount": 1,
         "maxCount": 1,
-        "weight": 5
+        "weight": 2
       }
     ],
     "underground_water_creature": [],

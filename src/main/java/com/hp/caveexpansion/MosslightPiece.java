@@ -5,7 +5,9 @@ import com.hp.caveexpansion.entity.Mosskin;
 import com.hp.caveexpansion.entity.RanchGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
@@ -65,6 +68,25 @@ final class MosslightPiece extends TemplateStructurePiece {
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level,
                                     RandomSource random, BoundingBox clip) {
         if (!clip.isInside(pos)) return;
+        if (name.startsWith("grave_lamp_") || name.startsWith("grave_dust_")) {
+            // 灯和棺底可能分属两个区块，按模板原点为每对墓选出同一座魂灯墓。
+            int grave = name.charAt(name.length() - 1) - '0';
+            if (grave < 0 || grave >= 8) return;
+            long seed = level.getLevel().getSeed();
+            long pattern = new ForestTerrain(seed).hash(templatePosition.getX(), templatePosition.getZ());
+            boolean lit = ((pattern >>> (grave / 2)) & 1) == (grave & 1);
+            if (name.startsWith("grave_lamp_")) {
+                level.setBlock(pos, (lit ? Blocks.SOUL_LANTERN : Blocks.CANDLE).defaultBlockState(), Block.UPDATE_CLIENTS);
+            } else {
+                level.setBlock(pos, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (level.getBlockEntity(pos) instanceof BrushableBlockEntity dust) {
+                    String table = lit ? "archaeology/grave_seal" : "archaeology/grave_offering";
+                    dust.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                            ResourceLocation.fromNamespaceAndPath(MOD_ID, table)), seed ^ pos.asLong());
+                }
+            }
+            return;
+        }
         if (name.startsWith("vein_")) {
             // 每个矿簇的标记共用一个种子，跨区块生成顺序不影响矿种。
             long seed = level.getLevel().getSeed() ^ templatePosition.asLong();

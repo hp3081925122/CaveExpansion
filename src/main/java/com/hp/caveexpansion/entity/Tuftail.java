@@ -127,12 +127,13 @@ public final class Tuftail extends TamableAnimal {
     @Override
     public boolean isFood(ItemStack stack) { return false; }
 
-    // 保持原有洞穴生成和野生个体的远距离清理规则，驯服后常驻。
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) { return 0; }
 
     @Override
-    public boolean removeWhenFarAway(double distance) { return !isTame(); }
+    public boolean removeWhenFarAway(double distanceSquared) {
+        return !isTame() && distanceSquared > ForestFloorSpawner.KEEP_DISTANCE_SQUARED;
+    }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {

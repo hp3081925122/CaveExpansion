@@ -33,7 +33,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
     private int growTicks;
     private static final EntityDataAccessor<Boolean> TUCKED =
             SynchedEntityData.defineId(ParasolCrab.class, EntityDataSerializers.BOOLEAN);
-    private static final int SNAP_LENGTH = 11;
+    private static final int SNAP_LENGTH = 13;
     private static final byte SNAP_EVENT = 4;
     private BlockPos stipe;
     private int searchTicks, awakeTicks, restTicks, angryTicks, nextAttack;
@@ -62,6 +62,11 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
         var floor = level.getBlockState(pos.below());
         return (floor.is(HUMUS.get()) || floor.is(Blocks.MOSS_BLOCK) || floor.is(STIPE.get()))
                 && level.getBiome(pos).is(FOREST) && nearbyStipe(level, pos) != null;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSquared) {
+        return distanceSquared > ForestFloorSpawner.KEEP_DISTANCE_SQUARED;
     }
 
     @Override
@@ -298,6 +303,7 @@ public final class ParasolCrab extends PathfinderMob implements IShearable {
                 getNavigation().stop();
                 if (tickCount >= nextAttack) {
                     level().broadcastEntityEvent(ParasolCrab.this, SNAP_EVENT);
+                    playSound(SoundEvents.ARMADILLO_BRUSH, 0.55F, 1.55F);
                     committed = target;
                     strikeAt = tickCount + 6;
                     nextAttack = tickCount + 28;

@@ -192,6 +192,7 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         double dz = target.getZ() - getZ();
         double dy = target.getY(0.4) - arrow.getY();
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.6F, 3);
+        swing(InteractionHand.MAIN_HAND);
         playSound(SoundEvents.ARROW_SHOOT, 0.85F, 1.0F);
         level().addFreshEntity(arrow);
     }

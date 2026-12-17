@@ -77,6 +77,21 @@ final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
         return root;
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void setupAnim(ParasolCrab creature, float stride, float amount, float age, float yaw, float pitch) {
         umbrella.getChild("button").visible = creature.ripe();
@@ -87,44 +102,69 @@ final class ParasolCrabModel extends HierarchicalModel<ParasolCrab> {
         float walk = Mth.clamp(amount * 1.85F, 0, 1) * active;
         float scuttle = stride * 1.26F;
         float sway = Mth.sin(time * 0.131F);
-        float attack = creature.snapTime(partial);
-        float windup = attack < 4 ? attack / 4 : Math.max(0, (6 - attack) / 2);
-        float snap = attack < 4 ? 0 : attack < 6 ? (attack - 4) / 2 : Math.max(0, (11 - attack) / 5);
 
-        // 伪装时将蟹身完整收入菌柄，基础层与发光层共用同一可见性。
+        // 4.4 刻宽幅张螯蓄势 -> 1.6 刻全身前冲交叉剪螯 -> 2.2 刻咬合顿帧 -> 4.8 刻平顺回位。
+        float attack = creature.snapTime(partial);
+        float windup = 0, snap = 0;
+        if (attack > 0) {
+            if (attack < 4.4F) {
+                windup = quadOut(attack / 4.4F);
+            } else if (attack < 6.0F) {
+                snap = snapOut((attack - 4.4F) / 1.6F);
+                windup = 1 - snap;
+            } else if (attack < 8.2F) {
+                snap = 1.0F - 0.06F * ((attack - 6.0F) / 2.2F);
+            } else {
+                snap = 0.94F * (1 - ease((attack - 8.2F) / 4.8F));
+            }
+        }
+
+        // 伪装时将蟹身完整收入菌柄，基础层与发光层共用同一可见性；前冲时菌盖、菌柄与蟹身同步位移防止脱节。
         float tuck = Math.min(1, 1.2F * folded);
+        float bodyZ = 1.25F * windup - 2.65F * snap;
         crab.visible = tuck < 0.999F;
         crab.xScale = 1 - 0.85F * tuck;
         crab.yScale = 1 - 0.63F * tuck;
         crab.zScale = 1 - 0.82F * tuck;
-        crab.z = -0.7F + 1.45F * tuck;
-        stem.y = 15 + 3.2F * Math.min(1, 1.5F * folded);
-        umbrella.y = 14.5F + 1.1F * folded * folded - active * (0.08F + sway * 0.08F);
-        umbrella.zRot = (1 + active * (3 + 1.5F * sway) + 4 * walk * Mth.sin(scuttle) - 4 * windup) * DEG_TO_RAD;
-        umbrella.xRot = (active * sway + walk * 2 * Mth.sin(2 * scuttle) - 5 * windup + 7 * snap) * DEG_TO_RAD;
-        leftEye.xRot = (4 + 6 * sway) * DEG_TO_RAD;
-        rightEye.xRot = (4 + 5 * Mth.sin(time * 0.131F - 1.4F)) * DEG_TO_RAD;
+        crab.y = 19.3F - 0.45F * windup + 0.35F * snap;
+        crab.z = -0.7F + 1.45F * tuck + bodyZ;
+        crab.xRot = (-8 * windup + 10 * snap) * DEG_TO_RAD;
+
+        stem.y = 15 + 3.2F * Math.min(1, 1.5F * folded) - 0.35F * windup + 0.25F * snap;
+        stem.z = 0.75F + bodyZ;
+        stem.xRot = (-6 * windup + 8 * snap) * DEG_TO_RAD;
+
+        umbrella.y = 14.5F + 1.1F * folded * folded - active * (0.08F + sway * 0.08F) - 0.35F * windup + 0.25F * snap;
+        umbrella.z = 1.0F + bodyZ - 0.35F * snap;
+        umbrella.zRot = (1 + active * (3 + 1.5F * sway) + 4 * walk * Mth.sin(scuttle) - 6 * windup + 3 * snap) * DEG_TO_RAD;
+        umbrella.xRot = (active * sway + walk * 2 * Mth.sin(2 * scuttle) - 12 * windup + 15 * snap) * DEG_TO_RAD;
+        leftEye.xRot = (4 + 6 * sway - 8 * windup + 10 * snap) * DEG_TO_RAD;
+        rightEye.xRot = (4 + 5 * Mth.sin(time * 0.131F - 1.4F) - 8 * windup + 10 * snap) * DEG_TO_RAD;
         leftEye.yRot = rightEye.yRot = Mth.clamp(yaw, -28, 28) * DEG_TO_RAD;
 
-        float pinch = (-13 - 26 * windup + 12 * snap + 10 * folded) * DEG_TO_RAD;
-        leftPincer.yRot = pinch;
-        rightPincer.yRot = -pinch;
-        leftPincer.zRot = (-4 - 9 * windup + 2 * snap) * DEG_TO_RAD;
-        rightPincer.zRot = -leftPincer.zRot;
-        float lift = -5 - 19 * windup - 7 * snap - 17 * folded;
+        // 双螯蓄力大张，合击时上下错位交叉剪合，避免零厚度螯面共面闪烁。
+        leftPincer.yRot = (-13 - 36 * windup + 36 * snap + 10 * folded) * DEG_TO_RAD;
+        rightPincer.yRot = -(-13 - 36 * windup + 32 * snap + 10 * folded) * DEG_TO_RAD;
+        leftPincer.zRot = (-4 - 16 * windup + 8 * snap) * DEG_TO_RAD;
+        rightPincer.zRot = -(-4 - 16 * windup + 5 * snap) * DEG_TO_RAD;
+        float lift = -5 - 26 * windup + 4 * snap - 17 * folded;
         float drift = 4 * sway + 8 * walk * Mth.sin(scuttle);
-        leftPincer.xRot = (lift - drift) * DEG_TO_RAD;
-        rightPincer.xRot = (lift + drift) * DEG_TO_RAD;
-        leftPincer.z = rightPincer.z = -3.3F + 0.3F * windup - 1.6F * snap;
-        leftPincer.y = rightPincer.y = 0.3F - 0.3F * windup - 0.1F * snap;
+        leftPincer.xRot = (lift - drift - 3 * snap) * DEG_TO_RAD;
+        rightPincer.xRot = (lift + drift + 3 * snap) * DEG_TO_RAD;
+        leftPincer.z = rightPincer.z = -3.3F + 0.55F * windup - 2.35F * snap;
+        leftPincer.y = 0.3F - 0.45F * windup - 0.32F * snap;
+        rightPincer.y = 0.3F - 0.45F * windup + 0.22F * snap;
+
         for (int i = 0; i < PAIRS.length; i++) {
             float phase = scuttle + 2.1991F * i;
             float swing = 9 * walk * Mth.sin(phase);
             float rise = 8 * walk * Mth.cos(phase);
-            left[i].yRot = (FAN[i] - swing) * DEG_TO_RAD;
-            right[i].yRot = (-FAN[i] + swing) * DEG_TO_RAD;
-            left[i].zRot = (-5 - Math.max(0, rise)) * DEG_TO_RAD;
-            right[i].zRot = (5 + Math.max(0, -rise)) * DEG_TO_RAD;
+            float braceYaw = (i < 2 ? 12 : 6) * windup - (i < 2 ? 16 : 12) * snap;
+            float braceLift = (i == 0 ? 18 : i == 1 ? 10 : 3) * windup;
+            left[i].yRot = (FAN[i] - swing + braceYaw) * DEG_TO_RAD;
+            right[i].yRot = (-FAN[i] + swing - braceYaw) * DEG_TO_RAD;
+            left[i].zRot = (-5 - Math.max(0, rise) - braceLift + 4 * snap) * DEG_TO_RAD;
+            right[i].zRot = (5 + Math.max(0, -rise) + braceLift - 4 * snap) * DEG_TO_RAD;
         }
     }
 }

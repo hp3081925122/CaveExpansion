@@ -3,6 +3,7 @@ package com.hp.caveexpansion.entity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -91,6 +92,7 @@ public final class MosskinArcher extends Monster implements RangedAttackMob {
         double dz = target.getZ() - archer.getZ();
         double dy = target.getY(0.4) - arrow.getY();
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2, dz, 1.6F, 4);
+        archer.swing(InteractionHand.MAIN_HAND);
         archer.playSound(SoundEvents.ARROW_SHOOT, 0.85F, 1.12F);
         archer.level().addFreshEntity(arrow);
     }

@@ -1,6 +1,6 @@
 # 倒悬森林探索战利品
 
-以下按搜完一整座建筑计算。包括全部 29 种结构，以及横向树洞和暮青树桩两个地物。只统计随机箱桶，交易、牧养人货桶、可开采方块、生物掉落和试炼结算另计。
+以下按搜完一整座建筑计算。包括全部 29 种结构，以及横向树洞和暮青树桩两个地物。统计随机箱桶，地下墓园单列考古和主棺宝库。交易、牧养人货桶、可开采方块、生物掉落和试炼结算另计。
 
 ## 优先去哪里
 
@@ -634,7 +634,11 @@
 <details>
 <summary>地下墓园 · buried_cemetery</summary>
 
-[`crypt_reliquary`](../src/main/resources/data/caveexpansion/loot_table/chests/crypt_reliquary.json)
+- [入口工具桶](../src/main/resources/data/caveexpansion/loot_table/chests/gravekeeper_tools.json)必有一把石锹和一把刷子。
+- 四座魂灯墓和地下两处青烛陪葬坑各能刷出一枚[归魂陶片](../src/main/resources/data/caveexpansion/loot_table/archaeology/grave_seal.json)。直接破坏可疑沙砾会损失陶片。普通的悲恸纹样陶片不能代替归魂陶片。
+- 四座[普通墓](../src/main/resources/data/caveexpansion/loot_table/archaeology/grave_offering.json)各刷出一件随葬品。每座墓的骨头、金粒、紫水晶碎片各占 20%，粗星银、回响耳膜各占 15%，采矿纹样陶片占 10%。
+
+下表仅统计[主棺宝库](../src/main/resources/data/caveexpansion/loot_table/chests/crypt_reliquary.json)一次开启的奖励。每人限开一次，每次消耗三枚归魂陶片。陶片由所有玩家共享。
 
 | 物品 | 至少一次 | 获得时的总数 |
 | --- | ---: | ---: |

@@ -53,7 +53,7 @@ public final class EchoBat extends Monster {
                                    BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || pos.getY() > 5
                 || !level.isEmptyBlock(pos) || !level.getBiome(pos).is(FOREST)
-                || level.getBrightness(LightLayer.BLOCK, pos) > 7 || !level.isAreaLoaded(pos, 14)) return false;
+                || level.getBrightness(LightLayer.BLOCK, pos) > 7 || !level.isAreaLoaded(pos, 20)) return false;
         for (int i = 1; i <= 4; i++) if (!level.isEmptyBlock(pos.above(i))) return false;
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (!level.isEmptyBlock(pos.relative(side)) || !level.isEmptyBlock(pos.relative(side, 2))) return false;
@@ -62,7 +62,7 @@ public final class EchoBat extends Monster {
         int drop = 1;
         while (drop <= 22 && level.isEmptyBlock(pos.below(drop))) drop++;
         return drop >= 8 && drop <= 22
-                && level.getEntitiesOfClass(EchoBat.class, new AABB(pos).inflate(14, 10, 14)).isEmpty();
+                && level.getEntitiesOfClass(EchoBat.class, new AABB(pos).inflate(20, 14, 20)).isEmpty();
     }
 
     @Override

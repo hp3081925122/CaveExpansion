@@ -61,6 +61,8 @@ final class ForestRuin extends Structure {
     }
 
     static final int BLEND = 7;
+    // 墓园模板以地下主墓室的地板为底，地表在其上十格。
+    private static final int CEMETERY_DEPTH = 10;
     private static final MapCodec<ForestRuin> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(ruin -> ruin.kind)
     ).apply(instance, ForestRuin::new));
@@ -103,7 +105,7 @@ final class ForestRuin extends Structure {
     boolean aquatic() { return kind.group == SiteGroup.LAKE; }
 
     int groundY(BoundingBox box, Rotation turn, int x, int z) {
-        if (kind == Kind.BURIED_CEMETERY) return box.minY() + 5;
+        if (kind == Kind.BURIED_CEMETERY) return box.minY() + CEMETERY_DEPTH;
         if (kind != Kind.GLOWLAKE_FISHERY) return box.minY();
         var facing = turn.rotate(net.minecraft.core.Direction.SOUTH);
         int shore = (x - box.getCenter().getX()) * facing.getStepX() + (z - box.getCenter().getZ()) * facing.getStepZ();
@@ -163,7 +165,7 @@ final class ForestRuin extends Structure {
                 if (approach <= WATER_LINE || approach > WATER_LINE + 5
                         || terrain.floorHeight(lake.getX(), lake.getZ(), 1) > WATER_LINE - 1) continue;
             } else if (!aquatic() && (approach <= WATER_LINE || Math.abs(approach - base) > 3)) continue;
-            int bottom = kind == Kind.BURIED_CEMETERY ? base - 5 : base;
+            int bottom = kind == Kind.BURIED_CEMETERY ? base - CEMETERY_DEPTH : base;
             BlockPos corner = center.atY(bottom).offset(new BlockPos(-kind.halfWidth, 0, -kind.halfDepth).rotate(turn));
             String variant = switch (kind) {
                 case ABANDONED_CAMP, OVERTURNED_CART, BROKEN_ARCH -> "_" + (1 + context.random().nextInt(3));

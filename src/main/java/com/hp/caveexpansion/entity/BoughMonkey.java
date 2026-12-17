@@ -75,6 +75,11 @@ public final class BoughMonkey extends PathfinderMob {
     }
 
     @Override
+    public boolean removeWhenFarAway(double distanceSquared) {
+        return distanceSquared > ForestFloorSpawner.KEEP_DISTANCE_SQUARED;
+    }
+
+    @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
         return branch(level.getBlockState(pos.below())) ? 5 : 0;
     }

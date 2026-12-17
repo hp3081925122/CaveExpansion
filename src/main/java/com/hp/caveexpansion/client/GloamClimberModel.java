@@ -99,43 +99,87 @@ final class GloamClimberModel extends HierarchicalModel<GloamClimber> {
         return root;
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void setupAnim(GloamClimber lizard, float stride, float amount, float age, float yaw, float pitch) {
-        float flare = lizard.display(age - lizard.tickCount);
-        float leap = lizard.leaping(age - lizard.tickCount);
+        float partial = age - lizard.tickCount;
+        float flare = lizard.display(partial);
+        float leap = lizard.leaping(partial);
         float walk = amount * (1 - leap) * (1 - flare);
         float beat = stride * 1.18F;
         float bend = Mth.sin(beat) * walk;
         float breath = Mth.sin(age * 0.18F);
-        saddle.y = 19 + 0.65F * flare - 0.48F * Math.abs(bend);
-        saddle.xRot = 0.1F * flare - 0.18F * leap;
-        saddle.yRot = bend * 0.105F;
-        skull.yRot = Mth.clamp(yaw, -38, 38) * RAD - saddle.yRot;
-        skull.xRot = lizard.wall() == Direction.DOWN ? Mth.clamp(pitch, -22, 17) * RAD - 0.31F * flare
-                : -0.32F - 0.36F * flare;
-        dewlap.yScale = 0.84F + 0.075F * breath + 0.57F * flare;
-        dewlap.xScale = 1 + 0.32F * flare;
-        rump.yRot = -0.32F * bend + 0.05F * breath;
-        coil.yRot = 0.21F * (1 - leap) + 0.32F * walk * Mth.sin(beat - 1.6F) + 0.14F * Mth.sin(age * 0.12F);
-        tip.yRot = 0.37F * (1 - leap) + 0.25F * Mth.sin(age * 0.12F - 0.8F) + 0.3F * walk * Mth.sin(beat - 2.6F);
-        tip.xRot = 0.24F - 0.5F * flare - 0.2F * leap;
-        float armYaw = Mth.lerp(leap, ARM_REST_YAW, 32);
-        float legYaw = Mth.lerp(leap, LEG_REST_YAW + 12 * flare, -37);
-        // 蹲伏时向外让开前爪，扑跃时补偿大腿后摆。
-        float padYaw = Mth.lerp(leap, HIND_PAD_YAW - 44 * flare, HIND_PAD_YAW + 33);
+
+        // 近战与扑击触敌共用非线性撕咬抓挠包络：短促侧头收身 -> 爆发前窜撕咬与双爪内扒 -> 平顺回位。
+        float biteCoil = 0, biteSnap = 0;
+        if (attackTime > 0) {
+            if (attackTime < 0.25F) {
+                biteCoil = quadOut(attackTime / 0.25F);
+            } else if (attackTime < 0.52F) {
+                biteSnap = snapOut((attackTime - 0.25F) / 0.27F);
+                biteCoil = 1 - biteSnap;
+            } else {
+                biteSnap = 1 - ease((attackTime - 0.52F) / 0.48F);
+            }
+        }
+        float tiltSign = ((lizard.getId() + (lizard.tickCount - lizard.swingTime)) & 1) == 0 ? 1 : -1;
+        float fanOpen = Math.max(flare, 0.78F * biteCoil + 0.96F * biteSnap);
+        float threatFlutter = Mth.sin(age * 1.45F) * (5.5F * flare + 4.0F * biteSnap);
+
+        saddle.y = 19 + 0.95F * flare - 0.5F * leap - 0.48F * Math.abs(bend) - 0.35F * biteCoil + 0.3F * biteSnap;
+        saddle.z = 1.85F * flare - 1.65F * leap + 1.15F * biteCoil - 2.55F * biteSnap;
+        saddle.xRot = -0.14F * flare - 0.22F * leap - 0.14F * biteCoil + 0.19F * biteSnap;
+        saddle.yRot = bend * 0.105F + tiltSign * (-0.09F * biteCoil + 0.13F * biteSnap);
+        saddle.zRot = tiltSign * (-0.06F * biteCoil + 0.08F * biteSnap);
+
+        skull.z = -4.5F + 0.55F * biteCoil - 1.25F * biteSnap;
+        skull.yRot = Mth.clamp(yaw, -38, 38) * RAD - saddle.yRot + tiltSign * (9 * biteCoil - 13 * biteSnap) * RAD;
+        skull.xRot = (lizard.wall() == Direction.DOWN ? Mth.clamp(pitch, -22, 17) * RAD - 0.34F * flare
+                : -0.32F - 0.38F * flare) - 0.25F * biteCoil + 0.36F * biteSnap;
+        skull.zRot = tiltSign * (-13 * biteCoil + 20 * biteSnap) * RAD;
+
+        dewlap.yScale = 0.84F + 0.075F * breath + 0.62F * fanOpen + 0.015F * threatFlutter;
+        dewlap.xScale = 1 + 0.35F * fanOpen;
+
+        rump.yRot = -0.32F * bend + 0.05F * breath + tiltSign * (0.18F * biteCoil - 0.28F * biteSnap);
+        coil.yRot = 0.21F * (1 - leap) + 0.32F * walk * Mth.sin(beat - 1.6F) + 0.14F * Mth.sin(age * 0.12F)
+                + 0.26F * flare + tiltSign * (0.22F * biteCoil - 0.34F * biteSnap);
+        tip.yRot = 0.37F * (1 - leap) + 0.25F * Mth.sin(age * 0.12F - 0.8F) + 0.3F * walk * Mth.sin(beat - 2.6F)
+                + 0.32F * flare + tiltSign * (0.24F * biteCoil - 0.38F * biteSnap);
+        tip.xRot = 0.24F - 0.55F * flare - 0.24F * leap + 0.22F * biteSnap;
+
+        float armYaw = Mth.lerp(leap, ARM_REST_YAW - 12 * flare, 42) + 40 * biteCoil + 16 * biteSnap;
+        float legYaw = Mth.lerp(leap, LEG_REST_YAW + 18 * flare, -44) + 14 * biteCoil - 24 * biteSnap;
+        // 蹲伏时向外让开前爪，扑跃与撕咬前蹬时补偿大腿后摆。
+        float padYaw = Mth.lerp(leap, HIND_PAD_YAW - 48 * flare, HIND_PAD_YAW + 38) + 20 * biteSnap;
         for (int i = 0; i < 2; i++) {
             int sign = i == 0 ? 1 : -1;
             float lift = Mth.cos(beat) * walk * sign;
-            fans[i].yRot = sign * (-71 + 63 * flare) * RAD;
-            fans[i].zRot = sign * (-17 + 10 * flare) * RAD;
+            fans[i].yRot = sign * (-71 + 65 * fanOpen + threatFlutter) * RAD;
+            fans[i].zRot = sign * (-17 + 11 * fanOpen) * RAD;
             // 满步幅时向外伸展 32 度、向内只收 8 度，给同侧的肘和膝留出间隙。
             float swing = 20 * bend + 12 * walk * sign;
             arms[i].yRot = (sign * armYaw + swing) * RAD;
             legs[i].yRot = (sign * legYaw - swing) * RAD;
-            arms[i].zRot = sign * (0.21F - Math.max(0, lift) * 0.29F - 0.13F * flare);
-            legs[i].zRot = sign * (0.21F + Math.min(0, lift) * 0.26F - 0.12F * flare);
-            wrists[i].xRot = -0.56F - 0.61F * leap;
-            ankles[i].xRot = 0.54F + 0.52F * leap - 0.46F * flare;
+            arms[i].zRot = sign * (0.21F - Math.max(0, lift) * 0.29F - 0.15F * flare - 0.34F * leap
+                    - 0.42F * biteCoil + 0.24F * biteSnap);
+            legs[i].zRot = sign * (0.21F + Math.min(0, lift) * 0.26F - 0.14F * flare - 0.12F * biteSnap);
+            wrists[i].xRot = -0.56F - 0.65F * leap + 0.22F * biteCoil - 0.54F * biteSnap;
+            ankles[i].xRot = 0.54F + 0.56F * leap - 0.52F * flare + 0.38F * biteSnap;
             heels[i].xRot = -ankles[i].xRot;
             hindPads[i].yRot = sign * padYaw * RAD;
         }

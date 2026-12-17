@@ -34,7 +34,7 @@ public final class AetherAmber {
             ENTITIES.register("aether_amber_core", () -> BlockEntityType.Builder.of(AmberCore.Lift::new, CORE.get()).build(null));
 
     static final DeferredItem<AmberOre.Raw> RAW = ITEMS.registerItem("raw_aether_amber", AmberOre.Raw::new);
-    static final DeferredItem<Item> SHARD = ITEMS.registerSimpleItem("aether_amber_shard", new Item.Properties().fireResistant());
+    static final DeferredItem<AmberOre.Shard> SHARD = ITEMS.registerItem("aether_amber_shard", AmberOre.Shard::new);
     static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("aether_amber_ingot", new Item.Properties().fireResistant());
     private static final DeferredItem<Item> TEMPLATE = ITEMS.registerSimpleItem("aether_amber_upgrade_smithing_template");
     public static final DeferredItem<AetherBow> BOW = ITEMS.registerItem("aether_bow", AetherBow::new);

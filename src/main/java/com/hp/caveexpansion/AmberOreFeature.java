@@ -11,7 +11,8 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 final class AmberOreFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Direction[] SIDES = Direction.values();
+    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+    private static final int[] STEP_Y = {0, 1, -1};
 
     AmberOreFeature() { super(NoneFeatureConfiguration.CODEC); }
 
@@ -27,30 +28,30 @@ final class AmberOreFeature extends Feature<NoneFeatureConfiguration> {
             if (!level.getBlockState(roof).is(Blocks.DEEPSLATE) || !level.getBlockState(roof.above()).is(Blocks.DEEPSLATE)
                     || !level.isEmptyBlock(roof.below()) || !level.isEmptyBlock(roof.below(2))
                     || !level.isEmptyBlock(roof.below(3))) continue;
-            var start = roof.above(2 + random.nextInt(7));
-            boolean exposed = random.nextInt(24) == 0;
-            if (exposed) start = roof;
-            if (!placeOre(level, start, exposed)) return false;
+            if (!placeExposedOre(level, roof)) return false;
             int size = 1 + random.nextInt(3);
             int placed = 1;
-            int offset = random.nextInt(SIDES.length);
-            for (int i = 0; i < SIDES.length && placed < size; i++) {
-                var next = start.relative(SIDES[(i + offset) % SIDES.length]);
-                if (next.getY() >= y + 2 && next.getY() <= y + 8 && placeOre(level, next, false)) placed++;
+            int offset = random.nextInt(HORIZONTAL.length);
+            for (int i = 0; i < HORIZONTAL.length && placed < size; i++) {
+                var neighbor = roof.relative(HORIZONTAL[(i + offset) % HORIZONTAL.length]);
+                for (int dy : STEP_Y) {
+                    if (placeExposedOre(level, neighbor.offset(0, dy, 0))) {
+                        placed++;
+                        break;
+                    }
+                }
             }
-            if (exposed) level.scheduleTick(start, AetherAmber.ORE.get(), 5);
+            // 仅在起始块注册计划刻，其 3 格检测范围已覆盖整簇 1~3 格矿脉；起始块被挖后邻块会经由 neighborChanged 接管。
+            level.scheduleTick(roof, AetherAmber.ORE.get(), 5);
             return true;
         }
         return false;
     }
 
-    private static boolean placeOre(WorldGenLevel level, BlockPos pos, boolean exposed) {
-        if (!level.ensureCanWrite(pos) || !level.getBlockState(pos).is(BlockTags.BASE_STONE_OVERWORLD)) return false;
-        if (!exposed) {
-            for (var side : SIDES) {
-                if (!level.getBlockState(pos.relative(side)).isCollisionShapeFullBlock(level, pos.relative(side))) return false;
-            }
-        }
+    private static boolean placeExposedOre(WorldGenLevel level, BlockPos pos) {
+        var below = pos.below();
+        if (!level.ensureCanWrite(pos) || !level.ensureCanWrite(below)) return false;
+        if (!level.getBlockState(pos).is(BlockTags.BASE_STONE_OVERWORLD) || !level.isEmptyBlock(below)) return false;
         return level.setBlock(pos, AetherAmber.ORE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 }

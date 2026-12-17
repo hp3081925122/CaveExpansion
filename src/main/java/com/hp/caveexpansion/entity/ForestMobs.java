@@ -130,7 +130,8 @@ public final class ForestMobs {
     public static final DeferredItem<ClimbingGlovesItem> BROODMOTHER_SILK_GLOVES =
             MOB_ITEMS.registerItem("broodmother_silk_gloves", props -> new ClimbingGlovesItem(props.rarity(Rarity.RARE), 2));
     public static final DeferredItem<MosskinQuiverItem> QUIVER = MOB_ITEMS.registerItem("mosskin_quiver", MosskinQuiverItem::new);
-    public static final DeferredItem<Item> TREANT_HEART = MOB_ITEMS.registerSimpleItem("treant_heart");
+    public static final DeferredItem<Item> TREANT_HEART =
+            MOB_ITEMS.registerSimpleItem("treant_heart", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> ROTWOOD_PLATE = MOB_ITEMS.registerSimpleItem("rotwood_plate");
     public static final DeferredItem<Item> BROKEN_MANDIBLE = MOB_ITEMS.registerSimpleItem("broken_mandible");
     public static final DeferredItem<Item> VENOM_WEAVER_FANG = MOB_ITEMS.registerSimpleItem("venom_weaver_fang");
@@ -191,6 +192,7 @@ public final class ForestMobs {
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             GlovesCurio.register();
             QuiverCurio.register();
+            TreantHeartCurio.register();
         }));
     }
 
@@ -269,6 +271,7 @@ public final class ForestMobs {
             event.accept(CLIMBING_GLOVES.get());
             event.accept(BROODMOTHER_SILK_GLOVES.get());
             event.accept(QUIVER.get());
+            event.accept(TREANT_HEART.get());
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(AMBER_STEW.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
@@ -277,7 +280,6 @@ public final class ForestMobs {
             event.accept(MOTH_DUST.get());
             event.accept(ANGLER_SPIDER_SILK.get());
             event.accept(BROODMOTHER_SILK.get());
-            event.accept(TREANT_HEART.get());
             event.accept(ECHO_MEMBRANE.get());
             event.accept(CLIMBER_PAD.get());
             event.accept(ROTWOOD_PLATE.get());

@@ -1,13 +1,17 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.client.AmberEffects;
+import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,6 +68,15 @@ final class AmberOre extends Block {
         }
     }
 
+    static void appendSourceTooltip(List<Component> lines) {
+        lines.add(Component.translatable("item.caveexpansion.aether_amber.source").withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        appendSourceTooltip(lines);
+    }
+
     static final class Raw extends Item {
         Raw(Item.Properties properties) { super(properties.fireResistant()); }
 
@@ -72,6 +85,20 @@ final class AmberOre extends Block {
             var movement = entity.getDeltaMovement();
             entity.setDeltaMovement(movement.x, Math.min(0.115, movement.y + 0.055), movement.z);
             return false;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            appendSourceTooltip(lines);
+        }
+    }
+
+    static final class Shard extends Item {
+        Shard(Item.Properties properties) { super(properties.fireResistant()); }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            appendSourceTooltip(lines);
         }
     }
 }

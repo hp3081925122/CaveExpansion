@@ -63,25 +63,94 @@ final class WaystationKeeperModel extends HumanoidModel<WaystationKeeper> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    private static float ease(float t) {
+        float u = Mth.clamp(t, 0, 1);
+        return u * u * (3 - 2 * u);
+    }
+
+    private static float quadOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r;
+    }
+
+    private static float snapOut(float t) {
+        float r = 1 - Mth.clamp(t, 0, 1);
+        return 1 - r * r * r;
+    }
+
     @Override
     public void prepareMobModel(WaystationKeeper keeper, float stride, float amount, float partialTick) {
-        ArmPose arm = keeper.isUsingItem() ? ArmPose.BOW_AND_ARROW : ArmPose.ITEM;
         boolean right = keeper.getMainArm() == HumanoidArm.RIGHT;
-        rightArmPose = right ? arm : ArmPose.EMPTY;
-        leftArmPose = right ? ArmPose.EMPTY : arm;
+        rightArmPose = right ? ArmPose.ITEM : ArmPose.EMPTY;
+        leftArmPose = right ? ArmPose.EMPTY : ArmPose.ITEM;
         super.prepareMobModel(keeper, stride, amount, partialTick);
     }
 
     @Override
     public void setupAnim(WaystationKeeper keeper, float stride, float amount, float age, float yaw, float pitch) {
+        // 屏蔽原版人形近战挥拳对拉弓撒放动作的干扰，保留纯净行走待机基底后再叠加老练射手侧身引弓与撒放回弹。
+        float shot = this.attackTime;
+        this.attackTime = 0;
         super.setupAnim(keeper, stride, amount, age, yaw, pitch);
+        this.attackTime = shot;
+
+        float partial = age - keeper.tickCount;
         float breath = Mth.sin(age * 0.085F);
-        float lift = keeper.isUsingItem() ? 0.2F : 0;
-        feelers.xRot = 0.21F + breath * 0.07F - lift;
-        leftWing.zRot = -0.04F - lift - 0.035F * breath;
+        float use = keeper.isUsingItem() ? keeper.getTicksUsingItem() + partial : 0;
+        float lift = quadOut(Mth.clamp(use / 5.0F, 0, 1));
+        float draw = ease(Mth.clamp((use - 2.0F) / 18.0F, 0, 1));
+        float postHold = 0, releaseKick = 0;
+        if (use <= 0 && shot > 0) {
+            postHold = 1.0F - ease(Mth.clamp((shot - 0.20F) / 0.80F, 0, 1));
+            releaseKick = shot < 0.26F
+                    ? snapOut(shot / 0.26F)
+                    : 1.0F - ease((shot - 0.26F) / 0.74F);
+        }
+        float activeLift = Math.max(lift, postHold);
+        float stance = Math.max(draw, postHold);
+
+        boolean right = keeper.getMainArm() == HumanoidArm.RIGHT;
+        var hold = right ? rightArm : leftArm;
+        var pull = right ? leftArm : rightArm;
+        float side = right ? 1 : -1;
+
+        body.yRot = -side * 0.36F * stance + side * 0.08F * releaseKick;
+        body.xRot = 0.05F * stance - 0.07F * releaseKick;
+        float cosBody = Mth.cos(body.yRot);
+        float sinBody = Mth.sin(body.yRot);
+        rightArm.x = -5.0F * cosBody;
+        rightArm.z = 5.0F * sinBody;
+        leftArm.x = 5.0F * cosBody;
+        leftArm.z = -5.0F * sinBody;
+
+        if (activeLift > 0) {
+            float reach = head.xRot - Mth.HALF_PI;
+            hold.xRot = Mth.lerp(activeLift, hold.xRot, reach - 0.06F - 0.05F * draw - 0.22F * releaseKick);
+            hold.yRot = Mth.lerp(activeLift, hold.yRot, head.yRot - side * (0.14F - 0.05F * draw + 0.10F * releaseKick));
+            hold.zRot = Mth.lerp(activeLift, hold.zRot, side * (0.04F + 0.08F * releaseKick));
+
+            pull.xRot = Mth.lerp(activeLift, pull.xRot, reach - 0.13F * draw - 0.18F * releaseKick);
+            pull.yRot = Mth.lerp(activeLift, pull.yRot, head.yRot + side * (0.88F - 0.48F * draw - 0.36F * releaseKick));
+            pull.zRot = Mth.lerp(activeLift, pull.zRot, -side * (0.14F + 0.10F * draw + 0.18F * releaseKick));
+
+            leftLeg.z = -side * 0.85F * stance;
+            rightLeg.z = side * 0.85F * stance;
+            leftLeg.zRot = -0.05F * stance;
+            rightLeg.zRot = 0.05F * stance;
+        } else {
+            leftLeg.z = 0;
+            rightLeg.z = 0;
+            leftLeg.zRot = 0;
+            rightLeg.zRot = 0;
+        }
+
+        head.xRot -= 0.05F * releaseKick;
+        feelers.xRot = 0.21F + breath * 0.07F - 0.26F * stance + 0.22F * releaseKick;
+        leftWing.zRot = -0.04F - 0.26F * stance - 0.22F * releaseKick - 0.035F * breath;
         rightWing.zRot = -leftWing.zRot;
-        leftWing.xRot = rightWing.xRot = 0.14F + amount * 0.3F + 0.02F * breath;
-        lamp.zRot = Mth.sin(stride * 0.67F) * amount * 0.18F + 0.045F * breath;
-        coat.xRot = -0.12F - Math.abs(rightLeg.xRot) * 0.95F;
+        leftWing.xRot = rightWing.xRot = 0.14F + amount * 0.3F + 0.02F * breath + 0.08F * stance + 0.18F * releaseKick;
+        lamp.zRot = Mth.sin(stride * 0.67F) * amount * 0.18F + 0.045F * breath + side * 0.10F * releaseKick;
+        lamp.xRot = -0.15F * releaseKick;
+        coat.xRot = -0.12F - Math.abs(rightLeg.xRot) * 0.95F - 0.08F * stance - 0.10F * releaseKick;
     }
 }

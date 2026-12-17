@@ -32,7 +32,7 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook> {
 
     @Override
     public void render(SilkHook hook, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (!(hook.getOwner() instanceof Player player)) return;
+        if (hook.isClientRetracted() || !(hook.getOwner() instanceof Player player)) return;
         Vec3 toHand = handPosition(player, hook.hand(), partial).subtract(hook.getPosition(partial));
         Vec3 normal = toHand.normalize();
         var thread = buffers.getBuffer(RenderType.lines());
