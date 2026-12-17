@@ -162,4 +162,6 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // MixinGradle 的 refmap/tsrg 由注解处理器写入 build/tmp，若 compileJava 命中 Gradle 缓存会缺失 refmap。
+    outputs.cacheIf { false }
 }
