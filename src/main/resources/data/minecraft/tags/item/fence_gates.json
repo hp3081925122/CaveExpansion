@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:gloam_fence_gate"
+    "caveexpansion:gloam_fence_gate",
+    "caveexpansion:driftwood_fence_gate"
   ]
 }

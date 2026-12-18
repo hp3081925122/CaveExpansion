@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "ingredient": {
+    "item": "caveexpansion:raw_brine_iron"
+  },
+  "result": {
+    "id": "caveexpansion:brine_steel_ingot"
+  }
+}

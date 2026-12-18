@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.8,
+  "ingredient": {
+    "item": "caveexpansion:brine_iron_ore"
+  },
+  "result": {
+    "id": "caveexpansion:brine_steel_ingot"
+  }
+}

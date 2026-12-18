@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:wool"
+    },
+    {
+      "item": "caveexpansion:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "caveexpansion:sailcloth",
+    "count": 2
+  }
+}

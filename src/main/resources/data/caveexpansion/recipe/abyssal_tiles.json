@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:abyssal_shale"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:abyssal_tiles",
+    "count": 4
+  }
+}

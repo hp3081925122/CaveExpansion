@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "caveexpansion:block/driftwood_slab"
+    },
+    "type=double": {
+      "model": "caveexpansion:block/driftwood_planks"
+    },
+    "type=top": {
+      "model": "caveexpansion:block/driftwood_slab_top"
+    }
+  }
+}

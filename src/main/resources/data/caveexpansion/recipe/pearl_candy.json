@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:tide_pearl"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "caveexpansion:ghost_lace"
+    }
+  ],
+  "result": {
+    "id": "caveexpansion:pearl_candy",
+    "count": 4
+  }
+}

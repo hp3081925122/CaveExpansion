@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caveexpansion:brine_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:brine_steel_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "caveexpansion:block/driftwood_planks",
+    "side": "caveexpansion:block/driftwood_planks",
+    "top": "caveexpansion:block/driftwood_planks"
+  }
+}

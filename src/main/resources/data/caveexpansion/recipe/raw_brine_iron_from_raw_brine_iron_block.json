@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:raw_brine_iron_block"
+    }
+  ],
+  "result": {
+    "id": "caveexpansion:raw_brine_iron",
+    "count": 9
+  }
+}

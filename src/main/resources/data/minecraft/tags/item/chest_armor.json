@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "caveexpansion:starvine_silver_chestplate",
-    "caveexpansion:aether_amber_chestplate"
+    "caveexpansion:aether_amber_chestplate",
+    "caveexpansion:brine_steel_chestplate",
+    "caveexpansion:whalesong_chestplate"
   ]
 }

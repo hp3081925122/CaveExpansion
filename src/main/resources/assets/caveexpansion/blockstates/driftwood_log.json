@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "caveexpansion:block/driftwood_log"
+    },
+    "axis=x": {
+      "model": "caveexpansion:block/driftwood_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "caveexpansion:block/driftwood_log",
+      "x": 90
+    }
+  }
+}

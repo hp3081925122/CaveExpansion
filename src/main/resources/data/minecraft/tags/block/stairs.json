@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "caveexpansion:starsilver_brick_stairs",
-    "caveexpansion:gloam_tile_stairs"
+    "caveexpansion:gloam_tile_stairs",
+    "caveexpansion:abyssal_tile_stairs",
+    "caveexpansion:salt_brick_stairs",
+    "caveexpansion:nacre_brick_stairs"
   ]
 }

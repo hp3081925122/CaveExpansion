@@ -241,6 +241,8 @@ public final class Caveexpansion {
         ForestRuin.register(bus);
         OssuarySite.register(bus);
         OssuarySea.register(bus);
+        Saltworks.register(bus);
+        TideEquipment.register(bus);
         MosslightMine.register(bus);
         StarrootSkylight.register(bus);
         CanopyHamlet.register(bus);
@@ -259,6 +261,8 @@ public final class Caveexpansion {
                     StarvineSilver.addToTab(output);
                     AetherAmber.addToTab(output);
                     OssuarySea.addToTab(output);
+                    Saltworks.addToTab(output);
+                    TideEquipment.addToTab(output);
                 }).build());
         TABS.register(bus);
         FEATURES.register("amber_mushroom", AmberMushroomFeature::new);
@@ -309,7 +313,8 @@ public final class Caveexpansion {
 
     public static boolean isMaterial(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof LifeEssenceItem || item == OssuarySea.PEARL.get()
+        return item instanceof LifeEssenceItem || item == OssuarySea.PEARL.get() || Saltworks.isMaterial(item)
+                || item == TideEquipment.TEMPLATE.get()
                 || item == StarvineSilver.RAW.get() || item == StarvineSilver.INGOT.get()
                 || AetherAmber.isMaterial(item)
                 || item == ForestMobs.ANTLER_MOSS.get() || item == ForestMobs.AMBER_FUNGUS.get()

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:salt_crust"
+    }
+  ],
+  "result": {
+    "id": "caveexpansion:sea_salt",
+    "count": 2
+  }
+}

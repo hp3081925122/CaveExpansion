@@ -31,6 +31,26 @@
     "caveexpansion:sunset_reef",
     "caveexpansion:salt_crust",
     "caveexpansion:whalebone",
-    "caveexpansion:tideglass"
+    "caveexpansion:tideglass",
+    "caveexpansion:brine_iron_ore",
+    "caveexpansion:raw_brine_iron_block",
+    "caveexpansion:pearlstone",
+    "caveexpansion:resonant_whalebone",
+    "caveexpansion:brine_vent",
+    "caveexpansion:brine_steel_block",
+    "caveexpansion:whalesong_block",
+    "caveexpansion:nautilus_mosaic",
+    "caveexpansion:abyssal_tiles",
+    "caveexpansion:abyssal_tile_stairs",
+    "caveexpansion:abyssal_tile_slab",
+    "caveexpansion:abyssal_tile_wall",
+    "caveexpansion:salt_bricks",
+    "caveexpansion:salt_brick_stairs",
+    "caveexpansion:salt_brick_slab",
+    "caveexpansion:salt_brick_wall",
+    "caveexpansion:nacre_bricks",
+    "caveexpansion:nacre_brick_stairs",
+    "caveexpansion:nacre_brick_slab",
+    "caveexpansion:nacre_brick_wall"
   ]
 }

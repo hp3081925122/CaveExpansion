@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "caveexpansion:block/abyssal_tile_slab"
+    },
+    "type=double": {
+      "model": "caveexpansion:block/abyssal_tiles"
+    },
+    "type=top": {
+      "model": "caveexpansion:block/abyssal_tile_slab_top"
+    }
+  }
+}

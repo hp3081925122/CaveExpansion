@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTD",
+    "DWD",
+    "DND"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "T": {
+      "item": "caveexpansion:whalesong_upgrade_smithing_template"
+    },
+    "N": {
+      "item": "caveexpansion:nacre"
+    },
+    "W": {
+      "item": "caveexpansion:whalebone"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:whalesong_upgrade_smithing_template",
+    "count": 2
+  }
+}

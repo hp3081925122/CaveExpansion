@@ -3,6 +3,8 @@
   "values": [
     "caveexpansion:gloam_log",
     "caveexpansion:decayed_log",
-    "caveexpansion:stripped_gloam_log"
+    "caveexpansion:stripped_gloam_log",
+    "caveexpansion:driftwood_log",
+    "caveexpansion:stripped_driftwood_log"
   ]
 }

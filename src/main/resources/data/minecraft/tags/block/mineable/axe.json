@@ -15,6 +15,15 @@
     "caveexpansion:gloam_door",
     "caveexpansion:gloam_trapdoor",
     "caveexpansion:decayed_planks",
-    "caveexpansion:gloam_barrel"
+    "caveexpansion:gloam_barrel",
+    "caveexpansion:driftwood_log",
+    "caveexpansion:stripped_driftwood_log",
+    "caveexpansion:driftwood_planks",
+    "caveexpansion:driftwood_fence",
+    "caveexpansion:driftwood_fence_gate",
+    "caveexpansion:driftwood_stairs",
+    "caveexpansion:driftwood_slab",
+    "caveexpansion:driftwood_door",
+    "caveexpansion:driftwood_trapdoor"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "caveexpansion:block/driftwood_log",
+    "end": "caveexpansion:block/driftwood_log_top"
+  }
+}

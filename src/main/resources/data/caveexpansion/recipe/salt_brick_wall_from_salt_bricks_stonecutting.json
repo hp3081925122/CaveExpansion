@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "caveexpansion:salt_bricks"
+  },
+  "result": {
+    "id": "caveexpansion:salt_brick_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "caveexpansion:block/harbor_lamp"
+  }
+}
