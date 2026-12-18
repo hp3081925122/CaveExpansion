@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:starlit_masonry",
     "caveexpansion:glow_algae_stone",
     "caveexpansion:starvine_silver_ore",
     "caveexpansion:starsilver_mother_rock",
@@ -18,7 +17,6 @@
     "caveexpansion:starfruit_lantern",
     "caveexpansion:starsilver_bricks",
     "caveexpansion:cracked_starsilver_bricks",
-    "caveexpansion:chiseled_starsilver_bricks",
     "caveexpansion:insect_nest_wall",
     "caveexpansion:starsilver_brick_stairs",
     "caveexpansion:starsilver_brick_slab",
