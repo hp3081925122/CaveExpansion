@@ -149,8 +149,9 @@ public final class ForestMobs {
     public static final DeferredItem<ClimbingGlovesItem> BROODMOTHER_SILK_GLOVES =
             MOB_ITEMS.registerItem("broodmother_silk_gloves", props -> new ClimbingGlovesItem(props.rarity(Rarity.RARE), 2));
     public static final DeferredItem<MosskinQuiverItem> QUIVER = MOB_ITEMS.registerItem("mosskin_quiver", MosskinQuiverItem::new);
-    public static final DeferredItem<Item> GLOAM_FEATHER = MOB_ITEMS.registerSimpleItem("gloam_feather");
+    public static final DeferredItem<Item> GLOAM_FEATHER = MOB_ITEMS.registerItem("gloam_feather", GloamFeatherItem::new);
     public static final DeferredItem<GloamMantleItem> GLOAM_MANTLE = MOB_ITEMS.registerItem("gloam_mantle", GloamMantleItem::new);
+    public static final DeferredItem<GloamBootsItem> GLOAM_BOOTS = MOB_ITEMS.registerItem("gloam_boots", GloamBootsItem::new);
     public static final DeferredItem<Item> TREANT_HEART =
             MOB_ITEMS.registerSimpleItem("treant_heart", props -> props.stacksTo(1));
     public static final DeferredItem<AetherweaveKnotItem> AETHERWEAVE_KNOT =
@@ -319,6 +320,7 @@ public final class ForestMobs {
             event.accept(BROODMOTHER_SILK_GLOVES.get());
             event.accept(QUIVER.get());
             event.accept(GLOAM_MANTLE.get());
+            event.accept(GLOAM_BOOTS.get());
             event.accept(TREANT_HEART.get());
             event.accept(AETHERWEAVE_KNOT.get());
             event.accept(AETHER_ANCHOR.get());

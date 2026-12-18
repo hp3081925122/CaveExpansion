@@ -35,6 +35,10 @@ import net.neoforged.neoforge.event.EventHooks;
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 final class MosslightPiece extends TemplateStructurePiece {
+    private static final BlockPos[] OWL_PERCHES = {
+            new BlockPos(10, 6, 10), new BlockPos(7, 6, 7), new BlockPos(11, 6, 14)
+    };
+
     static Structure.GenerationStub grid(Structure.GenerationContext context, BlockPos center, BlockPos origin,
                                          Rotation rotation, String folder, String[] sections, StructurePieceType type) {
         return new Structure.GenerationStub(center, builder -> {
@@ -191,16 +195,20 @@ final class MosslightPiece extends TemplateStructurePiece {
             return;
         }
         if (!templateName.equals(MOD_ID + ":canopy_sites/giant_bird_nest")) return;
-        // 仅处理巢内干草垫所在区块，避免跨区块放置时重复生成。
-        BlockPos pos = local(new BlockPos(10, 6, 10));
-        if (!clip.isInside(pos) || random.nextInt(5) == 0 || !level.getBlockState(pos.below()).is(Blocks.HAY_BLOCK)
-                || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return;
-        var resident = ForestMobs.GLOAM_OWL.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
-        if (resident == null) return;
-        resident.setPersistenceRequired();
-        resident.snapTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
-        EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
-        level.addFreshEntityWithPassengers(resident);
+        // 整座鸟巢共用同一个数量，跨区块时只放置本区块内的栖点。
+        long pattern = new ForestTerrain(level.getLevel().getSeed()).hash(templatePosition.getX(), templatePosition.getZ());
+        int count = 1 + Math.floorMod(pattern, OWL_PERCHES.length);
+        for (int i = 0; i < count; i++) {
+            BlockPos pos = local(OWL_PERCHES[i]);
+            if (!clip.isInside(pos) || !level.getBlockState(pos.below()).is(Blocks.HAY_BLOCK)
+                    || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) continue;
+            var resident = ForestMobs.GLOAM_OWL.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+            if (resident == null) continue;
+            resident.setPersistenceRequired();
+            resident.snapTo(pos, getRotation().rotate(Direction.SOUTH).toYRot(), 0);
+            EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+            level.addFreshEntityWithPassengers(resident);
+        }
     }
 
     private void placeSoulTorch(WorldGenLevel level, BoundingBox clip, int x, int z, Direction facing) {
