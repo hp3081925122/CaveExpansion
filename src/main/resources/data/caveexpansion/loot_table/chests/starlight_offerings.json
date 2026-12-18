@@ -77,6 +77,19 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/relic"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 18, "max": 26}, "options": "#minecraft:on_random_loot"}]}
+      ]
     }
   ]
 }

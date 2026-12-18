@@ -2,6 +2,19 @@
   "type": "minecraft:chest",
   "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:brush"}]},
-    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:stone_shovel"}]}
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:stone_shovel"}]},
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/trail"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}]}
+      ]
+    }
   ]
 }

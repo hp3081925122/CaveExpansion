@@ -162,7 +162,12 @@ final class TowerSeal extends BaseEntityBlock {
             if (pending || peaceful || challenger == null) trial.clearChecks = 0;
             else if (++trial.clearChecks >= 4) {
                 server.setBlock(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Block.UPDATE_ALL);
-                String table = floor == 7 ? "chests/gloam_tower_crown" : "chests/gloam_tower_supplies";
+                String table = switch (floor) {
+                    case 7 -> "chests/gloam_tower_crown";
+                    case 5, 6 -> "chests/gloam_tower_upper";
+                    case 3, 4 -> "chests/gloam_tower_mid";
+                    default -> "chests/gloam_tower_supplies";
+                };
                 if (server.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
                     barrel.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
                             ResourceLocation.fromNamespaceAndPath(MOD_ID, table)), server.random.nextLong());
