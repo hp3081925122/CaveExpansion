@@ -3,8 +3,11 @@ package com.hp.caveexpansion;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.GloamOwl;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -139,6 +143,7 @@ public final class FallingCrown extends Entity implements IEntityAdditionalSpawn
         for (BlockPos p : moving.keySet()) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
+        decayUpperTree(level, terrain, tree, y);
         crown.playSound(SoundEvents.WOOD_BREAK, 5, 0.55F);
         crown.debris(level, cut);
         LogUtils.getLogger().debug("Inverted tree snapped at {}, blocks={}, fall={}", cut, moving.size(), drop);
@@ -148,6 +153,68 @@ public final class FallingCrown extends Entity implements IEntityAdditionalSpawn
         if (state == LOG.get().defaultBlockState()) return LOG_ID;
         if (state == DECAYED.get().defaultBlockState()) return DEAD_ID;
         return -1;
+    }
+
+    // 断落下去的下半截树冠保持原样，留在断口上方的树干与洞顶盘根原木全部被生命矿石吸干转化为腐朽原木。
+    private static void decayUpperTree(ServerLevel level, ForestTerrain terrain, ForestTerrain.Tree tree, int cutY) {
+        int radius = tree.radius();
+        double phase = tree.phase();
+        Set<BlockPos> candidates = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (int dx = -16; dx <= 16; dx++) {
+            for (int dz = -16; dz <= 16; dz++) {
+                double r = Math.sqrt(dx * dx + dz * dz);
+                if (r > 16) continue;
+                double spur = Math.pow(Math.max(0, Math.cos(5 * Math.atan2(dz, dx) + phase)), 3);
+                boolean trunk = r <= radius;
+                if (!trunk && (int) ((radius + 1 + spur * 8 - r) * 0.8) <= 0) continue;
+                int bx = tree.x() + dx, bz = tree.z() + dz;
+                if (level.getChunkSource().getChunkNow(bx >> 4, bz >> 4) == null) continue;
+                for (int h = cutY + 1; h <= ForestTerrain.MAX_ROOF; h++) {
+                    BlockPos p = new BlockPos(bx, h, bz);
+                    BlockState state = level.getBlockState(p);
+                    if (state.is(LOG.get()) || state.is(DECAYED.get())) {
+                        candidates.add(p);
+                        if (trunk) queue.add(p);
+                    }
+                }
+            }
+        }
+        tree.crown((cx, cy, cz, r, height, leaves) -> {
+            if (leaves || cy + height <= cutY) return;
+            for (int x = cx - r; x <= cx + r; x++) {
+                for (int z = cz - r; z <= cz + r; z++) {
+                    if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
+                    int dy = terrain.thickness(x - cx, z - cz, x, z, r, height, false);
+                    for (int h = Math.max(cutY + 1, cy - dy); h <= Math.min(ForestTerrain.MAX_ROOF, cy + dy); h++) {
+                        BlockPos p = new BlockPos(x, h, z);
+                        BlockState state = level.getBlockState(p);
+                        if (state.is(LOG.get()) || state.is(DECAYED.get())) candidates.add(p);
+                    }
+                }
+            }
+        });
+        Set<BlockPos> visited = new HashSet<>(queue);
+        while (!queue.isEmpty()) {
+            BlockPos cur = queue.poll();
+            BlockState state = level.getBlockState(cur);
+            if (state.is(LOG.get())) {
+                BlockState dead = DECAYED.get().defaultBlockState();
+                if (state.hasProperty(RotatedPillarBlock.AXIS)) {
+                    dead = dead.setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS));
+                }
+                level.setBlock(cur, dead, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int dy = -2; dy <= 2; dy++) {
+                        if (dx == 0 && dy == 0 && dz == 0) continue;
+                        BlockPos next = cur.offset(dx, dy, dz);
+                        if (candidates.contains(next) && visited.add(next)) queue.add(next);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean protectedSite(ServerLevel level, BlockPos cut, int base) {

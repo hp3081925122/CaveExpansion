@@ -114,6 +114,34 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.7
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:'A Line in Midair',author:'林砚',resolved:1b,pages:['{\"translate\":\"book.caveexpansion.moth.starlight_altar.1\"}','{\"translate\":\"book.caveexpansion.moth.starlight_altar.2\"}','{\"translate\":\"book.caveexpansion.moth.starlight_altar.3\"}','{\"translate\":\"book.caveexpansion.moth.starlight_altar.4\"}','{\"translate\":\"book.caveexpansion.moth.starlight_altar.5\"}','{\"translate\":\"book.caveexpansion.moth.starlight_altar.6\"}']}"
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.starlight_altar.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

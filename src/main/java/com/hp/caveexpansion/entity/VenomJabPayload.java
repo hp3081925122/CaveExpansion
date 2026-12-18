@@ -17,7 +17,7 @@ public record VenomJabPayload() {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         // 客户端只通知按键，持有物、朝向、目标与伤害全由服务端判定。
         ServerPlayer player = ctx.get().getSender();
-        if (player != null && player.getMainHandItem().getItem() instanceof VenomSpearItem spear) {
+        if (player != null && player.getMainHandItem().getItem() instanceof CaveSpearItem spear) {
             spear.jab(player, player.getMainHandItem());
         }
     }

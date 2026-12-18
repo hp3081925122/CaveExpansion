@@ -100,6 +100,34 @@
           "name": "caveexpansion:enchanted_starfruit"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:'Ten Seconds to Rest',author:'林砚',resolved:1b,pages:['{\"translate\":\"book.caveexpansion.moth.canopy_market.1\"}','{\"translate\":\"book.caveexpansion.moth.canopy_market.2\"}','{\"translate\":\"book.caveexpansion.moth.canopy_market.3\"}','{\"translate\":\"book.caveexpansion.moth.canopy_market.4\"}']}"
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.canopy_market.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

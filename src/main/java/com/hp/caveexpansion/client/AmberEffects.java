@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
+import com.hp.caveexpansion.entity.GiantStarMoth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -134,6 +135,7 @@ public final class AmberEffects {
         // 在本刻执行普通跳跃之前记录按键边沿，服务端再独立检查装备和空中状态。
         Player player = event.getEntity();
         boolean pressed = event.getInput().jumping;
+        if (player.getVehicle() instanceof GiantStarMoth moth) moth.setClimbing(pressed);
         boolean mantle = pressed && GloamMantleItem.equipped(player);
         boolean key = mantle || pressed && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
         if (mantle) GloamMantleItem.glide(player);

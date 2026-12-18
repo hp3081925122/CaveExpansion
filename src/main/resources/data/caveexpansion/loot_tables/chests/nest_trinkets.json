@@ -126,6 +126,34 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{title:'Following a Feather',author:'林砚',resolved:1b,pages:['{\"translate\":\"book.caveexpansion.moth.giant_bird_nest.1\"}','{\"translate\":\"book.caveexpansion.moth.giant_bird_nest.2\"}','{\"translate\":\"book.caveexpansion.moth.giant_bird_nest.3\"}','{\"translate\":\"book.caveexpansion.moth.giant_bird_nest.4\"}','{\"translate\":\"book.caveexpansion.moth.giant_bird_nest.5\"}']}"
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.giant_bird_nest.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

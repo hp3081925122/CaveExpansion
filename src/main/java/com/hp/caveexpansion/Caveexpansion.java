@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import com.hp.caveexpansion.mixin.FireBlockAccess;
 import com.hp.caveexpansion.entity.BroodConfig;
+import com.hp.caveexpansion.entity.MothPotions;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodConfig;
 import com.hp.caveexpansion.entity.StarsilverDrakeConfig;
@@ -204,6 +205,7 @@ public final class Caveexpansion {
         ctx.registerConfig(ModConfig.Type.SERVER, TreantConfig.SPEC, "caveexpansion-treant.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, VenomWeaverConfig.SPEC, "caveexpansion-venom-weaver.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, BroodConfig.SPEC, "caveexpansion-broodmother.toml");
+        ctx.registerConfig(ModConfig.Type.SERVER, MothPotions.SPEC, "caveexpansion-giant-star-moth.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, StarsilverDrakeConfig.SPEC, "caveexpansion-starsilver-drake.toml");
         ctx.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
 
@@ -334,5 +336,18 @@ public final class Caveexpansion {
             event.accept(FRUIT.get());
             event.accept(ENCHANTED_FRUIT.get());
         }
+    }
+
+    public static boolean isMaterial(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof LifeEssenceItem
+                || item == StarvineSilver.RAW.get() || item == StarvineSilver.INGOT.get()
+                || AetherAmber.isMaterial(item)
+                || item == ForestMobs.ANTLER_MOSS.get() || item == ForestMobs.AMBER_FUNGUS.get()
+                || item == ForestMobs.MOTH_DUST.get() || item == ForestMobs.ECHO_MEMBRANE.get()
+                || item == ForestMobs.CLIMBER_PAD.get() || item == ForestMobs.GLOAM_FEATHER.get()
+                || item == ForestMobs.ROTWOOD_PLATE.get() || item == ForestMobs.BROKEN_MANDIBLE.get()
+                || item == ForestMobs.VENOM_WEAVER_FANG.get() || item == ForestMobs.PARASITIC_CORE.get()
+                || item == ForestMobs.ANGLER_SPIDER_SILK.get() || item == ForestMobs.BROODMOTHER_SILK.get();
     }
 }

@@ -89,6 +89,10 @@ public final class AetherAmber {
         MinecraftForge.EVENT_BUS.addListener(AmberArmor::tick);
     }
 
+    static boolean isMaterial(Item item) {
+        return item == RAW.get() || item == SHARD.get() || item == INGOT.get() || item == TEMPLATE.get();
+    }
+
     static void addToTab(CreativeModeTab.Output out) {
         out.accept(ORE.get());
         out.accept(CORE.get());

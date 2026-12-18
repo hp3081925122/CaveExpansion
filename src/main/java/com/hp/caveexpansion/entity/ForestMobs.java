@@ -52,6 +52,9 @@ public final class ForestMobs {
     public static final RegistryObject<EntityType<GloamOwl>> GLOAM_OWL = TYPES.register("gloam_owl",
             () -> EntityType.Builder.of(GloamOwl::new, MobCategory.CREATURE)
                     .sized(0.78F, 1.1F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":gloam_owl"));
+    public static final RegistryObject<EntityType<GiantStarMoth>> GIANT_STAR_MOTH = TYPES.register("giant_star_moth",
+            () -> EntityType.Builder.of(GiantStarMoth::new, MobCategory.CREATURE)
+                    .sized(1.55F, 1.2F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":giant_star_moth"));
     public static final RegistryObject<EntityType<MossAntlerDeer>> MOSS_ANTLER_DEER = TYPES.register("moss_antler_deer",
             () -> EntityType.Builder.of(MossAntlerDeer::new, MobCategory.CREATURE)
                     .sized(1.02F, 1.71F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":moss_antler_deer"));
@@ -172,8 +175,10 @@ public final class ForestMobs {
     public static final RegistryObject<Item> ROTWOOD_PLATE = MOB_ITEMS.register("rotwood_plate", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BROKEN_MANDIBLE = MOB_ITEMS.register("broken_mandible", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> VENOM_WEAVER_FANG = MOB_ITEMS.register("venom_weaver_fang", () -> new Item(new Item.Properties()));
-    public static final RegistryObject<VenomSpearItem> VENOM_SPEAR = MOB_ITEMS.register("venom_spear",
-            () -> new VenomSpearItem(new Item.Properties()));
+    public static final RegistryObject<CaveSpearItem> VENOM_SPEAR = MOB_ITEMS.register("venom_spear",
+            () -> new CaveSpearItem(new Item.Properties(), false));
+    public static final RegistryObject<CaveSpearItem> STARSILVER_SPEAR = MOB_ITEMS.register("starsilver_spear",
+            () -> new CaveSpearItem(new Item.Properties().rarity(Rarity.RARE), true));
     public static final RegistryObject<Item> PARASITIC_CORE = MOB_ITEMS.register("parasitic_core", () -> new Item(new Item.Properties()));
     public static final RegistryObject<RotwoodMandibleItem> ROTWOOD_MANDIBLE = MOB_ITEMS.register("rotwood_mandible",
             () -> new RotwoodMandibleItem(new Item.Properties()));
@@ -182,6 +187,8 @@ public final class ForestMobs {
     public static final RegistryObject<Item> ANGLER_SPIDER_SILK = MOB_ITEMS.register("angler_spider_silk", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BROODMOTHER_SILK = MOB_ITEMS.register("broodmother_silk",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<StarMothCocoonItem> STAR_MOTH_COCOON = MOB_ITEMS.register("star_moth_cocoon",
+            () -> new StarMothCocoonItem(new Item.Properties()));
     public static final RegistryObject<SilkGrappleItem> SILK_GRAPPLE = MOB_ITEMS.register("silk_grapple",
             () -> new SilkGrappleItem(new Item.Properties(), false));
     public static final RegistryObject<SilkGrappleItem> LIVING_GRAPPLE = MOB_ITEMS.register("living_grapple",
@@ -202,6 +209,7 @@ public final class ForestMobs {
         TYPES.register(bus);
         MOB_ITEMS.register("bough_monkey_spawn_egg", () -> new ForgeSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, new Item.Properties()));
         MOB_ITEMS.register("gloam_owl_spawn_egg", () -> new ForgeSpawnEggItem(GLOAM_OWL, 0x183B46, 0xFFB841, new Item.Properties()));
+        MOB_ITEMS.register("giant_star_moth_spawn_egg", () -> new ForgeSpawnEggItem(GIANT_STAR_MOTH, 0x19576D, 0xFEE084, new Item.Properties()));
         MOB_ITEMS.register("moss_antler_deer_spawn_egg", () -> new ForgeSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, new Item.Properties()));
         MOB_ITEMS.register("tuftail_spawn_egg", () -> new ForgeSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, new Item.Properties()));
         MOB_ITEMS.register("parasol_crab_spawn_egg", () -> new ForgeSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, new Item.Properties()));
@@ -225,6 +233,7 @@ public final class ForestMobs {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
         MinecraftForge.EVENT_BUS.addListener(AetherAnchorItem::onBreakSpeed);
         MinecraftForge.EVENT_BUS.addListener(SilkGrappleItem::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(CaveSpearItem::checkInterruptedCharge);
         ParasitismEffect.register(bus);
         ParryStun.register(bus);
         bus.addListener(ForestMobs::attributes);
@@ -262,6 +271,7 @@ public final class ForestMobs {
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(STAR_MOTH.get(), StarMoth.createAttributes().build());
         event.put(GLOAM_OWL.get(), GloamOwl.createAttributes().build());
+        event.put(GIANT_STAR_MOTH.get(), GiantStarMoth.createAttributes().build());
         event.put(BOUGH_MONKEY.get(), BoughMonkey.createAttributes().build());
         event.put(MOSS_ANTLER_DEER.get(), MossAntlerDeer.createAttributes().build());
         event.put(TUFTAIL.get(), Tuftail.createAttributes().build());
@@ -292,6 +302,8 @@ public final class ForestMobs {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BoughMonkey::canSpawn, REPLACE);
         event.register(GLOAM_OWL.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GloamOwl::canSpawn, REPLACE);
+        event.register(GIANT_STAR_MOTH.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GiantStarMoth::canSpawn, REPLACE);
         event.register(MOSS_ANTLER_DEER.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MossAntlerDeer::canSpawn, REPLACE);
         event.register(TUFTAIL.get(), SpawnPlacements.Type.ON_GROUND,
@@ -327,6 +339,7 @@ public final class ForestMobs {
             });
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(LOACH_BUCKET.get());
+            event.accept(STAR_MOTH_COCOON.get());
             event.accept(SILK_GRAPPLE.get());
             event.accept(LIVING_GRAPPLE.get());
             event.accept(ECHO_DETECTOR.get());
@@ -356,6 +369,7 @@ public final class ForestMobs {
             event.accept(PARASITIC_BOW.get());
             event.accept(ROTWOOD_MANDIBLE.get());
             event.accept(VENOM_SPEAR.get());
+            event.accept(STARSILVER_SPEAR.get());
             event.accept(ROTWOOD_BULWARK.get());
         }
     }
