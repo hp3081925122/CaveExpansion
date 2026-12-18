@@ -35,6 +35,54 @@
         {"type": "minecraft:item", "name": "caveexpansion:silk_grapple"},
         {"type": "minecraft:item", "name": "caveexpansion:climbing_gloves"}
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Missing Weight",
+                  "author": "林砚",
+                  "resolved": true,
+                  "pages": [
+                    {
+                      "translate": "book.caveexpansion.moth.canopy_hamlet.1"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.canopy_hamlet.2"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.canopy_hamlet.3"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.canopy_hamlet.4"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.canopy_hamlet.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

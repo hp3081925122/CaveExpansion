@@ -36,6 +36,57 @@
       "entries": [
         {"type": "minecraft:item", "name": "caveexpansion:aether_amber_shard", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Following a Feather",
+                  "author": "林砚",
+                  "resolved": true,
+                  "pages": [
+                    {
+                      "translate": "book.caveexpansion.moth.giant_bird_nest.1"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.giant_bird_nest.2"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.giant_bird_nest.3"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.giant_bird_nest.4"
+                    },
+                    {
+                      "translate": "book.caveexpansion.moth.giant_bird_nest.5"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.giant_bird_nest.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -2,9 +2,10 @@ package com.hp.caveexpansion.mixin;
 
 import com.hp.caveexpansion.client.WeaponPoseState;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
-import com.hp.caveexpansion.entity.VenomSpearItem;
+import com.hp.caveexpansion.entity.CaveSpearItem;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,10 +43,14 @@ abstract class VenomSpearPoseMixin {
         }
         if (!data.holdingSpear()) return;
         float use = data.spearUseTime();
-        float jab = data.spearJab();
-        float raised = Mth.clamp(use / VenomSpearItem.RAISE, 0, 1)
-                * Mth.clamp((VenomSpearItem.END - use) / 10, 0, 1);
-        arm.xRot = Mth.clamp(model.head.xRot - 0.77F - 0.52F * Math.max(jab, raised), -2.65F, 0.5F);
+        float jab = data.spearUsing() ? 0 : data.spearJab();
+        float prepare = Ease.inOutSine(Mth.clamp(jab / 0.05F, 0, 1));
+        float attack = Ease.inQuad(Mth.clamp((jab - 0.05F) / 0.15F, 0, 1));
+        float retract = Ease.inOutExpo(Mth.clamp((jab - 0.4F) / 0.6F, 0, 1));
+        float raised = Mth.clamp(use / CaveSpearItem.RAISE, 0, 1)
+                * Mth.clamp((CaveSpearItem.END - use) / 10, 0, 1);
+        arm.xRot = Mth.clamp(model.head.xRot - 0.77F - 0.52F * raised, -2.65F, 0.5F)
+                + (90 * prepare - 120 * attack + 30 * retract) * (Mth.PI / 180);
         arm.yRot = Mth.clamp(model.head.yRot, -1, 1) + (right ? -0.1F : 0.1F);
         arm.zRot = 0;
     }

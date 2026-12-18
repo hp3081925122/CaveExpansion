@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "caveexpansion:item/giant_star_moth_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 1660781
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16703620
+      }
+    ]
+  }
+}

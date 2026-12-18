@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.StarvineSilver;
 import com.hp.caveexpansion.entity.EchoPulse;
 import com.hp.caveexpansion.entity.ForestMobs;
@@ -11,6 +12,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +39,8 @@ public final class ForestRenderers {
             Identifier.fromNamespaceAndPath(MOD_ID, "bough_monkey"), "main");
     static final ModelLayerLocation GLOAM_OWL = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(MOD_ID, "gloam_owl"), "main");
+    static final ModelLayerLocation GIANT_STAR_MOTH = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(MOD_ID, "giant_star_moth"), "main");
     static final ModelLayerLocation MOSS_ANTLER_DEER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(MOD_ID, "moss_antler_deer"), "main");
     static final ModelLayerLocation TUFTAIL = new ModelLayerLocation(
@@ -113,11 +117,14 @@ public final class ForestRenderers {
         event.enqueueWork(() -> HpsCreativeTabFilters.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"),
                 HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
                 HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(),
-                        ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.VENOM_SPEAR.get(),
+                        ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.STAR_MOTH_COCOON.get(),
+                        ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
-                        ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get())));
+                        ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get()),
+                new HpsCreativeTabFilters.Filter(Component.translatable("itemGroup.ingredients"),
+                        StarvineSilver.INGOT.get(), Caveexpansion::isMaterial)));
     }
 
     @SubscribeEvent
@@ -140,6 +147,7 @@ public final class ForestRenderers {
         event.registerLayerDefinition(STAR_MOTH, StarMothModel::layer);
         event.registerLayerDefinition(BOUGH_MONKEY, BoughMonkeyModel::layer);
         event.registerLayerDefinition(GLOAM_OWL, GloamOwlModel::layer);
+        event.registerLayerDefinition(GIANT_STAR_MOTH, GiantStarMothModel::layer);
         event.registerLayerDefinition(MOSS_ANTLER_DEER, MossAntlerDeerModel::layer);
         event.registerLayerDefinition(TUFTAIL, TuftailModel::layer);
         event.registerLayerDefinition(PARASOL_CRAB, ParasolCrabModel::layer);
@@ -166,6 +174,7 @@ public final class ForestRenderers {
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
         event.registerEntityRenderer(ForestMobs.BOUGH_MONKEY.get(), BoughMonkeyRenderer::new);
         event.registerEntityRenderer(ForestMobs.GLOAM_OWL.get(), GloamOwlRenderer::new);
+        event.registerEntityRenderer(ForestMobs.GIANT_STAR_MOTH.get(), GiantStarMothRenderer::new);
         event.registerEntityRenderer(ForestMobs.MOSS_ANTLER_DEER.get(), MossAntlerDeerRenderer::new);
         event.registerEntityRenderer(ForestMobs.TUFTAIL.get(), TuftailRenderer::new);
         event.registerEntityRenderer(ForestMobs.PARASOL_CRAB.get(), ParasolCrabRenderer::new);

@@ -87,6 +87,12 @@
     "axolotls": [],
     "creature": [
       {
+        "type": "caveexpansion:giant_star_moth",
+        "maxCount": 1,
+        "minCount": 1,
+        "weight": 3
+      },
+      {
         "type": "caveexpansion:moss_antler_deer",
         "maxCount": 3,
         "minCount": 2,

@@ -1,10 +1,13 @@
 package com.hp.caveexpansion.entity;
 
 import com.mojang.logging.LogUtils;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
@@ -23,9 +26,15 @@ final class ForestFloorSpawner implements CustomSpawner {
     static final int KEEP_DISTANCE_SQUARED = 64 * 64;
     private static final int TUFTAIL_LIMIT = 8;
     private static final int CRAB_LIMIT = 6;
+    private static final int MOTH_LIMIT = 2;
     private static final int OWL_LIMIT = 4;
     private static final int MONKEY_LIMIT = 7;
     private static final int DEER_LIMIT = 4;
+    private static final int TRAVEL_DISTANCE = 8;
+    private static final int FORWARD_TRIES = 5;
+    private static final Map<ServerPlayer, Survey> SURVEYS = new WeakHashMap<>();
+
+    private record Survey(double x, double z, long tick) {}
 
     static void attach(ModifyCustomSpawnersEvent event) {
         if (event.getLevel().dimension() == Level.OVERWORLD) event.addCustomSpawner(new ForestFloorSpawner());
@@ -36,30 +45,54 @@ final class ForestFloorSpawner implements CustomSpawner {
     @Override
     public void tick(ServerLevel level, boolean spawnEnemies) {
         long now = level.getGameTime();
-        if (now % 10 != 0) return;
+        if (now % 5 != 0) return;
         for (ServerPlayer player : level.players()) {
-            if (player.getId() % 10 != now / 10 % 10 || player.isSpectator() || !player.isAlive()
-                    || player.getY() > 36 || !level.getBiome(player.blockPosition()).is(FOREST)) continue;
-            populate(level, player);
+            // 玩家错峰，每秒检查一次位移。静止时保留五秒一轮的补充间隔。
+            if (player.getId() % 4 != now / 5 % 4) continue;
+            if (player.isSpectator() || !player.isAlive() || player.getY() > 36
+                    || !level.getBiome(player.blockPosition()).is(FOREST)) {
+                SURVEYS.remove(player);
+                continue;
+            }
+            Survey last = SURVEYS.get(player);
+            double dx = last == null ? 0 : player.getX() - last.x();
+            double dz = last == null ? 0 : player.getZ() - last.z();
+            double distanceSq = dx * dx + dz * dz;
+            boolean moving = distanceSq >= TRAVEL_DISTANCE * TRAVEL_DISTANCE;
+            if (last != null && !moving && now - last.tick() < 100) continue;
+            SURVEYS.put(player, new Survey(player.getX(), player.getZ(), now));
+            // 进入森林和远距离传送时按视线朝向，正常探索时按实际行进方向。
+            float heading = moving && distanceSq <= 64 * 64 ? (float) Mth.atan2(dz, dx)
+                    : (player.getYRot() + 90.0F) * Mth.DEG_TO_RAD;
+            populate(level, player, last == null || moving, heading);
         }
     }
 
-    private int populate(ServerLevel level, ServerPlayer player) {
+    private int populate(ServerLevel level, ServerPlayer player, boolean exploring, float heading) {
         var nearby = player.getBoundingBox().inflate(72);
-        int tuftails = TUFTAIL_LIMIT - level.getEntitiesOfClass(Tuftail.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
-        int crabs = CRAB_LIMIT - level.getEntitiesOfClass(ParasolCrab.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
-        int owls = OWL_LIMIT - level.getEntitiesOfClass(GloamOwl.class, nearby, owl -> !owl.isTame()).size();
-        int monkeys = MONKEY_LIMIT - level.getEntitiesOfClass(BoughMonkey.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
-        int deer = DEER_LIMIT - level.getEntitiesOfClass(MossAntlerDeer.class, nearby, mob -> !RanchGoal.livestock(mob)).size();
-        boolean needFloor = tuftails > 0 || crabs > 0 || deer > 0;
-        if (!needFloor && monkeys <= 0 && owls <= 0) return 0;
+        // 六类动物共用一次范围查询，不为更频繁的探索检查重复遍历实体区段。
+        int[] slots = {TUFTAIL_LIMIT, CRAB_LIMIT, MONKEY_LIMIT, DEER_LIMIT, OWL_LIMIT, MOTH_LIMIT};
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, nearby)) {
+            if (mob instanceof Tuftail && !RanchGoal.livestock(mob)) slots[0]--;
+            else if (mob instanceof ParasolCrab && !RanchGoal.livestock(mob)) slots[1]--;
+            else if (mob instanceof BoughMonkey && !RanchGoal.livestock(mob)) slots[2]--;
+            else if (mob instanceof MossAntlerDeer && !RanchGoal.livestock(mob)) slots[3]--;
+            else if (mob instanceof GloamOwl owl && !owl.isTame()) slots[4]--;
+            else if (mob instanceof GiantStarMoth moth && !moth.isTame()) slots[5]--;
+        }
+        boolean needFloor = slots[0] > 0 || slots[1] > 0 || slots[3] > 0;
+        if (!needFloor && slots[2] <= 0 && slots[4] <= 0 && slots[5] <= 0) return 0;
         var random = level.getRandom();
         var cursor = new BlockPos.MutableBlockPos();
-        int[] born = new int[5];
-        boolean needCanopy = monkeys > 0 || owls > 0;
-        for (int attempt = 0; attempt < 6 && (needCanopy || needFloor); attempt++) {
-            float angle = random.nextFloat() * Mth.TWO_PI;
-            int radius = 29 + random.nextInt(19);
+        int[] born = new int[6];
+        boolean needCanopy = slots[2] > 0 || slots[4] > 0 || slots[5] > 0;
+        int attempts = 0, floorSites = 0, canopySites = 0;
+        while (attempts < (exploring ? 8 : 6) && (needCanopy || needFloor)) {
+            boolean ahead = exploring && attempts < FORWARD_TRIES;
+            attempts++;
+            float angle = ahead ? heading + (random.nextFloat() - 0.5F) * 70.0F * Mth.DEG_TO_RAD
+                    : random.nextFloat() * Mth.TWO_PI;
+            int radius = ahead ? 32 + random.nextInt(12) : 29 + random.nextInt(19);
             int x = Mth.floor(player.getX() + Mth.cos(angle) * radius);
             int z = Mth.floor(player.getZ() + Mth.sin(angle) * radius);
             var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
@@ -67,30 +100,35 @@ final class ForestFloorSpawner implements CustomSpawner {
             if (needCanopy) {
                 var perch = findSite(level, chunk, cursor, true);
                 if (perch != null) {
+                    canopySites++;
                     NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, perch,
-                            (type, pos, source) -> (type == ForestMobs.BOUGH_MONKEY.get() && born[2] < monkeys
-                                    || type == ForestMobs.GLOAM_OWL.get() && born[4] < owls)
+                            (type, pos, source) -> (type == ForestMobs.BOUGH_MONKEY.get() && born[2] < slots[2]
+                                    || type == ForestMobs.GLOAM_OWL.get() && born[4] < slots[4]
+                                    || type == ForestMobs.GIANT_STAR_MOTH.get() && born[5] < slots[5])
                                     && canSpawnAt(level, pos),
-                            (mob, source) -> born[mob instanceof GloamOwl ? 4 : 2]++);
-                    needCanopy = born[2] + born[4] == 0;
+                            (mob, source) -> born[mob instanceof GiantStarMoth ? 5 : mob instanceof GloamOwl ? 4 : 2]++);
+                    needCanopy = born[2] + born[4] + born[5] == 0;
                 }
             }
             if (needFloor) {
                 var feet = findSite(level, chunk, cursor, false);
                 if (feet == null) continue;
+                floorSites++;
                 NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, feet,
-                        (type, pos, source) -> (type == ForestMobs.TUFTAIL.get() && born[0] < tuftails
-                                || type == ForestMobs.PARASOL_CRAB.get() && born[1] < crabs
-                                || type == ForestMobs.MOSS_ANTLER_DEER.get() && born[3] < deer)
+                        (type, pos, source) -> (type == ForestMobs.TUFTAIL.get() && born[0] < slots[0]
+                                || type == ForestMobs.PARASOL_CRAB.get() && born[1] < slots[1]
+                                || type == ForestMobs.MOSS_ANTLER_DEER.get() && born[3] < slots[3])
                                 && canSpawnAt(level, pos),
                         (mob, source) -> born[mob instanceof Tuftail ? 0 : mob instanceof ParasolCrab ? 1 : 3]++);
                 needFloor = born[0] + born[1] + born[3] == 0;
             }
         }
-        int total = born[0] + born[1] + born[2] + born[3] + born[4];
-        if (total > 0) {
-            LOGGER.debug("Forest animal replenishment near {}: tuftails={}, crabs={}, monkeys={}, deer={}, owls={}",
-                    player.blockPosition(), born[0], born[1], born[2], born[3], born[4]);
+        int total = born[0] + born[1] + born[2] + born[3] + born[4] + born[5];
+        if (LOGGER.isDebugEnabled() && (total > 0 || exploring)) {
+            LOGGER.debug("Forest animal replenishment near {}: exploring={}, columns={}, floorSites={}, canopySites={}, "
+                            + "tuftails={}, crabs={}, monkeys={}, deer={}, owls={}, giantMoths={}",
+                    player.blockPosition(), exploring, attempts, floorSites, canopySites,
+                    born[0], born[1], born[2], born[3], born[4], born[5]);
         }
         return total;
     }

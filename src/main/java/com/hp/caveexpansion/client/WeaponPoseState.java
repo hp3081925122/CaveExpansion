@@ -2,12 +2,11 @@ package com.hp.caveexpansion.client;
 
 import com.google.common.reflect.TypeToken;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
-import com.hp.caveexpansion.entity.VenomSpearItem;
+import com.hp.caveexpansion.entity.CaveSpearItem;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,7 +46,7 @@ public final class WeaponPoseState {
         if (!(state instanceof ArmedEntityRenderState)) return;
         boolean mandibleCharging = user.isUsingItem() && user.getUsedItemHand() == InteractionHand.MAIN_HAND
                 && user.getUseItem().getItem() instanceof RotwoodMandibleItem;
-        boolean holdingSpear = user.getMainHandItem().getItem() instanceof VenomSpearItem;
+        boolean holdingSpear = user.getMainHandItem().getItem() instanceof CaveSpearItem;
         if (!mandibleCharging && !holdingSpear) return;
         float partial = state.partialTick;
         float mandibleUseTime = mandibleCharging ? user.getTicksUsingItem() + partial : 0.0F;
@@ -55,7 +54,7 @@ public final class WeaponPoseState {
         boolean spearUsing = holdingSpear && user.isUsingItem() && user.getUsedItemHand() == InteractionHand.MAIN_HAND;
         float spearUseTime = spearUsing ? user.getTicksUsingItem() + partial : 0.0F;
         float spearJab = holdingSpear && user.swingingArm == InteractionHand.MAIN_HAND
-                ? Mth.sin(user.getAttackAnim(partial) * Mth.PI) : 0.0F;
+                ? user.getAttackAnim(partial) : 0.0F;
         state.setRenderData(KEY, new PoseData(
                 mandibleCharging, mandibleUseTime, offhandEmpty,
                 holdingSpear, spearUsing, spearUseTime, spearJab

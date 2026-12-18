@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "caveexpansion:angler_spider_silk",
+    "P": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    " S ",
+    "SPS",
+    " S "
+  ],
+  "result": {
+    "id": "caveexpansion:star_moth_cocoon",
+    "count": 1
+  }
+}
