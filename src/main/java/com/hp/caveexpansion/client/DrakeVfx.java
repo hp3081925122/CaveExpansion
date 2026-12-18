@@ -45,10 +45,19 @@ final class DrakeVfx {
     private void strip(Tile tile, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float from, float to, float alpha) {
         if (alpha < 0.04F) return;
         float left = tile.x + 0.25F, width = tile.w - 0.5F;
-        HpsVfxGeometry.texturedQuad(vertices, pose, a, b, c, d,
-                (left + width * from) / 128, (tile.y + 0.25F) / 128,
-                (left + width * to) / 128, (tile.y + tile.h - 0.25F) / 128,
-                HpsVfxGeometry.argb(0xffffff, alpha), false);
+        float u0 = (left + width * from) / 128F, v0 = (tile.y + 0.25F) / 128F;
+        float u1 = (left + width * to) / 128F, v1 = (tile.y + tile.h - 0.25F) / 128F;
+        int argb = HpsVfxGeometry.argb(0xffffff, alpha);
+        vertex(a, u0, v0, argb);
+        vertex(b, u1, v0, argb);
+        vertex(c, u1, v1, argb);
+        vertex(d, u0, v1, argb);
+    }
+
+    private void vertex(Vec3 at, float u, float v, int argb) {
+        // 1.20.1 的粒子缓冲区按顺序接收位置、贴图坐标、颜色和光照。
+        vertices.vertex(pose.pose(), (float) at.x, (float) at.y, (float) at.z)
+                .uv(u, v).color(argb).uv2(HpsVfxGeometry.FULL_BRIGHT).endVertex();
     }
 
     private void quad(Tile tile, Vec3 center, Vec3 x, Vec3 y, float alpha) {
