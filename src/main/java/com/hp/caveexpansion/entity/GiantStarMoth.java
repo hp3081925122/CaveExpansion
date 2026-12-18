@@ -62,6 +62,7 @@ public final class GiantStarMoth extends TamableAnimal {
     private final EnumMap<MothFeed, Integer> feeds = new EnumMap<>(MothFeed.class);
     private final MothPotions potions = new MothPotions();
     private int trust, patrolTicks, hintTicks;
+    private int nextRejectTick;
     private int recoveryRemainder;
     private boolean descentHeld;
     private Vec3 patrol = Vec3.ZERO;
@@ -148,7 +149,7 @@ public final class GiantStarMoth extends TamableAnimal {
                     entityData.set(STAMINA, Math.min(capacity(), entityData.get(STAMINA) + capacity() / 4));
                     level().broadcastEntityEvent(this, ANIM_NIBBLE);
                 } else {
-                    level().broadcastEntityEvent(this, ANIM_REJECT);
+                    rejectFeed();
                 }
             }
         } else if (MothPotions.isPotion(stack)) {
@@ -159,7 +160,7 @@ public final class GiantStarMoth extends TamableAnimal {
                     }
                     level().broadcastEntityEvent(this, ANIM_NIBBLE);
                 } else {
-                    level().broadcastEntityEvent(this, ANIM_REJECT);
+                    rejectFeed();
                 }
             }
         } else if (stack.is(ForestMobs.TREANT_HEART.get())) {
@@ -168,7 +169,7 @@ public final class GiantStarMoth extends TamableAnimal {
                     stack.consume(1, player);
                     level().broadcastEntityEvent(this, ANIM_HEART);
                 } else {
-                    level().broadcastEntityEvent(this, ANIM_REJECT);
+                    rejectFeed();
                 }
             }
         } else if (owner && stack.isEmpty() && !player.isShiftKeyDown()) {
@@ -202,14 +203,17 @@ public final class GiantStarMoth extends TamableAnimal {
         return getAttributeValue(Attributes.FLYING_SPEED) * movementSpeedFactor();
     }
 
-    private int percent() {
-        return (entityData.get(STAMINA) * 100 + capacity() - 1) / capacity();
+    private void rejectFeed() {
+        if (tickCount < nextRejectTick) return;
+        nextRejectTick = tickCount + animDuration(ANIM_REJECT);
+        level().broadcastEntityEvent(this, ANIM_REJECT);
+        LOGGER.debug("GiantStarMoth {} rejected feed, next rejection allowed at tick {}", getId(), nextRejectTick);
     }
 
     private void train(Player player, ItemStack stack, MothFeed feed) {
         int count = feeds.getOrDefault(feed, 0);
         if (count >= feed.limit) {
-            level().broadcastEntityEvent(this, ANIM_REJECT);
+            rejectFeed();
             return;
         }
         byte anim;
@@ -300,6 +304,8 @@ public final class GiantStarMoth extends TamableAnimal {
     }
 
     private void startFeedAnim(byte anim) {
+        // 网络延迟可能让两次拒食事件挤在一起，先播完当前动作。
+        if (anim == ANIM_REJECT && feedAnim == ANIM_REJECT) return;
         feedAnim = anim;
         feedAnimTick = 0;
         feedAnimDuration = animDuration(anim);
@@ -440,9 +446,11 @@ public final class GiantStarMoth extends TamableAnimal {
             updateEnergy();
             if (hintTicks > 0) hintTicks -= 5;
             if (hintTicks <= 0 && getControllingPassenger() instanceof Player player && tickCount % 20 == 0) {
+                int energy = entityData.get(STAMINA);
+                int max = capacity();
                 if (!inForest()) message(player, "outside");
-                else if (entityData.get(STAMINA) == 0) message(player, "tired");
-                else message(player, "stamina", percent());
+                else if (energy == 0) message(player, "tired");
+                else if (energy < max) message(player, "stamina", Math.min(99, (energy * 100 + max - 1) / max));
             }
         }
     }
