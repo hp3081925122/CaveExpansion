@@ -105,8 +105,6 @@ public final class Caveexpansion {
             () -> Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1.5F));
     static final DeferredBlock<BroodSacBlock> BROOD_SAC = BLOCKS.registerBlock("brood_sac",
             BroodSacBlock::new, () -> Properties.of().sound(SoundType.SLIME_BLOCK).instabreak().noOcclusion());
-    static final DeferredBlock<StarsilverWallLampBlock> STARSILVER_WALL_LAMP = BLOCKS.registerBlock("starsilver_wall_lamp",
-            StarsilverWallLampBlock::new, () -> Properties.of().strength(0.5F).sound(SoundType.LANTERN).noOcclusion().noCollision().lightLevel(state -> 15));
     public static final DeferredBlock<BarrelBlock> GLOAM_BARREL = BLOCKS.registerBlock("gloam_barrel",
             BarrelBlock::new, () -> Properties.ofFullCopy(Blocks.BARREL));
     static final DeferredBlock<SilkRopeBlock> SILK_ROPE = BLOCKS.registerBlock("silk_rope",
@@ -223,12 +221,15 @@ public final class Caveexpansion {
         var oldPillar = Identifier.fromNamespaceAndPath(MOD_ID, "gloam_pillar");
         var oldMasonry = Identifier.fromNamespaceAndPath(MOD_ID, "starlit_masonry");
         var oldChiseledBricks = Identifier.fromNamespaceAndPath(MOD_ID, "chiseled_starsilver_bricks");
+        var oldWallLamp = Identifier.fromNamespaceAndPath(MOD_ID, "starsilver_wall_lamp");
         BLOCKS.addAlias(oldPillar, LOG.getId());
         ITEMS.addAlias(oldPillar, LOG.getId());
         BLOCKS.addAlias(oldMasonry, ALGAE.getId());
         ITEMS.addAlias(oldMasonry, ALGAE.getId());
         BLOCKS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
         ITEMS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
+        BLOCKS.addAlias(oldWallLamp, Identifier.withDefaultNamespace("soul_wall_torch"));
+        ITEMS.addAlias(oldWallLamp, Identifier.withDefaultNamespace("soul_torch"));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceItem.COMPONENTS.register(bus);
@@ -285,7 +286,6 @@ public final class Caveexpansion {
             WOOD_SET.forEach(block -> event.accept(block.get()));
             STRUCTURE_DECOR.forEach(block -> event.accept(block.get()));
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(STARSILVER_WALL_LAMP.get());
             event.accept(GLOAM_BARREL.get());
             event.accept(STARFRUIT_LANTERN.get());
             event.accept(STARFRUIT_GARLAND.get());
@@ -293,7 +293,7 @@ public final class Caveexpansion {
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             for (var block : BLOCKS.getEntries()) {
                 if (WOOD_SET.contains(block) || STRUCTURE_DECOR.contains(block)
-                        || block.getId().equals(STARSILVER_WALL_LAMP.getId()) || block.getId().equals(GLOAM_BARREL.getId())
+                        || block.getId().equals(GLOAM_BARREL.getId())
                         || block.getId().equals(STARFRUIT_LANTERN.getId()) || block.getId().equals(STARFRUIT_GARLAND.getId())
                         || block.getId().equals(SILK_ROPE.getId())) continue;
                 if (block == TOWER_SEAL) continue;

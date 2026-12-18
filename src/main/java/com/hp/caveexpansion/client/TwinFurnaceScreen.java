@@ -40,10 +40,10 @@ public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnace
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        int height = (menu.heat() * 20 + 999) / 1000;
+        int height = (menu.heat() * 14 + 999) / 1000;
         if (height > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 78, topPos + 45 - height,
-                    176, 20 - height, 20, height, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + 81, topPos + 47 - height,
+                    176, 14 - height, 14, height, 256, 256);
         }
         arrow(graphics, 30, menu.progress(false));
         arrow(graphics, 130, menu.progress(true));
@@ -61,7 +61,7 @@ public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnace
         super.extractTooltip(graphics, mouseX, mouseY);
         if (!menu.getCarried().isEmpty() || hoveredSlot != null && hoveredSlot.hasItem()) return;
         Component tip = null;
-        if (isHovering(78, 25, 20, 20, mouseX, mouseY)) {
+        if (isHovering(81, 33, 14, 14, mouseX, mouseY)) {
             tip = Component.translatable("gui.caveexpansion.heat", menu.heat() / 10);
         } else if (isHovering(80, 50, 16, 16, mouseX, mouseY)) {
             tip = Component.translatable("gui.caveexpansion.fuel");
