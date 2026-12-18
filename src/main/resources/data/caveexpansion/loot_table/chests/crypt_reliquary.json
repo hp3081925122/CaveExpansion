@@ -28,6 +28,24 @@
       "entries": [
         {"type": "minecraft:item", "name": "caveexpansion:aether_amber_shard"}
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/relic"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "options": "#minecraft:on_random_loot"}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/delver"}
+      ]
     }
   ]
 }

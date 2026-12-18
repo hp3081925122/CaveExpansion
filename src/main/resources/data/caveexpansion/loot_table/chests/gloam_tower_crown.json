@@ -211,6 +211,47 @@
           "name": "caveexpansion:echo_detector"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:diamond", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 5}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:experience_bottle", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 12}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:aether_amber_upgrade_smithing_template"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_sword", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_axe", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_pickaxe", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_helmet", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_chestplate", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_leggings", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_boots", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 27, "max": 30}, "options": "#minecraft:on_random_loot"}]}
+      ]
+    },
+    {
+      "rolls": 2,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 26, "max": 30}, "options": "#minecraft:on_random_loot"}]}
+      ]
     }
   ]
 }

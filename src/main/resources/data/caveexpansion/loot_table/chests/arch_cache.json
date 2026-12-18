@@ -23,6 +23,19 @@
       "entries": [
         {"type": "minecraft:item", "name": "caveexpansion:enchanted_starfruit"}
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/trail"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}]}
+      ]
     }
   ]
 }
