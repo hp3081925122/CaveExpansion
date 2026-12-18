@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -180,8 +181,8 @@ final class MosslightPiece extends TemplateStructurePiece {
         if (templateName.equals(MOD_ID + ":forest_ruin/starsilver_palace")) {
             // 灯位是模板外的空隙，墙与灯的朝向随整座古殿一起旋转。
             for (int x : new int[]{10, 34}) {
-                placeLamp(level, clip, x, 17, Direction.NORTH);
-                placeLamp(level, clip, x, 27, Direction.SOUTH);
+                placeSoulTorch(level, clip, x, 17, Direction.NORTH);
+                placeSoulTorch(level, clip, x, 27, Direction.SOUTH);
             }
             return;
         }
@@ -198,11 +199,11 @@ final class MosslightPiece extends TemplateStructurePiece {
         level.addFreshEntityWithPassengers(resident);
     }
 
-    private void placeLamp(WorldGenLevel level, BoundingBox clip, int x, int z, Direction facing) {
+    private void placeSoulTorch(WorldGenLevel level, BoundingBox clip, int x, int z, Direction facing) {
         BlockPos pos = local(new BlockPos(x, 9, z));
         if (!clip.isInside(pos) || !level.isEmptyBlock(pos)) return;
-        var state = STARSILVER_WALL_LAMP.get().defaultBlockState()
-                .setValue(StarsilverWallLampBlock.FACING, getRotation().rotate(facing));
+        var state = Blocks.SOUL_WALL_TORCH.defaultBlockState()
+                .setValue(WallTorchBlock.FACING, getRotation().rotate(facing));
         if (state.canSurvive(level, pos)) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
     }
 

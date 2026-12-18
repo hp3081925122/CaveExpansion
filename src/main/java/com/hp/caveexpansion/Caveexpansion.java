@@ -124,8 +124,6 @@ public final class Caveexpansion {
             () -> new Block(Properties.copy(Blocks.OAK_PLANKS).strength(1.5F)));
     static final RegistryObject<BroodSacBlock> BROOD_SAC = BLOCKS.register("brood_sac",
             () -> new BroodSacBlock(Properties.of().sound(SoundType.SLIME_BLOCK).instabreak().noOcclusion()));
-    static final RegistryObject<StarsilverWallLampBlock> STARSILVER_WALL_LAMP = BLOCKS.register("starsilver_wall_lamp",
-            () -> new StarsilverWallLampBlock(Properties.of().strength(0.5F).sound(SoundType.LANTERN).noOcclusion().noCollission().lightLevel(state -> 15)));
     public static final RegistryObject<BarrelBlock> GLOAM_BARREL = BLOCKS.register("gloam_barrel",
             () -> new BarrelBlock(Properties.copy(Blocks.BARREL)));
     static final RegistryObject<SilkRopeBlock> SILK_ROPE = BLOCKS.register("silk_rope",
@@ -245,16 +243,19 @@ public final class Caveexpansion {
         var oldPillar = new ResourceLocation(MOD_ID, "gloam_pillar");
         var oldMasonry = new ResourceLocation(MOD_ID, "starlit_masonry");
         var oldChiseledBricks = new ResourceLocation(MOD_ID, "chiseled_starsilver_bricks");
+        var oldWallLamp = new ResourceLocation(MOD_ID, "starsilver_wall_lamp");
         MinecraftForge.EVENT_BUS.addListener((MissingMappingsEvent event) -> {
             for (var mapping : event.getMappings(Registries.BLOCK, MOD_ID)) {
                 if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get());
                 else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get());
                 else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get());
+                else if (mapping.getKey().equals(oldWallLamp)) mapping.remap(Blocks.SOUL_WALL_TORCH);
             }
             for (var mapping : event.getMappings(Registries.ITEM, MOD_ID)) {
                 if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get().asItem());
                 else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get().asItem());
                 else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get().asItem());
+                else if (mapping.getKey().equals(oldWallLamp)) mapping.remap(Blocks.SOUL_TORCH.asItem());
             }
         });
         BLOCKS.register(bus);
@@ -315,7 +316,6 @@ public final class Caveexpansion {
             WOOD_SET.forEach(block -> event.accept(block.get()));
             STRUCTURE_DECOR.forEach(block -> event.accept(block.get()));
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(STARSILVER_WALL_LAMP.get());
             event.accept(GLOAM_BARREL.get());
             event.accept(STARFRUIT_LANTERN.get());
             event.accept(STARFRUIT_GARLAND.get());
@@ -323,7 +323,7 @@ public final class Caveexpansion {
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             for (var block : BLOCKS.getEntries()) {
                 if (WOOD_SET.contains(block) || STRUCTURE_DECOR.contains(block)
-                        || block.getId().equals(STARSILVER_WALL_LAMP.getId()) || block.getId().equals(GLOAM_BARREL.getId())
+                        || block.getId().equals(GLOAM_BARREL.getId())
                         || block.getId().equals(STARFRUIT_LANTERN.getId()) || block.getId().equals(STARFRUIT_GARLAND.getId())
                         || block.getId().equals(SILK_ROPE.getId())) continue;
                 if (block.getId().equals(TOWER_SEAL.getId())) continue;

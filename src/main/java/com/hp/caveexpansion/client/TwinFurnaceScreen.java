@@ -39,8 +39,8 @@ public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnace
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-        int height = (menu.heat() * 20 + 999) / 1000;
-        if (height > 0) graphics.blit(TEXTURE, leftPos + 78, topPos + 45 - height, 176, 20 - height, 20, height);
+        int height = (menu.heat() * 14 + 999) / 1000;
+        if (height > 0) graphics.blit(TEXTURE, leftPos + 81, topPos + 47 - height, 176, 14 - height, 14, height);
         arrow(graphics, 30, menu.progress(false));
         arrow(graphics, 130, menu.progress(true));
     }
@@ -57,7 +57,7 @@ public final class TwinFurnaceScreen extends AbstractContainerScreen<TwinFurnace
         renderTooltip(graphics, mouseX, mouseY);
         if (!menu.getCarried().isEmpty() || hoveredSlot != null && hoveredSlot.hasItem()) return;
         Component tip = null;
-        if (isHovering(78, 25, 20, 20, mouseX, mouseY)) {
+        if (isHovering(81, 33, 14, 14, mouseX, mouseY)) {
             tip = Component.translatable("gui.caveexpansion.heat", menu.heat() / 10);
         } else if (isHovering(80, 50, 16, 16, mouseX, mouseY)) {
             tip = Component.translatable("gui.caveexpansion.fuel");
