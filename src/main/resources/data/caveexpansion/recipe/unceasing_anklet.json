@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IFI",
+    "SLS",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "F": {
+      "item": "caveexpansion:gloam_feather"
+    },
+    "S": {
+      "item": "caveexpansion:angler_spider_silk"
+    },
+    "L": {
+      "item": "caveexpansion:life_essence"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:unceasing_anklet",
+    "count": 1
+  }
+}

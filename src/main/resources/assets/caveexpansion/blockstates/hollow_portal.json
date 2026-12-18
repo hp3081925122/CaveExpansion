@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "caveexpansion:block/hollow_portal"
+    },
+    "axis=z": {
+      "model": "caveexpansion:block/hollow_portal",
+      "y": 90
+    }
+  }
+}

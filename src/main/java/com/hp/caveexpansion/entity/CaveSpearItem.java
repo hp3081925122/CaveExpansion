@@ -236,7 +236,7 @@ public final class CaveSpearItem extends TieredItem {
                 living.knockback(push, -look.x, -look.z);
                 if (charge == null) {
                     player.setDeltaMovement(player.getDeltaMovement().multiply(0.6, 1, 0.6));
-                    player.setSprinting(false);
+                    if (!UnceasingAnkletItem.equipped(player)) player.setSprinting(false);
                 }
             }
             player.setLastHurtMob(target);

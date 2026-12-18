@@ -74,11 +74,11 @@ public final class StarvineSilver {
             id -> new ArmorMaterial(Map.of(Type.HELMET, 3, Type.CHESTPLATE, 7, Type.LEGGINGS, 6, Type.BOOTS, 2),
                     16, SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(INGOT.get()),
                     List.of(new ArmorMaterial.Layer(id)), 1.5F, 0));
-    private static final DeferredItem<ArmorItem> HELMET = armor(Type.HELMET);
-    private static final DeferredItem<ArmorItem> CHESTPLATE = armor(Type.CHESTPLATE);
-    private static final DeferredItem<ArmorItem> LEGGINGS = armor(Type.LEGGINGS);
-    private static final DeferredItem<ArmorItem> BOOTS = armor(Type.BOOTS);
-    private static final DeferredItem<SwordItem> SWORD = ITEMS.registerItem("starvine_silver_sword",
+    static final DeferredItem<ArmorItem> HELMET = armor(Type.HELMET);
+    static final DeferredItem<ArmorItem> CHESTPLATE = armor(Type.CHESTPLATE);
+    static final DeferredItem<ArmorItem> LEGGINGS = armor(Type.LEGGINGS);
+    static final DeferredItem<ArmorItem> BOOTS = armor(Type.BOOTS);
+    static final DeferredItem<SwordItem> SWORD = ITEMS.registerItem("starvine_silver_sword",
             p -> new SwordItem(TIER, p.attributes(SwordItem.createAttributes(TIER, 3, -2.4F))));
     public static final DeferredItem<PickaxeItem> PICKAXE = ITEMS.registerItem("starvine_silver_pickaxe",
             p -> new PickaxeItem(TIER, p.attributes(PickaxeItem.createAttributes(TIER, 1, -2.8F))));

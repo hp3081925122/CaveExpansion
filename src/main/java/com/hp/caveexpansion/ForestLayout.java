@@ -143,6 +143,7 @@ final class ForestLayout {
     }
 
     static boolean shaft(GenerationContext context, ChunkPos pos) {
+        if (HollowDepths.usesCaverns(context.chunkGenerator())) return false;
         var area = square(pos, 11);
         return !ForestTerrain.nearCandidate(context, pos, ResourceLocation.withDefaultNamespace("villages"), 5)
                 && StarrootSkylight.possibleLanding(new ForestTerrain(context.seed()), pos.getMiddleBlockPosition(-12))

@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.mixin;
 
+import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.ForestStructureCheck;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.core.RegistryAccess;
@@ -30,9 +31,12 @@ abstract class ForestStructureMixin {
             StructureManager structures, RegistryAccess registries, RandomState random,
             StructureTemplateManager templates, long seed, ChunkAccess chunk) {
         if (!start.isValid() || !((Object)this instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)
-                || !(((StructureManagerAccessor)structures).caveexpansion$level() instanceof Level level)
-                || level.dimension() != Level.OVERWORLD) return start;
+                || !(((StructureManagerAccessor)structures).caveexpansion$level() instanceof Level level)) return start;
+        if (level.dimension() == HollowDepths.LEVEL && HollowDepths.usesCaverns(generator)) {
+            return ForestStructureCheck.fitsDepths(start, registries, seed) ? start : StructureStart.INVALID_START;
+        }
+        if (level.dimension() != Level.OVERWORLD || !HollowDepths.overworldEnabled()
+                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return start;
         return ForestStructureCheck.intersects(start, registries, generator, random, seed, chunk)
                 ? StructureStart.INVALID_START : start;
     }

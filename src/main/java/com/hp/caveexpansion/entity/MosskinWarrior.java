@@ -1,21 +1,18 @@
 package com.hp.caveexpansion.entity;
 
-import com.hp.caveexpansion.StarvineSilver;
+import com.hp.caveexpansion.HollowDepths;
+import com.hp.caveexpansion.WarriorTrades;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,18 +25,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.MapItem;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
-import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
-
-import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 public final class MosskinWarrior extends ForestMerchant {
     public static final int IDLE = 0, SLASH = 1, THROW = 2, BLOCK = 3, PARRY = 4, BOW = 5, THRUST = 6;
@@ -47,8 +35,7 @@ public final class MosskinWarrior extends ForestMerchant {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DEFEATED = SynchedEntityData.defineId(MosskinWarrior.class, EntityDataSerializers.BOOLEAN);
-    private static final TagKey<Structure> NESTS = TagKey.create(Registries.STRUCTURE,
-            ResourceLocation.fromNamespaceAndPath(MOD_ID, "on_broodmother_maps"));
+    private final WarriorTrades trades = new WarriorTrades();
     private boolean configured, nextThrust;
     private int nextAttack, nextBlock, nextThrow, unseen;
     private long stockDay = -1, retryAt;
@@ -168,6 +155,7 @@ public final class MosskinWarrior extends ForestMerchant {
         if (defeated()) return;
         entityData.set(DEFEATED, true);
         begin(BOW);
+        if (level() instanceof ServerLevel server) prepareTrades(server);
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.9F);
         if (source.getEntity() instanceof Player player) {
             player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.yield"), true);
@@ -270,6 +258,27 @@ public final class MosskinWarrior extends ForestMerchant {
         }
     }
 
+    private void prepareTrades(ServerLevel server) {
+        WarriorTrades.supply(getOffers(), registryAccess(), random);
+        if (HollowDepths.supportsForest(server) && server.getGameTime() >= retryAt) {
+            trades.start(server.getGameTime());
+            retryAt = server.getGameTime() + 1200;
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server) || !trades.due(server.getGameTime()) || !isAlive()) return;
+        // 新地图只追加到货单末尾，不改变玩家当前选择的交易序号。
+        if (trades.draw(server, blockPosition(), getOffers(), random, WarriorConfig.PRICE.get())) {
+            var customer = getTradingPlayer();
+            if (customer != null && customer.containerMenu instanceof MerchantMenu menu) {
+                customer.sendMerchantOffers(menu.containerId, getOffers(), 1, getVillagerXp(), showProgressBar(), canRestock());
+            }
+        }
+    }
+
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!isAlive() || player.isSpectator() || isTrading()) return InteractionResult.PASS;
@@ -281,28 +290,15 @@ public final class MosskinWarrior extends ForestMerchant {
                     challenge(player);
                 }
             } else {
-                var sales = getOffers();
-                if (sales.isEmpty() && server.dimension() == Level.OVERWORLD && server.getGameTime() >= retryAt) {
-                    retryAt = server.getGameTime() + 1200;
-                    var nest = server.findNearestMapStructure(NESTS, blockPosition(), 16, false);
-                    if (nest != null) {
-                        ItemStack map = MapItem.create(server, nest.getX(), nest.getZ(), (byte)2, true, true);
-                        MapItem.renderBiomePreviewMap(server, map);
-                        MapItemSavedData.addTargetDecoration(map, nest, MOD_ID + ":giant_insect_nest", MapDecorationTypes.RED_X);
-                        map.set(DataComponents.ITEM_NAME, Component.translatable("item.caveexpansion.broodmother_map"));
-                        map.set(DataComponents.LORE, ItemLore.EMPTY.withLineAdded(Component.translatable("item.caveexpansion.broodmother_map.hint")));
-                        sales.add(new MerchantOffer(new ItemCost(StarvineSilver.INGOT.get(), WarriorConfig.PRICE.get()), map, 8, 0, 0));
-                    }
+                prepareTrades(server);
+                long day = server.getDayTime() / 24000;
+                if (day != stockDay) {
+                    getOffers().forEach(MerchantOffer::resetUses);
+                    stockDay = day;
                 }
-                if (sales.isEmpty()) {
-                    player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.no_map"), true);
-                } else {
-                    long day = server.getDayTime() / 24000;
-                    if (day != stockDay) { sales.forEach(MerchantOffer::resetUses); stockDay = day; }
-                    setTradingPlayer(player);
-                    openTradingScreen(player, getDisplayName(), 1);
-                    if (!(player.containerMenu instanceof MerchantMenu)) stopTrading();
-                }
+                setTradingPlayer(player);
+                openTradingScreen(player, getDisplayName(), 1);
+                if (!(player.containerMenu instanceof MerchantMenu)) stopTrading();
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

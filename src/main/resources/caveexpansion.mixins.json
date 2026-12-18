@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.hp.caveexpansion.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["VenomSpearSwingMixin", "ForestBiomeMixin", "ForestParameterListMixin", "ForestCarverMixin", "StructureManagerAccessor", "ForestStructureMixin", "AetherArrowAccess", "MothRiderAccess", "MosskinQuiverMixin"],
-  "client": ["BroodCameraMixin", "EchoOutlineMixin", "VenomSpearInputMixin", "VenomSpearSprintMixin", "VenomSpearPoseMixin", "VenomSpearHandMixin", "AmberLightMixin"],
+  "mixins": ["AnkletAttackMixin", "VenomSpearSwingMixin", "HollowDimensionsMixin", "HollowLoginMixin", "ForestBiomeMixin", "ForestParameterListMixin", "ForestCarverMixin", "StructureManagerAccessor", "ForestStructureMixin", "AetherArrowAccess", "MothRiderAccess", "MosskinQuiverMixin"],
+  "client": ["AnkletHungerMixin", "AnkletSprintMixin", "BroodCameraMixin", "EchoOutlineMixin", "VenomSpearInputMixin", "VenomSpearSprintMixin", "VenomSpearPoseMixin", "VenomSpearHandMixin", "AmberLightMixin"],
   "injectors": {"defaultRequire": 1}
 }

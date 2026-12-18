@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "caveexpansion:hollow_obsidian",
     "caveexpansion:aether_amber_ore"
   ]
 }

@@ -2,6 +2,8 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.Mosskin.Craft;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -60,42 +62,81 @@ public enum MosskinTradeSite {
                     sell(2, Items.KELP, 8),
                     sell(3, Items.LILY_PAD, 4),
                     sell(4, Items.CAMPFIRE, 1),
-                    sell(5, Items.FISHING_ROD, 1, 2),
                     sell(8, ForestMobs.LOACH_BUCKET.get(), 1, 1));
+            offers.add(priced(FRUIT.get(), 8, enchanted(registries, Items.FISHING_ROD,
+                    Enchantments.LURE, 2, Enchantments.UNBREAKING, 2), 1));
+            offers.add(barter(ForestMobs.ANGLER_SPIDER_SILK.get(), 2, FRUIT.get(), 4, 3));
             offers.add(barter(Items.INK_SAC, 4, FRUIT.get(), 2, 3));
             return offers;
         }
         switch (this) {
-            case VILLAGE, RANCH -> village(offers, craft, random);
-            case HAMLET -> hamlet(offers, craft, random);
-            case MINE -> mine(offers, random);
-            case MARKET, CARAVAN -> market(offers, craft, random);
+            case VILLAGE, RANCH -> village(offers, craft, random, registries);
+            case HAMLET -> hamlet(offers, craft, random, registries);
+            case MINE -> mine(offers, random, registries);
+            case MARKET, CARAVAN -> market(offers, craft, random, registries);
+        }
+        // 收购不占抽选名额，售价高于回收价，避免跨摊循环兑换。
+        switch (craft) {
+            case FORAGER -> {
+                offers.add(barter(ForestMobs.ANTLER_MOSS.get(), 3, FRUIT.get(), 3, 3));
+                offers.add(barter(ForestMobs.AMBER_FUNGUS.get(), 2, FRUIT.get(), 3, 3));
+            }
+            case WEAVER -> {
+                offers.add(barter(ForestMobs.ANGLER_SPIDER_SILK.get(), 2, FRUIT.get(), 5, 3));
+                offers.add(barter(ForestMobs.GLOAM_FEATHER.get(), 2, FRUIT.get(), 4, 3));
+                offers.add(barter(ForestMobs.CLIMBER_PAD.get(), 2, FRUIT.get(), 5, 3));
+            }
+            case LAPIDARY -> {
+                offers.add(barter(ForestMobs.ECHO_MEMBRANE.get(), 2, FRUIT.get(), 5, 3));
+                offers.add(barter(ForestMobs.MOTH_DUST.get(), 3, FRUIT.get(), 6, 3));
+                if (this == VILLAGE) offers.add(barter(Items.AMETHYST_SHARD, 4, FRUIT.get(), 3, 3));
+            }
+            case MINER -> {
+                offers.add(barter(ForestMobs.ROTWOOD_PLATE.get(), 3, FRUIT.get(), 6, 3));
+                offers.add(barter(StarvineSilver.RAW.get(), 2, FRUIT.get(), 8, 3));
+            }
         }
         // 附魔书只在对应摊位出售，保留普通星灯果货单。
         switch (this) {
             case VILLAGE -> {
-                if (craft == Craft.LAPIDARY) offers.add(book(registries, 2, Enchantments.UNBREAKING, 3));
+                if (craft == Craft.LAPIDARY) offers.add(book(registries, ENCHANTED_FRUIT.get(), 2, Enchantments.UNBREAKING, 3));
             }
             case HAMLET -> {
-                if (craft == Craft.WEAVER) offers.add(book(registries, 2, Enchantments.FEATHER_FALLING, 4));
+                if (craft == Craft.WEAVER) offers.add(book(registries, ENCHANTED_FRUIT.get(), 2, Enchantments.FEATHER_FALLING, 4));
             }
-            case MINE -> offers.add(book(registries, 4, Enchantments.FORTUNE, 3));
+            case MINE -> offers.add(book(registries, ENCHANTED_FRUIT.get(), 3, Enchantments.FORTUNE, 3));
             case MARKET -> {
-                if (craft == Craft.LAPIDARY) offers.add(book(registries, 6, Enchantments.MENDING, 1));
+                if (craft == Craft.LAPIDARY) offers.add(book(registries, ENCHANTED_FRUIT.get(), 5, Enchantments.MENDING, 1));
             }
         }
         return offers;
     }
 
-    private static MerchantOffer book(RegistryAccess registries, int fruit, ResourceKey<Enchantment> key, int level) {
+    static MerchantOffer book(RegistryAccess registries, ItemLike payment, int price, ResourceKey<Enchantment> key, int level) {
         var enchantment = registries.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(key);
-        var result = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level));
-        return new MerchantOffer(new ItemCost(ENCHANTED_FRUIT.get(), fruit), Optional.of(new ItemCost(Items.BOOK, 1)),
+        return exchange(payment, price, Items.BOOK, 1,
+                EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level)));
+    }
+
+    static ItemStack enchanted(RegistryAccess registries, ItemLike item, ResourceKey<Enchantment> first,
+                               int level, ResourceKey<Enchantment> second, int extra) {
+        var result = new ItemStack(item);
+        result.enchant(registries.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(first), level);
+        result.enchant(registries.registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(second), extra);
+        return result;
+    }
+
+    static MerchantOffer exchange(ItemLike payment, int price, ItemLike material, int amount, ItemStack result) {
+        return new MerchantOffer(new ItemCost(payment, price), Optional.of(new ItemCost(material, amount)),
                 result, 1, 0, 0);
     }
 
+    static MerchantOffer priced(ItemLike payment, int price, ItemStack result, int uses) {
+        return new MerchantOffer(new ItemCost(payment, price), result, uses, 0, 0);
+    }
+
     // 逐项按剩余名额抽取，每笔至多入选一次，保留货单中的价格顺序。
-    private static void pick(MerchantOffers offers, RandomSource random, int count, MerchantOffer... pool) {
+    static void pick(MerchantOffers offers, RandomSource random, int count, MerchantOffer... pool) {
         for (int i = 0; i < pool.length && count > 0; i++) {
             if (random.nextInt(pool.length - i) < count) {
                 offers.add(pool[i]);
@@ -104,7 +145,7 @@ public enum MosskinTradeSite {
         }
     }
 
-    private static void village(MerchantOffers offers, Craft craft, RandomSource random) {
+    private void village(MerchantOffers offers, Craft craft, RandomSource random, RegistryAccess registries) {
         switch (craft) {
             case FORAGER -> {
                 offers.add(sell(2, ForestMobs.AMBER_STEW.get(), 1));
@@ -132,11 +173,11 @@ public enum MosskinTradeSite {
                     sell(8, Items.TINTED_GLASS, 4),
                     sell(8, Items.CLOCK, 1),
                     sell(10, Items.COMPASS, 1));
-            case MINER -> mine(offers, random);
+            case MINER -> mine(offers, random, registries);
         }
     }
 
-    private static void hamlet(MerchantOffers offers, Craft craft, RandomSource random) {
+    private void hamlet(MerchantOffers offers, Craft craft, RandomSource random, RegistryAccess registries) {
         switch (craft) {
             case FORAGER -> {
                 pick(offers, random, 3,
@@ -155,8 +196,8 @@ public enum MosskinTradeSite {
                         sell(5, Items.LIME_WOOL, 8),
                         sell(6, Items.SCAFFOLDING, 24),
                         sell(8, Items.BOW, 1));
-                offers.add(craft(12, ForestMobs.CLIMBER_PAD.get(), 1, ForestMobs.CLIMBING_GLOVES.get()));
-                offers.add(craft(24, ForestMobs.ANGLER_SPIDER_SILK.get(), 2, ForestMobs.SILK_GRAPPLE.get()));
+                offers.add(craft(8, ForestMobs.CLIMBER_PAD.get(), 1, ForestMobs.CLIMBING_GLOVES.get()));
+                offers.add(craft(16, ForestMobs.ANGLER_SPIDER_SILK.get(), 2, ForestMobs.SILK_GRAPPLE.get()));
             }
             case LAPIDARY -> {
                 pick(offers, random, 3,
@@ -166,13 +207,13 @@ public enum MosskinTradeSite {
                         sell(8, Items.SPYGLASS, 1),
                         sell(10, Items.SEA_LANTERN, 2),
                         potion(12, Potions.LONG_NIGHT_VISION));
-                offers.add(craft(20, ForestMobs.ECHO_MEMBRANE.get(), 1, ForestMobs.ECHO_DETECTOR.get()));
+                offers.add(craft(12, ForestMobs.ECHO_MEMBRANE.get(), 1, ForestMobs.ECHO_DETECTOR.get()));
             }
-            case MINER -> mine(offers, random);
+            case MINER -> mine(offers, random, registries);
         }
     }
 
-    private static void mine(MerchantOffers offers, RandomSource random) {
+    private void mine(MerchantOffers offers, RandomSource random, RegistryAccess registries) {
         pick(offers, random, 4,
                 sell(3, Items.TORCH, 16),
                 sell(4, Items.COAL, 8),
@@ -181,37 +222,60 @@ public enum MosskinTradeSite {
                 sell(8, Items.MINECART, 1),
                 sell(10, Items.IRON_PICKAXE, 1),
                 sell(12, Items.WATER_BUCKET, 1));
-        offers.add(craft(20, StarvineSilver.RAW.get(), 2, StarvineSilver.PICKAXE.get()));
+        ItemStack pickaxe = this == MINE
+                ? enchanted(registries, StarvineSilver.PICKAXE.get(), Enchantments.EFFICIENCY, 3, Enchantments.UNBREAKING, 2)
+                : new ItemStack(StarvineSilver.PICKAXE.get());
+        offers.add(exchange(FRUIT.get(), 20, StarvineSilver.RAW.get(), 2, pickaxe));
         offers.add(barter(Items.RAW_COPPER, 8, Items.POWERED_RAIL, 4, 3));
     }
 
-    private void market(MerchantOffers offers, Craft craft, RandomSource random) {
+    private void market(MerchantOffers offers, Craft craft, RandomSource random, RegistryAccess registries) {
         int count = this == CARAVAN ? 3 : 4;
         switch (craft) {
-            case FORAGER -> pick(offers, random, count,
-                    sell(4, Items.COOKED_BEEF, 4),
-                    sell(5, Items.COOKED_PORKCHOP, 5),
-                    sell(6, Items.RABBIT_STEW, 1),
-                    sell(8, Items.GOLDEN_CARROT, 4),
-                    sell(8, Items.GLISTERING_MELON_SLICE, 3),
-                    potion(12, Potions.STRONG_HEALING),
-                    sell(24, Items.GOLDEN_APPLE, 1, 1));
-            case WEAVER -> pick(offers, random, count,
-                    sell(4, Items.ARROW, 16),
-                    sell(8, Items.SHIELD, 1),
-                    sell(10, Items.FIREWORK_ROCKET, 8),
-                    sell(12, Items.CROSSBOW, 1),
-                    sell(12, Items.LEATHER_HORSE_ARMOR, 1),
-                    sell(16, Items.SADDLE, 1, 2),
-                    sell(20, Items.NAME_TAG, 1, 2));
+            case FORAGER -> {
+                var food = new ArrayList<>(List.of(
+                        sell(4, Items.COOKED_BEEF, 4),
+                        sell(5, Items.COOKED_PORKCHOP, 5),
+                        sell(6, Items.RABBIT_STEW, 1),
+                        sell(8, Items.GOLDEN_CARROT, 4),
+                        sell(8, Items.GLISTERING_MELON_SLICE, 3),
+                        sell(24, Items.GOLDEN_APPLE, 1, 1)));
+                if (this == CARAVAN) {
+                    // 治疗药水不可堆叠，分两次交付，每天共八颗果换两瓶。
+                    offers.add(potion(4, Potions.STRONG_HEALING, 2));
+                } else {
+                    food.add(potion(12, Potions.STRONG_HEALING));
+                }
+                pick(offers, random, count, food.toArray(MerchantOffer[]::new));
+            }
+            case WEAVER -> {
+                pick(offers, random, count,
+                        sell(4, Items.ARROW, 16),
+                        sell(8, Items.SHIELD, 1),
+                        sell(10, Items.FIREWORK_ROCKET, 8),
+                        this == CARAVAN ? sell(12, Items.CROSSBOW, 1)
+                            : priced(FRUIT.get(), 16, enchanted(registries, Items.CROSSBOW,
+                                    Enchantments.QUICK_CHARGE, 2, Enchantments.UNBREAKING, 2), 1),
+                        sell(12, Items.LEATHER_HORSE_ARMOR, 1),
+                        sell(16, Items.SADDLE, 1, 2),
+                        sell(20, Items.NAME_TAG, 1, 2));
+                if (this == CARAVAN) {
+                    var key = switch (random.nextInt(3)) {
+                        case 0 -> Enchantments.POWER;
+                        case 1 -> Enchantments.PROTECTION;
+                        default -> Enchantments.EFFICIENCY;
+                    };
+                    offers.add(book(registries, FRUIT.get(), 12, key, 3));
+                }
+            }
             case LAPIDARY -> {
                 pick(offers, random, count - 1,
                         sell(4, Items.LAPIS_LAZULI, 8),
                         sell(6, Items.AMETHYST_BLOCK, 4),
                         sell(8, Items.BOOKSHELF, 2),
                         sell(8, Items.GLOW_ITEM_FRAME, 2),
-                        sell(12, Items.EXPERIENCE_BOTTLE, 4, 2),
-                        sell(16, Items.ENDER_PEARL, 1, 2));
+                        sell(10, Items.EXPERIENCE_BOTTLE, 6, 2),
+                        sell(12, Items.ENDER_PEARL, 2, 2));
                 offers.add(craft(24, Items.ENDER_EYE, 1, Items.ENDER_CHEST));
             }
             case MINER -> {
@@ -222,7 +286,7 @@ public enum MosskinTradeSite {
                         sell(12, Items.BLAST_FURNACE, 1),
                         potion(16, Potions.LONG_FIRE_RESISTANCE),
                         sell(20, Items.ANVIL, 1));
-                offers.add(craft(24, StarvineSilver.INGOT.get(), 2, StarvineSilver.FURNACE.get()));
+                offers.add(craft(18, StarvineSilver.INGOT.get(), 2, StarvineSilver.FURNACE.get()));
             }
         }
     }
@@ -231,21 +295,23 @@ public enum MosskinTradeSite {
         return sell(fruit, result, count, 6);
     }
 
-    private static MerchantOffer sell(int fruit, ItemLike result, int count, int uses) {
+    static MerchantOffer sell(int fruit, ItemLike result, int count, int uses) {
         return barter(FRUIT.get(), fruit, result, count, uses);
     }
 
     private static MerchantOffer barter(ItemLike payment, int price, ItemLike result, int count, int uses) {
-        return new MerchantOffer(new ItemCost(payment, price), new ItemStack(result, count), uses, 0, 0);
+        return priced(payment, price, new ItemStack(result, count), uses);
     }
 
     private static MerchantOffer craft(int fruit, ItemLike material, int amount, ItemLike result) {
-        return new MerchantOffer(new ItemCost(FRUIT.get(), fruit), Optional.of(new ItemCost(material, amount)),
-                new ItemStack(result), 1, 0, 0);
+        return exchange(FRUIT.get(), fruit, material, amount, new ItemStack(result));
     }
 
     private static MerchantOffer potion(int fruit, Holder<Potion> potion) {
-        return new MerchantOffer(new ItemCost(FRUIT.get(), fruit),
-                PotionContents.createItemStack(Items.POTION, potion), 3, 0, 0);
+        return potion(fruit, potion, 3);
+    }
+
+    private static MerchantOffer potion(int fruit, Holder<Potion> potion, int uses) {
+        return priced(FRUIT.get(), fruit, PotionContents.createItemStack(Items.POTION, potion), uses);
     }
 }
