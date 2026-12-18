@@ -13,9 +13,9 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-/** 1.20.1 Forge 统一网络通道，承载全部 5 个双向同步包。 */
+/** 模组的双向网络通道。 */
 public final class CaveNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MOD_ID, "main"),
             () -> PROTOCOL,
@@ -54,6 +54,11 @@ public final class CaveNetwork {
                 .encoder(VenomJabPayload::encode)
                 .decoder(VenomJabPayload::decode)
                 .consumerMainThread(VenomJabPayload::handle)
+                .add();
+        CHANNEL.messageBuilder(AmberMotion.MothDescent.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AmberMotion.MothDescent::encode)
+                .decoder(AmberMotion.MothDescent::decode)
+                .consumerMainThread(AmberMotion.MothDescent::handle)
                 .add();
     }
 

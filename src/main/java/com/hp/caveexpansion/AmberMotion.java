@@ -2,6 +2,7 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.client.AmberEffects;
 import com.hp.caveexpansion.client.RotwoodEffects;
+import com.hp.caveexpansion.entity.GiantStarMoth;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
@@ -46,6 +47,25 @@ public record AmberMotion(int id, double x, double y, double z) {
         void handle(Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
             if (player != null) AmberArmor.input(player, pressed, inAir);
+        }
+    }
+
+    public record MothDescent(int id, boolean pressed) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(id);
+            buf.writeBoolean(pressed);
+        }
+
+        static MothDescent decode(FriendlyByteBuf buf) {
+            return new MothDescent(buf.readVarInt(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer player = ctx.get().getSender();
+            if (player != null && player.getVehicle() instanceof GiantStarMoth moth
+                    && moth.getId() == id && moth.getControllingPassenger() == player) {
+                moth.setDescending(pressed);
+            }
         }
     }
 
