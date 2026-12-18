@@ -173,7 +173,9 @@ public final class CaveSpearItem extends Item {
         Vec3 look = player.getLookAngle();
         double speed = 20 * Math.min(displacement.dot(look), player.getKnownMovement().dot(look));
         if (speed < MIN_SPEED) return;
-        float damage = (float)player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + Mth.floor(speed * 1.075);
+        // 每秒 6 格时，4 点攻击力仍造成 10 点伤害。高速时收益递减，避免坐骑速度过度放大伤害。
+        double multiplier = 1.0 + 4.0 * speed / (10.0 + speed);
+        float damage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * multiplier);
         strike(player, stack, charge, speed, damage, elapsed);
         if (stack.isEmpty()) endCharge(player);
     }
