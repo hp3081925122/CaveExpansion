@@ -17,6 +17,10 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import static com.hp.caveexpansion.ForestTerrain.*;
 
 public final class ForestStructureCheck {
+    static {
+        LogUtils.getLogger().debug("[Cave Expansion] Inverted forest structure filter active after structure generation");
+    }
+
     private ForestStructureCheck() {}
 
     public static boolean intersects(StructureStart start, RegistryAccess registries, NoiseBasedChunkGenerator generator,
