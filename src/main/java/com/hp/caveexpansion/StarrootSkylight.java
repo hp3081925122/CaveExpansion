@@ -68,7 +68,7 @@ final class StarrootSkylight extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.overworldEnabled() || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         int x = center.getX(), z = center.getZ();
         // 用与洞室雕刻相同的四乘四采样，避免在收窄的岩壁中造出封死的出口。

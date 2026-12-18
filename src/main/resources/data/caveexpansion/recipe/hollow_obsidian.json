@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [{"type": "caveexpansion:hollow_depths"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LOL",
+    "LLL"
+  ],
+  "key": {
+    "L": "#minecraft:logs",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "caveexpansion:hollow_obsidian",
+    "count": 1
+  }
+}

@@ -133,6 +133,12 @@ final class ForestTerrain {
                 mix(hash(u,v+1,salt), hash(u+1,v+1,salt), a), b) * 0x1.0p-63;
     }
 
+    // 独立维度没有群系边界，用两层起伏形成宽阔洞厅、收窄的山口和贯通岩柱。
+    double cavernWidth(int x, int z) {
+        double ridge = noise(x, z, 61) + 0.22 * noise(x, z, 23) + 0.08 * noise(x, z, 9);
+        return smooth((0.75 - ridge) / 0.34);
+    }
+
     double floorHeight(int x, int z, double width) {
         // 大尺度的谷地与缓坡承接高台，低频偏移让坡脊弯曲，短波只负责地表小起伏。
         double bendX = 12 * noise(x,z,47);

@@ -152,6 +152,7 @@ public final class ForestMobs {
     public static final DeferredItem<Item> GLOAM_FEATHER = MOB_ITEMS.registerItem("gloam_feather", GloamFeatherItem::new);
     public static final DeferredItem<GloamMantleItem> GLOAM_MANTLE = MOB_ITEMS.registerItem("gloam_mantle", GloamMantleItem::new);
     public static final DeferredItem<GloamBootsItem> GLOAM_BOOTS = MOB_ITEMS.registerItem("gloam_boots", GloamBootsItem::new);
+    public static final DeferredItem<UnceasingAnkletItem> UNCEASING_ANKLET = MOB_ITEMS.registerItem("unceasing_anklet", UnceasingAnkletItem::new);
     public static final DeferredItem<Item> TREANT_HEART =
             MOB_ITEMS.registerSimpleItem("treant_heart", props -> props.stacksTo(1));
     public static final DeferredItem<AetherweaveKnotItem> AETHERWEAVE_KNOT =
@@ -218,6 +219,7 @@ public final class ForestMobs {
         RotwoodBulwarkItem.COMPONENTS.register(bus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
         NeoForge.EVENT_BUS.addListener(AetherAnchorItem::onBreakSpeed);
+        NeoForge.EVENT_BUS.addListener(ForestMerchant::hideLegacyMapHints);
         NeoForge.EVENT_BUS.addListener(SilkGrappleItem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(CaveSpearItem::checkInterruptedCharge);
         ParasitismEffect.register(bus);
@@ -321,6 +323,7 @@ public final class ForestMobs {
             event.accept(QUIVER.get());
             event.accept(GLOAM_MANTLE.get());
             event.accept(GLOAM_BOOTS.get());
+            event.accept(UNCEASING_ANKLET.get());
             event.accept(TREANT_HEART.get());
             event.accept(AETHERWEAVE_KNOT.get());
             event.accept(AETHER_ANCHOR.get());

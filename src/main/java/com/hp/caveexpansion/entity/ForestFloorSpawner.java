@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.HollowDepths;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -11,7 +12,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -37,7 +37,7 @@ final class ForestFloorSpawner implements CustomSpawner {
     private record Survey(double x, double z, long tick) {}
 
     static void attach(ModifyCustomSpawnersEvent event) {
-        if (event.getLevel().dimension() == Level.OVERWORLD) event.addCustomSpawner(new ForestFloorSpawner());
+        if (HollowDepths.supportsForest(event.getLevel())) event.addCustomSpawner(new ForestFloorSpawner());
     }
 
     // 地表动物经常已经占满原版名额。树冠与洞底共用已加载的列，分别补充。

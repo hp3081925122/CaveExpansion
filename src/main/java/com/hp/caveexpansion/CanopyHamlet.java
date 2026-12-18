@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -56,7 +55,7 @@ final class CanopyHamlet extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.allowsStructures(generator)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         if (!forest(context, center.getX(), center.getZ())) return Optional.empty();
         for (Rotation facing : Rotation.getShuffled(context.random())) {

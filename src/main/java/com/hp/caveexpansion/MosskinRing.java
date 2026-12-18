@@ -8,7 +8,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.bus.api.IEventBus;
@@ -51,7 +50,7 @@ final class MosskinRing extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.allowsStructures(generator)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         for (int x = -24; x <= 24; x += 16) {
             for (int z = -24; z <= 24; z += 16) {

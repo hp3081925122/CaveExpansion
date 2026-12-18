@@ -19,6 +19,22 @@ import static com.hp.caveexpansion.ForestTerrain.*;
 public final class ForestStructureCheck {
     private ForestStructureCheck() {}
 
+    // 共享群系仍有主世界标签。过滤地表建筑，并让整座建筑避开新维度的岩柱。
+    public static boolean fitsDepths(StructureStart start, RegistryAccess registries, long seed) {
+        var id = registries.lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
+        if (id == null || !Caveexpansion.MOD_ID.equals(id.getNamespace())) return false;
+        ForestTerrain terrain = new ForestTerrain(seed);
+        for (var piece : start.getPieces()) {
+            var box = piece.getBoundingBox();
+            for (int x = box.minX(); x < box.maxX() + 5; x += 5) {
+                for (int z = box.minZ(); z < box.maxZ() + 5; z += 5) {
+                    if (terrain.cavernWidth(Math.min(x, box.maxX()), Math.min(z, box.maxZ())) < 0.98) return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public static boolean intersects(StructureStart start, RegistryAccess registries, NoiseBasedChunkGenerator generator,
                                      RandomState random, long seed, LevelHeightAccessor height) {
         var id = registries.lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());

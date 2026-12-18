@@ -1,0 +1,11 @@
+{
+  "type": "caveexpansion:hollow_depths",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "caveexpansion:hollow_depths",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "caveexpansion:inverted_forest"
+    }
+  }
+}

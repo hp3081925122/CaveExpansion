@@ -81,11 +81,11 @@ public final class StarvineSilver {
             Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 7, ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 2),
             16, SoundEvents.ARMOR_EQUIP_IRON, 1.5F, 0.0F, REPAIR_TAG,
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MOD_ID, "starvine_silver")));
-    private static final DeferredItem<Item> HELMET = armor(ArmorType.HELMET);
-    private static final DeferredItem<Item> CHESTPLATE = armor(ArmorType.CHESTPLATE);
-    private static final DeferredItem<Item> LEGGINGS = armor(ArmorType.LEGGINGS);
-    private static final DeferredItem<Item> BOOTS = armor(ArmorType.BOOTS);
-    private static final DeferredItem<Item> SWORD = ITEMS.registerItem("starvine_silver_sword",
+    static final DeferredItem<Item> HELMET = armor(ArmorType.HELMET);
+    static final DeferredItem<Item> CHESTPLATE = armor(ArmorType.CHESTPLATE);
+    static final DeferredItem<Item> LEGGINGS = armor(ArmorType.LEGGINGS);
+    static final DeferredItem<Item> BOOTS = armor(ArmorType.BOOTS);
+    static final DeferredItem<Item> SWORD = ITEMS.registerItem("starvine_silver_sword",
             Item::new, p -> p.sword(TOOL_MATERIAL, 3.0F, -2.4F));
     public static final DeferredItem<Item> PICKAXE = ITEMS.registerItem("starvine_silver_pickaxe",
             Item::new, p -> p.pickaxe(TOOL_MATERIAL, 1.0F, -2.8F));

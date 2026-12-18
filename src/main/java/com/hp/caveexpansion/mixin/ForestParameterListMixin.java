@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.mixin;
 
+import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.ForestBiomeGuard;
 import com.mojang.logging.LogUtils;
@@ -30,7 +31,11 @@ abstract class ForestParameterListMixin {
         // 即使倒悬森林尚未完成解码也可线程安全地预取占位 Holder 并在加载结束时统一绑定。
         // 仅跳过原版 Bootstrap 自检的未绑定占位表，以及数据包显式移除该群系的情况。
         boolean loading = biomes instanceof ConcurrentHolderGetter<?>;
-        if (!loading && biomes.get(Biomes.PLAINS).filter(Holder::isBound).isEmpty()) {
+        if (!HollowDepths.overworldEnabled()) {
+            caveexpansion$skipped = true;
+            ForestBiomeGuard.enterSkip();
+            LogUtils.getLogger().info("[Cave Expansion] Overworld inverted forest disabled by configuration");
+        } else if (!loading && biomes.get(Biomes.PLAINS).filter(Holder::isBound).isEmpty()) {
             caveexpansion$skipped = true;
             ForestBiomeGuard.enterSkip();
             LogUtils.getLogger().debug("[Cave Expansion] Skipping unbound overworld bootstrap parameters");

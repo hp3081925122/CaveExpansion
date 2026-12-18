@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -63,7 +61,7 @@ final class GiantInsectNest extends Structure {
 
     // 只查玩家所在区块的已有结构引用，旧虫巢也从原模板读取唯一的出生位。
     private static void wake(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+        if (!(event.getLevel() instanceof ServerLevel level) || !HollowDepths.supportsForest(level)
                 || level.getGameTime() % 10 != 0 || level.getDifficulty() == Difficulty.PEACEFUL
                 || !BroodConfig.ENABLED.get()) return;
         var chunks = level.getChunkSource();
@@ -107,7 +105,7 @@ final class GiantInsectNest extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.allowsStructures(generator)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         // 九个区块的雕刻采样合并后恰好为六乘六，边缘也要处于完整洞室内。
         for (int x = -40; x <= 40; x += 16) {

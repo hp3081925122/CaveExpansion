@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "minecraft:block/obsidian"
+      ],
+      "palette_key": "caveexpansion:palette/obsidian",
+      "permutations": {
+        "caveexpansion_hollow": "caveexpansion:palette/hollow"
+      }
+    }
+  ]
+}

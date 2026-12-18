@@ -27,7 +27,7 @@ public final class ForestBiomeGuard {
     }
 
     public static void addInvertedForest(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
-        if (shouldSkip()) return;
+        if (shouldSkip() || !HollowDepths.overworldEnabled()) return;
         Climate.Parameter all = Climate.Parameter.span(-1, 1);
         consumer.accept(Pair.of(Climate.parameters(
                 all,

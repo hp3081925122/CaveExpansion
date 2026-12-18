@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "caveexpansion:hollow_obsidian",
+          "properties": {
+            "generated": "false"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:hollow_obsidian"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "caveexpansion:blocks/hollow_obsidian"
+}

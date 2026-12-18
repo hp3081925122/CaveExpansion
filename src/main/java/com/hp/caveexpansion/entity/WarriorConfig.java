@@ -14,7 +14,8 @@ public final class WarriorConfig {
             .defineInRange("throwMultiplier", 1.25, 0.0, 10.0);
     static final ModConfigSpec.IntValue STUN = BUILDER.comment("弹反眩晕持续刻数，20 刻为一秒。")
             .defineInRange("stunTicks", 24, 1, 100);
-    static final ModConfigSpec.IntValue PRICE = BUILDER.comment("每张虫巢地图消耗的星银锭数量，已生成的交易保留原价。")
+    static final ModConfigSpec.IntValue PRICE = BUILDER.comment("每张精英或首领地图消耗的星银锭数量，已有交易保留原价。",
+            "Starsilver ingots per elite or boss map. Existing offers keep their price.")
             .defineInRange("mapPrice", 4, 1, 64);
     public static final ModConfigSpec SPEC = BUILDER.build();
 
