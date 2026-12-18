@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:whale_fall",
+    "caveexpansion:stranded_galleon",
+    "caveexpansion:saltwind_harbor",
+    "caveexpansion:high_flotilla",
+    "caveexpansion:tide_beacon",
+    "caveexpansion:evaporation_pans",
+    "caveexpansion:pearl_hatchery",
+    "caveexpansion:brine_iron_pit",
+    "caveexpansion:bone_divers_camp",
+    "caveexpansion:chart_house",
+    "caveexpansion:brig_wreck",
+    "caveexpansion:hanging_chapel",
+    "caveexpansion:tide_vault",
+    "caveexpansion:tide_lift",
+    "caveexpansion:drifters_camp",
+    "caveexpansion:broken_aqueduct",
+    "caveexpansion:fossil_shelf",
+    "caveexpansion:toll_booth",
+    "caveexpansion:jelly_nursery",
+    "caveexpansion:shell_shrine",
+    "caveexpansion:abandoned_skiff",
+    "caveexpansion:windchime_arch",
+    "caveexpansion:fox_den",
+    "caveexpansion:bonehunter_hideout"
+  ]
+}

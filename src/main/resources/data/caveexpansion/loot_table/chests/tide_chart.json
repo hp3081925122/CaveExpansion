@@ -85,6 +85,67 @@
           "value": "caveexpansion:chests/bonus/trail"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_token",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Keeper’s Field Notes",
+                  "author": "青途",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.tidal_fauna.1\"}",
+                    "{\"translate\":\"book.caveexpansion.tidal_fauna.2\"}",
+                    "{\"translate\":\"book.caveexpansion.tidal_fauna.3\"}",
+                    "{\"translate\":\"book.caveexpansion.tidal_fauna.4\"}",
+                    "{\"translate\":\"book.caveexpansion.tidal_fauna.5\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.tidal_fauna.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ]
     }
   ]
 }

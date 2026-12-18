@@ -1,0 +1,351 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#trim",
+    "trim": "caveexpansion:block/tide_lock",
+    "top": "caveexpansion:block/nautilus_mosaic",
+    "progress": "caveexpansion:block/tideglass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        -0.05
+      ],
+      "to": [
+        6,
+        9,
+        0.25
+      ],
+      "faces": {
+        "up": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        15.75
+      ],
+      "to": [
+        6,
+        9,
+        16.05
+      ],
+      "faces": {
+        "up": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.05,
+        7,
+        4
+      ],
+      "to": [
+        0.25,
+        9,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15.75,
+        7,
+        4
+      ],
+      "to": [
+        16.05,
+        9,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#progress",
+          "uv": [
+            5,
+            5,
+            9,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

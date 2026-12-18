@@ -1,0 +1,7 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "bone_divers_camp",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

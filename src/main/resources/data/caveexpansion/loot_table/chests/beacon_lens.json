@@ -70,6 +70,80 @@
           "value": "caveexpansion:chests/bonus/relic"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_token",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 19,
+                "max": 29
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Saltwind Ledger",
+                  "author": "珊羽",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.saltwind_log.1\"}",
+                    "{\"translate\":\"book.caveexpansion.saltwind_log.2\"}",
+                    "{\"translate\":\"book.caveexpansion.saltwind_log.3\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.saltwind_log.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

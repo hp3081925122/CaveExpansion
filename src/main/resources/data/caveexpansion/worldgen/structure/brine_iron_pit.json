@@ -1,0 +1,7 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "brine_iron_pit",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

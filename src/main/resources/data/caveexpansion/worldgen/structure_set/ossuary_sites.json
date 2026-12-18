@@ -1,22 +1,42 @@
 {
   "structures": [
     {
-      "structure": "caveexpansion:whale_fall",
+      "structure": "caveexpansion:stranded_galleon",
       "weight": 5
     },
     {
-      "structure": "caveexpansion:stranded_galleon",
-      "weight": 4
+      "structure": "caveexpansion:saltwind_harbor",
+      "weight": 8
     },
     {
-      "structure": "caveexpansion:tide_beacon",
+      "structure": "caveexpansion:privateer_drydock",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:sunken_belfry",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:crown_reef",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:tide_observatory",
       "weight": 3
+    },
+    {
+      "structure": "caveexpansion:whalebone_cathedral",
+      "weight": 3
+    },
+    {
+      "structure": "caveexpansion:high_flotilla",
+      "weight": 5
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
     "spacing": 7,
-    "separation": 5,
+    "separation": 4,
     "salt": 762931153,
     "locate_offset": [
       8,

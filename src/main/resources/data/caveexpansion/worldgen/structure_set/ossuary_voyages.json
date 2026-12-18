@@ -1,0 +1,55 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:tide_beacon",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:evaporation_pans",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:pearl_hatchery",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:brine_iron_pit",
+      "weight": 6
+    },
+    {
+      "structure": "caveexpansion:bone_divers_camp",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:chart_house",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:brig_wreck",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:hanging_chapel",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:tide_vault",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:tide_lift",
+      "weight": 5
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 4,
+    "separation": 2,
+    "salt": 762931375,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
+  }
+}

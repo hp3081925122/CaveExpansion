@@ -203,7 +203,7 @@ final class ForestLayout {
         return new BoundingBox(pos.getMiddleBlockPosition(0)).inflatedBy(radius);
     }
 
-    private static boolean any(GenerationContext context, String id, BoundingBox area, Predicate<ChunkPos> reserved) {
+    static boolean any(GenerationContext context, String id, BoundingBox area, Predicate<ChunkPos> reserved) {
         var key = ResourceLocation.fromNamespaceAndPath(MOD_ID, id);
         var set = context.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(key);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement placement)) return false;

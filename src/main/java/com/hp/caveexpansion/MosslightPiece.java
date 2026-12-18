@@ -77,6 +77,10 @@ final class MosslightPiece extends TemplateStructurePiece {
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level,
                                     RandomSource random, BoundingBox clip) {
         if (!clip.isInside(pos)) return;
+        if (name.startsWith("sea_")) {
+            SeaMarkers.place(name.substring(4), pos, level, getRotation());
+            return;
+        }
         if (name.startsWith("grave_lamp_") || name.startsWith("grave_dust_")) {
             // 灯和棺底可能分属两个区块，按模板原点为每对墓选出同一座魂灯墓。
             int grave = name.charAt(name.length() - 1) - '0';

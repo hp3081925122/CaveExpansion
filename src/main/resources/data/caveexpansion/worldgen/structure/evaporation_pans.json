@@ -1,0 +1,7 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "evaporation_pans",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {}
+}

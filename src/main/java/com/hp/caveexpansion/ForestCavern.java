@@ -272,9 +272,13 @@ public final class ForestCavern {
                     int x = x0 + (i & 15), z = z0 + (i >> 4);
                     double edge = site.edge(box, x, z);
                     if (edge >= OssuarySite.BLEND) continue;
+                    boolean inside = box.intersects(x, z, x, z);
+                    if (!inside && structureTop[i] != NO_STRUCTURE) continue;
                     int base = site.ground(box, piece.getRotation(), x, z);
-                    floor[i] = (int)Math.round(mix(floor[i], base, smooth(1 - edge / OssuarySite.BLEND)));
-                    if (edge < 1) structureTop[i] = box.maxY() + 1;
+                    if (inside) {
+                        floor[i] = base;
+                        structureTop[i] = Math.max(structureTop[i], box.maxY() + 1);
+                    } else floor[i] = (int)Math.round(mix(floor[i], base, smooth(1 - edge / OssuarySite.BLEND)));
                 }
                 continue;
             }

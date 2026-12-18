@@ -246,6 +246,7 @@ public final class Caveexpansion {
         Saltworks.register(bus);
         TideEquipment.register(bus);
         SeaHarvest.register(bus);
+        SeaRelics.register(bus);
         MosslightMine.register(bus);
         StarrootSkylight.register(bus);
         CanopyHamlet.register(bus);
@@ -268,6 +269,7 @@ public final class Caveexpansion {
                     Saltworks.addToTab(output);
                     TideEquipment.addToTab(output);
                     SeaHarvest.addToTab(output);
+                    SeaRelics.addToTab(output);
                 }).build());
         TABS.register(bus);
         FEATURES.register("amber_mushroom", AmberMushroomFeature::new);
