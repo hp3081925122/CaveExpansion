@@ -1,6 +1,7 @@
 package com.hp.caveexpansion;
 
 import io.netty.buffer.ByteBuf;
+import com.hp.caveexpansion.entity.GiantStarMoth;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -40,6 +41,11 @@ public record AmberMotion(int id, double x, double y, double z) implements Custo
         @Override public Type<Jump> type() { return TYPE; }
     }
 
+    public record MothDescent(int id, boolean pressed) implements CustomPacketPayload {
+        private static final Type<MothDescent> TYPE = new Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "moth_descent"));
+        @Override public Type<MothDescent> type() { return TYPE; }
+    }
+
     public record AxeImpact(double x, double y, double z, boolean bite) implements CustomPacketPayload {
         public static final Type<AxeImpact> TYPE = new Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "aether_axe_impact"));
         public static final StreamCodec<ByteBuf, AxeImpact> CODEC = StreamCodec.composite(
@@ -59,6 +65,15 @@ public record AmberMotion(int id, double x, double y, double z) implements Custo
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
+        registrar.playToServer(MothDescent.TYPE, StreamCodec.composite(ByteBufCodecs.VAR_INT, MothDescent::id,
+                        ByteBufCodecs.BOOL, MothDescent::pressed, MothDescent::new),
+                (key, context) -> {
+                    var player = context.player();
+                    if (player.getVehicle() instanceof GiantStarMoth moth
+                            && moth.getId() == key.id && moth.getControllingPassenger() == player) {
+                        moth.setDescending(key.pressed);
+                    }
+                });
         // 客户端处理器改由客户端 RegisterClientPayloadHandlersEvent 绑定，避免服务端类加载客户端渲染类。
         registrar.playToClient(AxeImpact.TYPE, AxeImpact.CODEC);
         registrar.playToClient(TYPE, CODEC);

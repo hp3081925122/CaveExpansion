@@ -64,6 +64,7 @@ public final class GiantStarMoth extends TamableAnimal {
     private final MothPotions potions = new MothPotions();
     private int trust, patrolTicks, hintTicks;
     private int recoveryRemainder;
+    private boolean descentHeld;
     private Vec3 patrol = Vec3.ZERO;
     private Player lure;
     private float flight, oldFlight, glide, oldGlide, climb, oldClimb;
@@ -246,7 +247,7 @@ public final class GiantStarMoth extends TamableAnimal {
     private boolean steering() {
         if (!(getControllingPassenger() instanceof ServerPlayer rider)) return false;
         var keys = rider.getLastClientInput();
-        return keys.forward() != keys.backward() || keys.left() != keys.right() || keys.jump();
+        return descentHeld || keys.forward() != keys.backward() || keys.left() != keys.right() || keys.jump();
     }
 
     private void updateEnergy() {
@@ -447,12 +448,27 @@ public final class GiantStarMoth extends TamableAnimal {
         }
     }
 
+    public boolean setDescending(boolean pressed) {
+        if (descentHeld == pressed) return false;
+        descentHeld = pressed;
+        return true;
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        descentHeld = false;
+    }
+
     @Override
     protected Vec3 getRiddenInput(Player rider, Vec3 input) {
-        boolean resting = rider.xxa == 0 && rider.zza == 0 && !rider.isJumping();
+        boolean ascend = rider.isJumping();
+        boolean resting = rider.xxa == 0 && rider.zza == 0 && !ascend && !descentHeld;
         boolean powered = (resting || entityData.get(STAMINA) > 0) && inForest();
         double forward = rider.zza < 0 ? rider.zza * 0.55 : rider.zza;
-        double rise = rider.isJumping() ? 0.72 : forward > 0 ? Mth.clamp(-rider.getXRot() / 65.0, -0.85, 0.75) : 0;
+        // 手动升降优先于视角，两键同时按下时保持高度。
+        double rise = (ascend ? 0.72 : 0) - (descentHeld ? 0.72 : 0);
+        if (!ascend && !descentHeld && forward > 0) rise = Mth.clamp(-rider.getXRot() / 65.0, -0.85, 0.75);
         if (Math.abs(rise) < 0.16) rise = 0;
         boolean grounded = supported();
         if (!powered || grounded && rise <= 0) {
