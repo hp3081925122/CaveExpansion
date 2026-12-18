@@ -16,7 +16,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "caveexpansion:starlit_masonry",
+          "name": "minecraft:dark_prismarine",
           "functions": [
             {
               "function": "minecraft:set_count",

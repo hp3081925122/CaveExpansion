@@ -150,8 +150,6 @@ public final class Caveexpansion {
             () -> new WallBlock(Properties.copy(Blocks.DEEPSLATE_BRICK_WALL)));
     public static final RegistryObject<Block> CRACKED_STARSILVER_BRICKS = BLOCKS.register("cracked_starsilver_bricks",
             () -> new Block(Properties.copy(Blocks.CRACKED_DEEPSLATE_BRICKS)));
-    public static final RegistryObject<Block> CHISELED_STARSILVER_BRICKS = BLOCKS.register("chiseled_starsilver_bricks",
-            () -> new Block(Properties.copy(Blocks.CHISELED_DEEPSLATE)));
     public static final RegistryObject<Block> INSECT_NEST_WALL = BLOCKS.register("insect_nest_wall",
             () -> new Block(Properties.copy(Blocks.BROWN_TERRACOTTA)));
     public static final RegistryObject<Block> BROOD_CELLS = BLOCKS.register("brood_cells",
@@ -161,11 +159,9 @@ public final class Caveexpansion {
     private static final java.util.List<RegistryObject<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
             GLOAM_TILES, GLOAM_TILE_STAIRS, GLOAM_TILE_SLAB,
             STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
-            CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
+            CRACKED_STARSILVER_BRICKS,
             INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);
 
-    public static final RegistryObject<Block> STAR_TILE = BLOCKS.register("starlit_masonry",
-            () -> new Block(Properties.copy(Blocks.TUFF).lightLevel(state -> 8)));
     public static final RegistryObject<RotatedPillarBlock> DECAYED = BLOCKS.register("decayed_log",
             () -> new RotatedPillarBlock(Properties.copy(Blocks.OAK_LOG).strength(0.9F)));
     public static final RegistryObject<RotatedPillarBlock> STIPE = BLOCKS.register("amber_stipe",
@@ -245,14 +241,20 @@ public final class Caveexpansion {
         ITEMS.register("life_essence", () -> new LifeEssenceItem(new Item.Properties()));
         ITEMS.register("structure_test_stick", () -> new StructureTestStick(new Item.Properties()));
 
-        // 旧存档的支柱方块和物品统一按暮青原木读取。
+        // 将旧存档中已移除的方块和对应物品映射到现有方块。
         var oldPillar = new ResourceLocation(MOD_ID, "gloam_pillar");
+        var oldMasonry = new ResourceLocation(MOD_ID, "starlit_masonry");
+        var oldChiseledBricks = new ResourceLocation(MOD_ID, "chiseled_starsilver_bricks");
         MinecraftForge.EVENT_BUS.addListener((MissingMappingsEvent event) -> {
             for (var mapping : event.getMappings(Registries.BLOCK, MOD_ID)) {
                 if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get());
+                else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get());
+                else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get());
             }
             for (var mapping : event.getMappings(Registries.ITEM, MOD_ID)) {
                 if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get().asItem());
+                else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get().asItem());
+                else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get().asItem());
             }
         });
         BLOCKS.register(bus);

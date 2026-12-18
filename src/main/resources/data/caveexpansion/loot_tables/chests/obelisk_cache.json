@@ -26,7 +26,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "caveexpansion:starlit_masonry",
+          "name": "caveexpansion:starsilver_bricks",
           "functions": [
             {
               "function": "minecraft:set_count",
