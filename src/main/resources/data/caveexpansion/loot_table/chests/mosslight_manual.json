@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "caveexpansion:chests/mosslight_stores"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Taming Guide",
+                  "author": "苔灯村牧养人",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.taming.1\"}",
+                    "{\"translate\":\"book.caveexpansion.taming.2\"}",
+                    "{\"translate\":\"book.caveexpansion.taming.3\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.taming.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
