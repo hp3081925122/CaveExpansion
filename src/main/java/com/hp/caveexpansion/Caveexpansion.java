@@ -50,6 +50,8 @@ public final class Caveexpansion {
     public static final String MOD_ID = "caveexpansion";
     public static final ResourceKey<Biome> FOREST = ResourceKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "inverted_forest"));
+    public static final ResourceKey<Biome> OSSUARY_SEA = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "ossuary_sea"));
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
@@ -165,6 +167,8 @@ public final class Caveexpansion {
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, MOD_ID);
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE =
             PARTICLES.register("gloam_spore", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TIDE_MINNOW =
+            PARTICLES.register("tide_minnow", () -> new SimpleParticleType(false));
 
     private static Properties plant(int light) {
         return Properties.of().noCollission().noOcclusion().instabreak().sound(SoundType.SPORE_BLOSSOM)
@@ -235,6 +239,8 @@ public final class Caveexpansion {
         MosslightVillage.register(bus);
         MosskinRing.register(bus);
         ForestRuin.register(bus);
+        OssuarySite.register(bus);
+        OssuarySea.register(bus);
         MosslightMine.register(bus);
         StarrootSkylight.register(bus);
         CanopyHamlet.register(bus);
@@ -252,6 +258,7 @@ public final class Caveexpansion {
                     ForestMobs.addToTab(output);
                     StarvineSilver.addToTab(output);
                     AetherAmber.addToTab(output);
+                    OssuarySea.addToTab(output);
                 }).build());
         TABS.register(bus);
         FEATURES.register("amber_mushroom", AmberMushroomFeature::new);
@@ -302,7 +309,7 @@ public final class Caveexpansion {
 
     public static boolean isMaterial(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof LifeEssenceItem
+        return item instanceof LifeEssenceItem || item == OssuarySea.PEARL.get()
                 || item == StarvineSilver.RAW.get() || item == StarvineSilver.INGOT.get()
                 || AetherAmber.isMaterial(item)
                 || item == ForestMobs.ANTLER_MOSS.get() || item == ForestMobs.AMBER_FUNGUS.get()

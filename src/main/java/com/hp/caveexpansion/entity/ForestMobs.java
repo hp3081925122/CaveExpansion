@@ -37,6 +37,13 @@ public final class ForestMobs {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister.Items MOB_ITEMS = DeferredRegister.createItems(MOD_ID);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SkyRay>> SKY_RAY = TYPES.register("sky_ray",
+            id -> EntityType.Builder.of(SkyRay::new, MobCategory.AMBIENT)
+                    .sized(1.9F, 0.58F).eyeHeight(0.36F).clientTrackingRange(8).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneHermit>> BONE_HERMIT = TYPES.register("bone_hermit",
+            id -> EntityType.Builder.of(BoneHermit::new, MobCategory.CREATURE)
+                    .sized(0.92F, 0.87F).eyeHeight(0.41F).clientTrackingRange(7).build(id.toString()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<StarMoth>> STAR_MOTH = TYPES.register("star_moth",
             id -> EntityType.Builder.of(StarMoth::new, MobCategory.AMBIENT)
                     .sized(0.48F, 0.37F).eyeHeight(0.19F).clientTrackingRange(6).updateInterval(2).build(id.toString()));
@@ -190,6 +197,8 @@ public final class ForestMobs {
         MOB_ITEMS.registerItem("bough_monkey_spawn_egg", props -> new DeferredSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, props));
         MOB_ITEMS.registerItem("gloam_owl_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_OWL, 0x183B46, 0xFFB841, props));
         MOB_ITEMS.registerItem("giant_star_moth_spawn_egg", props -> new DeferredSpawnEggItem(GIANT_STAR_MOTH, 0x19576D, 0xFEE084, props));
+        MOB_ITEMS.registerItem("sky_ray_spawn_egg", props -> new DeferredSpawnEggItem(SKY_RAY, 0x315185, 0x62E7D7, props));
+        MOB_ITEMS.registerItem("bone_hermit_spawn_egg", props -> new DeferredSpawnEggItem(BONE_HERMIT, 0xE7D5B1, 0xAE4535, props));
         MOB_ITEMS.registerItem("moss_antler_deer_spawn_egg", props -> new DeferredSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, props));
         MOB_ITEMS.registerItem("tuftail_spawn_egg", props -> new DeferredSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, props));
         MOB_ITEMS.registerItem("parasol_crab_spawn_egg", props -> new DeferredSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, props));
@@ -238,6 +247,8 @@ public final class ForestMobs {
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(SKY_RAY.get(), SkyRay.createAttributes().build());
+        event.put(BONE_HERMIT.get(), BoneHermit.createAttributes().build());
         event.put(STAR_MOTH.get(), StarMoth.createAttributes().build());
         event.put(GLOAM_OWL.get(), GloamOwl.createAttributes().build());
         event.put(GIANT_STAR_MOTH.get(), GiantStarMoth.createAttributes().build());
@@ -265,6 +276,10 @@ public final class ForestMobs {
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
+        event.register(SKY_RAY.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SkyRay::canSpawn, REPLACE);
+        event.register(BONE_HERMIT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BoneHermit::canSpawn, REPLACE);
         event.register(STAR_MOTH.get(), SpawnPlacementTypes.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StarMoth::canSpawn, REPLACE);
         event.register(BOUGH_MONKEY.get(), SpawnPlacementTypes.NO_RESTRICTIONS,

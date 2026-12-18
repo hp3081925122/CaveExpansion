@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=true": {
+      "model": "caveexpansion:block/tide_clam"
+    },
+    "open=false": {
+      "model": "caveexpansion:block/tide_clam_closed"
+    }
+  }
+}

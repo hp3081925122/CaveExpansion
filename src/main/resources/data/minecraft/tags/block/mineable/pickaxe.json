@@ -24,6 +24,13 @@
     "caveexpansion:starsilver_brick_wall",
     "caveexpansion:gloam_tiles",
     "caveexpansion:gloam_tile_stairs",
-    "caveexpansion:gloam_tile_slab"
+    "caveexpansion:gloam_tile_slab",
+    "caveexpansion:abyssal_shale",
+    "caveexpansion:ammonite_shale",
+    "caveexpansion:tidal_chalk",
+    "caveexpansion:sunset_reef",
+    "caveexpansion:salt_crust",
+    "caveexpansion:whalebone",
+    "caveexpansion:tideglass"
   ]
 }

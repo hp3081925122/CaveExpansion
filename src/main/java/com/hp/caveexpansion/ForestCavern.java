@@ -6,10 +6,8 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
@@ -103,7 +101,7 @@ public final class ForestCavern {
         BiomeSource source = generator.getBiomeSource();
         Climate.Sampler climate = random.sampler();
         var coverage = Coverage.sample(source, climate, chunk.getPos().x, chunk.getPos().z);
-        if (coverage.forest() != null) new ForestCavern(chunk, seed, generator, random).carve(coverage, source, climate, structures);
+        if (!coverage.empty()) new ForestCavern(chunk, seed, generator, random).carve(coverage, source, climate, structures);
     }
 
     private void carve(Coverage coverage, BiomeSource source, Climate.Sampler climate, StructureManager structures) {
@@ -112,11 +110,13 @@ public final class ForestCavern {
             int x = x0 + (i & 15), z = z0 + (i >> 4);
             double width = depths ? terrain.cavernWidth(x,z) : coverage.width(x,z);
             if (width == 0) continue;
-            int high = Math.min(terrain.roof(x,z,width), chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z) - SURFACE_CLEARANCE);
-            double height = terrain.floorHeight(x,z,width);
+            boolean sea = coverage.isSea(x, z);
+            int ceiling = sea ? terrain.seaRoof(x,z,width) : terrain.roof(x,z,width);
+            int high = Math.min(ceiling, chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z) - SURFACE_CLEARANCE);
+            double height = sea ? terrain.seabed(x,z,width) : terrain.floorHeight(x,z,width);
             int low = (int)Math.round(height);
             // 沿弯曲的腐殖带保留半格坡度，带外仍有整格地面供植物和生物生成。
-            halfStep[i] = height > low && low >= WATER_LINE && width > 0.8
+            halfStep[i] = !sea && height > low && low >= WATER_LINE && width > 0.8
                     && Math.abs(terrain.noise(x,z,29)) < 0.21;
             if (high - low < MIN_HEIGHT) continue;
             floor[i] = low;
@@ -124,9 +124,11 @@ public final class ForestCavern {
         }
         if (chunk.hasAnyStructureReferences()) protectFoundations(structures);
         if (!depths) {
-            sealWater(coverage.a(),coverage.b(),coverage.c(),coverage.d());
-            matchCavernBiomes(coverage.forest(),climate);
+            if (coverage.woods() != Footprint.NONE) sealWater(coverage.woods(), false);
+            if (coverage.coast() != Footprint.NONE) sealWater(coverage.coast(), true);
+            matchCavernBiomes(coverage,climate);
         }
+        var shore = coverage.coast() == Footprint.NONE ? null : new OssuaryTerrain(chunk, terrain);
         ByteBuffer heights = null;
         for (int i = 0; i < 256; i++) {
             if (roof[i] - floor[i] < MIN_HEIGHT) {
@@ -145,6 +147,10 @@ public final class ForestCavern {
             put(x,high+1,z,Blocks.DEEPSLATE.defaultBlockState());
             if (heights == null) heights = ByteBuffer.allocate(256);
             heights.put(i, (byte)(high - MIN_FLOOR));
+            if (shore != null && coverage.isSea(x, z)) {
+                shore.column(x, z, low, high, structureTop[i] != NO_STRUCTURE || foundation[i]);
+                continue;
+            }
             int depth = high-low < 55 || foundation[i] ? 5 : 3;
             for (int j = 1; j <= depth; j++) put(x,low-j,z,Blocks.DEEPSLATE.defaultBlockState());
             if (foundation[i]) put(x,low,z,Blocks.TUFF.defaultBlockState());
@@ -153,6 +159,8 @@ public final class ForestCavern {
             floor[i] = Math.max(low,structureTop[i]);
         }
         if (heights != null) chunk.setData(ROOF_HEIGHTS, heights);
+        if (shore != null) shore.outcrop();
+        if (coverage.woods() == Footprint.NONE) return;
         // 每个候选树的全部随机量仅由树心决定。邻区块重建同一树形，各写自己的一段。
         for (int gx = Math.floorDiv(x0-16,32); gx <= Math.floorDiv(x0+31,32); gx++) {
             for (int gz = Math.floorDiv(z0-16,32); gz <= Math.floorDiv(z0+31,32); gz++) {
@@ -166,34 +174,35 @@ public final class ForestCavern {
     }
 
     // 海床或结构会截断洞室。只补邻列开挖后会露出的水，保留原版干洞的通道。
-    private void sealWater(double a, double b, double c, double d) {
+    private void sealWater(Footprint mask, boolean sea) {
+        double a = mask.a(), b = mask.b(), c = mask.c(), d = mask.d();
         int sealed = 0;
         for (int i = 0; i < 256; i++) {
             int u = i & 15, v = i >> 4;
             int x = x0 + u, z = z0 + v;
-            if (u > 0) sealed += sealSide(i,x,z,floor[i-1],roof[i-1]);
-            if (u < 15) sealed += sealSide(i,x,z,floor[i+1],roof[i+1]);
-            if (v > 0) sealed += sealSide(i,x,z,floor[i-16],roof[i-16]);
-            if (v < 15) sealed += sealSide(i,x,z,floor[i+16],roof[i+16]);
+            if (u > 0) sealed += sealSide(i,x,z,floor[i-1],roof[i-1],sea);
+            if (u < 15) sealed += sealSide(i,x,z,floor[i+1],roof[i+1],sea);
+            if (v > 0) sealed += sealSide(i,x,z,floor[i-16],roof[i-16],sea);
+            if (v < 15) sealed += sealSide(i,x,z,floor[i+16],roof[i+16],sea);
             if (u > 0 && u < 15 && v > 0 && v < 15) continue;
 
             // 雕刻时邻区块可能还没有地形。东、南边界恰好是插值端点；
             // 西、北外一格的覆盖率增量最多为相邻采样权重差 1/2 的十六分之一。
             double edgeX = mix(a,c,v/16.0), edgeZ = mix(a,b,u/16.0);
-            if (u == 0) sealed += sealBorder(i,x,z,x-1,z,edgeX+1.0/32);
-            if (u == 15) sealed += sealBorder(i,x,z,x+1,z,mix(b,d,v/16.0));
-            if (v == 0) sealed += sealBorder(i,x,z,x,z-1,edgeZ+1.0/32);
-            if (v == 15) sealed += sealBorder(i,x,z,x,z+1,mix(c,d,u/16.0));
+            if (u == 0) sealed += sealBorder(i,x,z,x-1,z,edgeX+1.0/32,sea);
+            if (u == 15) sealed += sealBorder(i,x,z,x+1,z,mix(b,d,v/16.0),sea);
+            if (v == 0) sealed += sealBorder(i,x,z,x,z-1,edgeZ+1.0/32,sea);
+            if (v == 15) sealed += sealBorder(i,x,z,x,z+1,mix(c,d,u/16.0),sea);
         }
         if (sealed > 0) {
             LogUtils.getLogger().debug("[Cave Expansion] Sealed {} exposed water blocks in chunk {}",sealed,chunk.getPos());
         }
     }
 
-    private int sealBorder(int i, int x, int z, int nx, int nz, double coverage) {
-        double width = Coverage.widthFor(coverage);
+    private int sealBorder(int i, int x, int z, int nx, int nz, double coverage, boolean sea) {
+        double width = Footprint.widthFor(coverage);
         if (width == 0) return 0;
-        int high = terrain.roof(nx,nz,width);
+        int high = sea ? terrain.seaRoof(nx,nz,width) : terrain.roof(nx,nz,width);
         // 仅在补岩会伸出海床时采样对面的原始地形，避免深海出现沿区块边界的石墙。
         // 原版返回首个空位，比区块高度图中的实心表面高一格。
         int surface = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z) + 1;
@@ -201,12 +210,13 @@ public final class ForestCavern {
             int neighbor = generator.getBaseHeight(nx,nz,Heightmap.Types.OCEAN_FLOOR_WG,chunk,random);
             high = Math.min(high,neighbor-1-SURFACE_CLEARANCE);
         }
-        return sealSide(i,x,z,(int)Math.round(terrain.floorHeight(nx,nz,width)),high);
+        double low = sea ? terrain.seabed(nx,nz,width) : terrain.floorHeight(nx,nz,width);
+        return sealSide(i,x,z,(int)Math.round(low),high,sea);
     }
 
-    private int sealSide(int i, int x, int z, int low, int high) {
+    private int sealSide(int i, int x, int z, int low, int high, boolean sea) {
         if (high-low < 5) return 0;
-        int bottom = Math.max(WATER_LINE,low)+1;
+        int bottom = (sea ? low : Math.max(WATER_LINE,low))+1;
         if (roof[i]-floor[i] < 5) return sealRange(x,z,bottom,high);
         // 洞顶已有两层岩壳，洞底至少有三层垫岩，中间会被挖空，无需扫描。
         return sealRange(x,z,Math.max(bottom,roof[i]+2),high)
@@ -225,7 +235,7 @@ public final class ForestCavern {
     }
 
     // 气候采样只决定洞室的平面范围。每四格按实际洞室高度补齐群系，其他位置保留原调色板。
-    private void matchCavernBiomes(Holder<Biome> forest, Climate.Sampler climate) {
+    private void matchCavernBiomes(Coverage coverage, Climate.Sampler climate) {
         int bottom = Integer.MAX_VALUE, top = Integer.MIN_VALUE;
         for (int i = 0; i < 256; i++) {
             if (roof[i]-floor[i] < 16) continue;
@@ -239,7 +249,9 @@ public final class ForestCavern {
             section.fillBiomesFromNoise((x,y,z,sampler) -> {
                 int i = (x-qx)*4 + (z-qz)*64;
                 int blockY = QuartPos.toBlock(y);
-                if (roof[i]-floor[i] >= 16 && blockY >= floor[i]-3 && blockY <= roof[i]+1) return forest;
+                if (roof[i]-floor[i] >= 16 && blockY >= floor[i]-3 && blockY <= roof[i]+1) {
+                    return coverage.isSea(x << 2, z << 2) ? coverage.sea() : coverage.forest();
+                }
                 return section.getNoiseBiome(x & 3,y & 3,z & 3);
             },climate,qx,QuartPos.fromSection(sy),qz);
         }
@@ -251,7 +263,21 @@ public final class ForestCavern {
         for (var start : structures.startsForStructure(chunk.getPos(),
                 s -> s instanceof MineshaftStructure || s instanceof LanternWaystation || s instanceof MosslightVillage || s instanceof MosskinRing
                         || s instanceof MosslightMine || s instanceof GiantInsectNest || s instanceof StarrootSkylight || s instanceof ForestRuin
-                        || s.terrainAdaptation() != TerrainAdjustment.NONE)) {
+                        || s instanceof OssuarySite || s.terrainAdaptation() != TerrainAdjustment.NONE)) {
+            if (start.getStructure() instanceof OssuarySite site) {
+                var piece = start.getPieces().getFirst();
+                var box = piece.getBoundingBox();
+                for (int i = 0; i < 256; i++) {
+                    if (roof[i] - floor[i] < MIN_HEIGHT) continue;
+                    int x = x0 + (i & 15), z = z0 + (i >> 4);
+                    double edge = site.edge(box, x, z);
+                    if (edge >= OssuarySite.BLEND) continue;
+                    int base = site.ground(box, piece.getRotation(), x, z);
+                    floor[i] = (int)Math.round(mix(floor[i], base, smooth(1 - edge / OssuarySite.BLEND)));
+                    if (edge < 1) structureTop[i] = box.maxY() + 1;
+                }
+                continue;
+            }
             if (start.getStructure() instanceof StarrootSkylight) {
                 // 树冠支路可能延伸到邻树，井底仍应以第一节井筒为中心。
                 var shaft = start.getPieces().getFirst().getBoundingBox();

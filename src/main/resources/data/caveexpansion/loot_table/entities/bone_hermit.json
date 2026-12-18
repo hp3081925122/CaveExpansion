@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "caveexpansion:entities/bone_hermit",
+  "pools": [
+    { "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "minecraft:bone" }] }
+  ]
+}

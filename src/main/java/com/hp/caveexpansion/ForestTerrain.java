@@ -26,22 +26,47 @@ final class ForestTerrain {
     }
 
     // 结构选址和雕刻共用同一批气候采样点，四角插值让洞口在区块之间平滑收拢。
-    record Coverage(Holder<Biome> forest, double a, double b, double c, double d) {
-        private static final Coverage EMPTY = new Coverage(null, 0, 0, 0, 0);
+    record Coverage(Holder<Biome> forest, Holder<Biome> sea, Footprint woods, Footprint coast) {
+        private static final Coverage EMPTY = new Coverage(null, null, Footprint.NONE, Footprint.NONE);
 
         static Coverage sample(BiomeSource source, Climate.Sampler climate, int chunkX, int chunkZ) {
-            int mask = 0;
-            Holder<Biome> forest = null;
+            int trees = 0, shore = 0;
+            Holder<Biome> forest = null, sea = null;
+            boolean seaEnabled = HollowDepths.seaEnabled();
             for (int i = 0; i < 16; i++) {
                 var biome = source.getNoiseBiome((chunkX + (i & 3) - 1) * 4, -3, (chunkZ + (i >> 2) - 1) * 4, climate);
                 if (biome.is(FOREST)) {
                     forest = biome;
-                    mask |= 1 << i;
+                    trees |= 1 << i;
+                } else if (seaEnabled && biome.is(Caveexpansion.OSSUARY_SEA)) {
+                    sea = biome;
+                    shore |= 1 << i;
                 }
             }
-            if (mask == 0) return EMPTY;
+            if ((trees | shore) == 0) return EMPTY;
+            var woods = Footprint.of(trees);
+            var coast = Footprint.of(shore);
+            return woods == Footprint.NONE && coast == Footprint.NONE ? EMPTY : new Coverage(forest, sea, woods, coast);
+        }
+
+        boolean empty() { return this == EMPTY; }
+
+        boolean isSea(int x, int z) {
+            return coast != Footprint.NONE && (woods == Footprint.NONE || coast.width(x, z) > woods.width(x, z));
+        }
+
+        double width(int x, int z) {
+            return Math.max(woods.width(x, z), coast.width(x, z));
+        }
+    }
+
+    record Footprint(double a, double b, double c, double d) {
+        static final Footprint NONE = new Footprint(0, 0, 0, 0);
+
+        static Footprint of(int mask) {
+            if (mask == 0) return NONE;
             double a = weight(mask), b = weight(mask >> 1), c = weight(mask >> 4), d = weight(mask >> 5);
-            return Math.max(Math.max(a,b), Math.max(c,d)) <= 0.2 ? EMPTY : new Coverage(forest, a, b, c, d);
+            return Math.max(Math.max(a,b), Math.max(c,d)) <= 0.2 ? NONE : new Footprint(a, b, c, d);
         }
 
         private static double weight(int mask) {
@@ -50,6 +75,7 @@ final class ForestTerrain {
         }
 
         double width(int x, int z) {
+            if (this == NONE) return 0;
             double u = (x & 15) / 16.0, v = (z & 15) / 16.0;
             return widthFor(mix(mix(a,b,u), mix(c,d,u), v));
         }
@@ -148,6 +174,22 @@ final class ForestTerrain {
         double slope = 9.0*noise(x,z,43) + 4.0*noise(x,z,23) + 1.5*noise(x,z,10);
         double valley = Math.clamp(-46 + 14*terrace + slope, MIN_FLOOR, -22);
         return mix(-10, valley, width);
+    }
+
+    // 海床横跨盐滩、层状岸阶和深切的水道。侵蚀线两边保留可步行的浅坡。
+    double seabed(int x, int z, double width) {
+        double meander = noise(x + 14 * noise(x, z, 48), z + 12 * noise(x, z, 37), 63);
+        double shelf = 10 * smooth((meander - 0.21) / 0.3) + 5 * smooth((meander - 0.56) / 0.16);
+        double channel = 1 - smooth((Math.abs(meander + 0.28) - 0.028) / 0.15);
+        double floor = -35 + shelf - 16 * channel + 4 * noise(x, z, 32) + 1.8 * noise(x, z, 13)
+                + 0.7 * noise(x, z, 6);
+        return mix(-10, Math.max(MIN_FLOOR, floor), width);
+    }
+
+    int seaRoof(int x, int z, double width) {
+        double strata = noise(x, z, 47) + 0.24 * noise(x, z, 15);
+        double ceiling = 26 + 10 * strata - 8 * smooth((-strata - 0.36) * 2) + 2 * noise(x, z, 7);
+        return (int) Math.round(mix(-10, ceiling, width));
     }
 
     // 按结构集的真实分布排查候选点，不请求相邻区块。

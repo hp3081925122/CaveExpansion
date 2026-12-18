@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:inverted_forest"
+    "caveexpansion:inverted_forest",
+    "caveexpansion:ossuary_sea"
   ]
 }

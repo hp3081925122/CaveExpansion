@@ -15,9 +15,13 @@ public final class HollowDepths {
     private static final ResourceKey<NoiseGeneratorSettings> SETTINGS = ResourceKey.create(Registries.NOISE_SETTINGS, ID);
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     private static final ModConfigSpec.BooleanValue OVERWORLD = BUILDER
-            .comment("在主世界新区块生成倒悬森林。修改后重启游戏或服务器。",
-                    "Generate the Inverted Forest in new Overworld chunks. Restart required.")
+            .comment("在主世界新区块生成洞穴拓展群系。修改后重启游戏或服务器。",
+                    "Generate Cave Expansion biomes in new Overworld chunks. Restart required.")
             .gameRestart().define("generateInOverworld", true);
+    private static final ModConfigSpec.BooleanValue SEA = BUILDER
+            .comment("开启主世界生成时，允许骸潮遗海及其遗迹生成。修改后重启。",
+                    "Include the Ossuary Sea and its ruins when Overworld generation is enabled. Restart required.")
+            .gameRestart().define("generateOssuarySea", true);
     private static final ModConfigSpec.BooleanValue ENABLED = BUILDER
             .comment("启用幽渊地界、幽渊黑曜石配方和传送门。客户端与服务端需保持一致，修改后重启。",
                     "Enable the Hollow Depths, Hollow Obsidian recipe and portal. Match both sides and restart.")
@@ -36,6 +40,10 @@ public final class HollowDepths {
 
     public static boolean overworldEnabled() {
         return !SPEC.isLoaded() || OVERWORLD.get();
+    }
+
+    public static boolean seaEnabled() {
+        return overworldEnabled() && (!SPEC.isLoaded() || SEA.get());
     }
 
     public static boolean usesCaverns(ChunkGenerator generator) {

@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.HollowDepths;
+import com.hp.caveexpansion.OssuarySea;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -50,9 +51,17 @@ final class ForestFloorSpawner implements CustomSpawner {
         for (ServerPlayer player : level.players()) {
             // 玩家错峰，每秒检查一次位移。静止时保留五秒一轮的补充间隔。
             if (player.getId() % 4 != now / 5 % 4) continue;
-            if (player.isSpectator() || !player.isAlive() || player.getY() > 36
-                    || !level.getBiome(player.blockPosition()).is(FOREST)) {
+            if (player.isSpectator() || !player.isAlive() || player.getY() > 36) {
                 SURVEYS.remove(player);
+                continue;
+            }
+            var biome = level.getBiome(player.blockPosition());
+            if (!biome.is(FOREST)) {
+                SURVEYS.remove(player);
+                if (biome.is(OSSUARY_SEA) && now / 20 % 4 == player.getId() / 4 % 4) {
+                    total += populateShore(level, player);
+                    if (OssuarySea.highTide(level)) total += SkyRay.migrate(level, player);
+                }
                 continue;
             }
             Survey last = SURVEYS.get(player);
@@ -68,6 +77,31 @@ final class ForestFloorSpawner implements CustomSpawner {
             total += populate(level, player, last == null || moving, heading);
         }
         return total;
+    }
+
+    private int populateShore(ServerLevel level, ServerPlayer player) {
+        int slots = 7 - level.getEntitiesOfClass(BoneHermit.class, player.getBoundingBox().inflate(64)).size();
+        if (slots <= 0) return 0;
+        int[] born = {0};
+        var cursor = new BlockPos.MutableBlockPos();
+        var random = level.getRandom();
+        for (int attempt = 0; attempt < 5 && born[0] == 0; attempt++) {
+            float angle = random.nextFloat() * Mth.TWO_PI;
+            int x = Mth.floor(player.getX() + Mth.cos(angle) * 33);
+            int z = Mth.floor(player.getZ() + Mth.sin(angle) * 33);
+            var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+            if (chunk == null || !level.isAreaLoaded(cursor.set(x, -24, z), 16)) continue;
+            for (int y = -8; y >= -54; y--) {
+                if (!OssuarySea.isSeabed(chunk.getBlockState(cursor.set(x, y, z)))) continue;
+                var feet = cursor.above();
+                if (!level.getBiome(feet).is(OSSUARY_SEA)) break;
+                NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, feet,
+                        (type, pos, source) -> type == ForestMobs.BONE_HERMIT.get() && born[0] < slots
+                                && level.isNaturalSpawningAllowed(pos), (mob, source) -> born[0]++);
+                break;
+            }
+        }
+        return born[0];
     }
 
     private int populate(ServerLevel level, ServerPlayer player, boolean exploring, float heading) {

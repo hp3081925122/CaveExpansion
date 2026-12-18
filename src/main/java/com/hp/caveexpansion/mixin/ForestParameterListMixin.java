@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MultiNoiseBiomeSourceParameterList.class)
 abstract class ForestParameterListMixin {
     @Unique
-    private boolean caveexpansion$skipped;
+    private Integer caveexpansion$previous;
 
     @Inject(method = "<init>", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/biome/MultiNoiseBiomeSourceParameterList$Preset$SourceProvider;"
@@ -27,19 +27,11 @@ abstract class ForestParameterListMixin {
                                            HolderGetter<Biome> biomes, CallbackInfo ci) {
         if (preset != MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD) return;
         // 原版自检阶段占位引用尚未绑定，此时查询自定义键会创建无法回收的悬空引用；加载期若数据包移除该群系也安全跳过。
-        if (!HollowDepths.overworldEnabled()) {
-            caveexpansion$skipped = true;
-            ForestBiomeGuard.enterSkip();
-            LogUtils.getLogger().info("[Cave Expansion] Overworld inverted forest disabled by configuration");
-        } else if (biomes.get(Biomes.PLAINS).filter(Holder::isBound).isEmpty()) {
-            caveexpansion$skipped = true;
-            ForestBiomeGuard.enterSkip();
-            LogUtils.getLogger().debug("[Cave Expansion] Skipping unbound overworld bootstrap parameters");
-        } else if (biomes.get(Caveexpansion.FOREST).filter(Holder::isBound).isEmpty()) {
-            caveexpansion$skipped = true;
-            ForestBiomeGuard.enterSkip();
-            LogUtils.getLogger().warn("[Cave Expansion] Inverted forest is absent from the loaded biome registry");
-        }
+        boolean ready = HollowDepths.overworldEnabled() && biomes.get(Biomes.PLAINS).filter(Holder::isBound).isPresent();
+        boolean forest = ready && biomes.get(Caveexpansion.FOREST).filter(Holder::isBound).isPresent();
+        boolean sea = ready && HollowDepths.seaEnabled() && biomes.get(Caveexpansion.OSSUARY_SEA).filter(Holder::isBound).isPresent();
+        caveexpansion$previous = ForestBiomeGuard.enter(forest, sea);
+        LogUtils.getLogger().debug("[Cave Expansion] Underground biomes: inverted_forest={}, ossuary_sea={}", forest, sea);
     }
 
     @Inject(method = "<init>", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
@@ -47,11 +39,9 @@ abstract class ForestParameterListMixin {
                     + "apply(Ljava/util/function/Function;)Lnet/minecraft/world/level/biome/Climate$ParameterList;"))
     private void caveexpansion$afterBuild(MultiNoiseBiomeSourceParameterList.Preset preset,
                                           HolderGetter<Biome> biomes, CallbackInfo ci) {
-        if (caveexpansion$skipped) {
-            caveexpansion$skipped = false;
-            ForestBiomeGuard.exitSkip();
-        } else if (preset == MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD) {
-            LogUtils.getLogger().info("[Cave Expansion] Added inverted forest via OverworldBiomeBuilder");
+        if (preset == MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD) {
+            ForestBiomeGuard.exit(caveexpansion$previous);
+            caveexpansion$previous = null;
         }
     }
 }

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "caveexpansion:leaf_mould",
-    "caveexpansion:leaf_mould_slab"
+    "caveexpansion:leaf_mould_slab",
+    "caveexpansion:cracked_silt"
   ]
 }

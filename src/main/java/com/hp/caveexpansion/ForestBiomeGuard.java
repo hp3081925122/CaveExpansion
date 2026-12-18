@@ -6,30 +6,28 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 
-// 控制倒悬森林地下气候点注入，在原版未绑定自检或数据包移除该群系时安全跳过。
+// 只在群系已经绑定的情况下写入各自的气候点，避免给原版自检留下悬空引用。
 public final class ForestBiomeGuard {
-    private static final ThreadLocal<Integer> SKIP_DEPTH = ThreadLocal.withInitial(() -> 0);
+    private static final ThreadLocal<Integer> ALLOWED = new ThreadLocal<>();
 
     private ForestBiomeGuard() {}
 
-    public static void enterSkip() {
-        SKIP_DEPTH.set(SKIP_DEPTH.get() + 1);
+    public static Integer enter(boolean forest, boolean sea) {
+        Integer previous = ALLOWED.get();
+        ALLOWED.set((forest ? 1 : 0) | (sea ? 2 : 0));
+        return previous;
     }
 
-    public static void exitSkip() {
-        int depth = SKIP_DEPTH.get() - 1;
-        if (depth <= 0) SKIP_DEPTH.remove();
-        else SKIP_DEPTH.set(depth);
+    public static void exit(Integer previous) {
+        if (previous == null) ALLOWED.remove();
+        else ALLOWED.set(previous);
     }
 
-    public static boolean shouldSkip() {
-        return SKIP_DEPTH.get() > 0;
-    }
-
-    public static void addInvertedForest(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
-        if (shouldSkip() || !HollowDepths.overworldEnabled()) return;
+    public static void addCaverns(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
+        if (!HollowDepths.overworldEnabled()) return;
+        Integer allowed = ALLOWED.get();
         Climate.Parameter all = Climate.Parameter.span(-1, 1);
-        consumer.accept(Pair.of(Climate.parameters(
+        if (allowed == null || (allowed & 1) != 0) consumer.accept(Pair.of(Climate.parameters(
                 all,
                 Climate.Parameter.span(-0.95F, -0.58F),
                 Climate.Parameter.span(0.02F, 0.65F),
@@ -37,5 +35,14 @@ public final class ForestBiomeGuard {
                 Climate.Parameter.span(0.28F, 0.91F),
                 all,
                 0), Caveexpansion.FOREST));
+        if (HollowDepths.seaEnabled() && (allowed == null || (allowed & 2) != 0)) {
+            consumer.accept(Pair.of(Climate.parameters(
+                    Climate.Parameter.span(-0.85F, 0.12F),
+                    Climate.Parameter.span(0.35F, 0.59F),
+                    Climate.Parameter.span(-0.06F, 0.56F),
+                    Climate.Parameter.span(-0.16F, 0.66F),
+                    Climate.Parameter.span(0.4F, 0.91F),
+                    all, 0), Caveexpansion.OSSUARY_SEA));
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.Caveexpansion;
+import com.hp.caveexpansion.OssuarySea;
 import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.StarvineSilver;
 import com.hp.caveexpansion.entity.AetherAxe;
@@ -27,6 +28,10 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class ForestRenderers {
+    static final ModelLayerLocation SKY_RAY = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "sky_ray"), "main");
+    static final ModelLayerLocation BONE_HERMIT = new ModelLayerLocation(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "bone_hermit"), "main");
     static final ModelLayerLocation STAR_MOTH = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "star_moth"), "main");
     static final ModelLayerLocation BOUGH_MONKEY = new ModelLayerLocation(
@@ -92,7 +97,7 @@ public final class ForestRenderers {
                 HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(),
                         ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.STAR_MOTH_COCOON.get(),
                         ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
-                        ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
+                        ForestMobs.ECHO_DETECTOR.get(), OssuarySea.HORN.get(), ForestMobs.CLIMBING_GLOVES.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
                         ForestMobs.GLOAM_BOOTS.get(), ForestMobs.UNCEASING_ANKLET.get(),
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
@@ -124,6 +129,8 @@ public final class ForestRenderers {
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(STAR_MOTH, StarMothModel::layer);
+        event.registerLayerDefinition(SKY_RAY, SkyRayModel::layer);
+        event.registerLayerDefinition(BONE_HERMIT, BoneHermitModel::layer);
         event.registerLayerDefinition(BOUGH_MONKEY, BoughMonkeyModel::layer);
         event.registerLayerDefinition(GLOAM_OWL, GloamOwlModel::layer);
         event.registerLayerDefinition(GIANT_STAR_MOTH, GiantStarMothModel::layer);
@@ -151,6 +158,8 @@ public final class ForestRenderers {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ForestMobs.FALLING_CROWN.get(), FallingCrownRenderer::new);
         event.registerEntityRenderer(ForestMobs.STAR_MOTH.get(), StarMothRenderer::new);
+        event.registerEntityRenderer(ForestMobs.SKY_RAY.get(), SkyRayRenderer::new);
+        event.registerEntityRenderer(ForestMobs.BONE_HERMIT.get(), BoneHermitRenderer::new);
         event.registerEntityRenderer(ForestMobs.BOUGH_MONKEY.get(), BoughMonkeyRenderer::new);
         event.registerEntityRenderer(ForestMobs.GLOAM_OWL.get(), GloamOwlRenderer::new);
         event.registerEntityRenderer(ForestMobs.GIANT_STAR_MOTH.get(), GiantStarMothRenderer::new);

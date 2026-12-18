@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:whale_fall",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:stranded_galleon",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:tide_beacon",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 7,
+    "separation": 5,
+    "salt": 762931153,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
+  }
+}

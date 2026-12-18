@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/tide_chart",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Last Watch",
+                  "author": "岑舟",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.tide.1\"}",
+                    "{\"translate\":\"book.caveexpansion.tide.2\"}",
+                    "{\"translate\":\"book.caveexpansion.tide.3\"}",
+                    "{\"translate\":\"book.caveexpansion.tide.4\"}",
+                    "{\"translate\":\"book.caveexpansion.tide.5\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.tide.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:nautilus_shell",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_pearl",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:compass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clock",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spyglass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "caveexpansion:chests/bonus/trail"
+        }
+      ]
+    }
+  ]
+}
