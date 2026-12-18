@@ -1,7 +1,7 @@
 package com.hp.caveexpansion.mixin;
 
 import com.hp.caveexpansion.entity.AetherweaveKnotItem;
-import com.hp.caveexpansion.entity.VenomSpearItem;
+import com.hp.caveexpansion.entity.CaveSpearItem;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +16,6 @@ abstract class VenomSpearSprintMixin {
         if (!using) return false;
         var player = (LocalPlayer)(Object)this;
         var weapon = player.getUseItem();
-        return !(weapon.getItem() instanceof VenomSpearItem) && !AetherweaveKnotItem.allowsFullSpeed(player, weapon);
+        return !(weapon.getItem() instanceof CaveSpearItem) && !AetherweaveKnotItem.allowsFullSpeed(player, weapon);
     }
 }

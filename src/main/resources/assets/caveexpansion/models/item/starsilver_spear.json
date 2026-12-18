@@ -1,0 +1,18 @@
+{
+  "parent": "caveexpansion:item/starsilver_spear_in_hand",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "caveexpansion:item/starsilver_spear_in_hand"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "caveexpansion:item/starsilver_spear_inventory"
+    },
+    "ground": {
+      "parent": "caveexpansion:item/starsilver_spear_inventory"
+    },
+    "fixed": {
+      "parent": "caveexpansion:item/starsilver_spear_inventory"
+    }
+  }
+}

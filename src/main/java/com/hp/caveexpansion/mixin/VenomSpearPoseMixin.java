@@ -1,7 +1,8 @@
 package com.hp.caveexpansion.mixin;
 
+import com.hp.caveexpansion.client.VenomSpearClient;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
-import com.hp.caveexpansion.entity.VenomSpearItem;
+import com.hp.caveexpansion.entity.CaveSpearItem;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -40,17 +41,19 @@ abstract class VenomSpearPoseMixin {
             }
             return;
         }
-        if (!(user.getMainHandItem().getItem() instanceof VenomSpearItem)) return;
+        if (!(user.getMainHandItem().getItem() instanceof CaveSpearItem)) return;
         var model = (HumanoidModel<?>)(Object)this;
         boolean right = user.getMainArm() == HumanoidArm.RIGHT;
         var arm = right ? model.rightArm : model.leftArm;
         float partial = age - user.tickCount;
         float use = user.isUsingItem() && user.getUsedItemHand() == InteractionHand.MAIN_HAND
                 ? user.getTicksUsingItem() + partial : 0;
-        float jab = user.swingingArm == InteractionHand.MAIN_HAND ? Mth.sin(user.getAttackAnim(partial) * Mth.PI) : 0;
-        float raised = Mth.clamp(use / VenomSpearItem.RAISE, 0, 1)
-                * Mth.clamp((VenomSpearItem.END - use) / 10, 0, 1);
-        arm.xRot = Mth.clamp(model.head.xRot - 0.77F - 0.52F * Math.max(jab, raised), -2.65F, 0.5F);
+        float swing = use == 0 && user.swingingArm == InteractionHand.MAIN_HAND ? user.getAttackAnim(partial) : 0;
+        float jab = 90 * VenomSpearClient.prepare(swing) - 120 * VenomSpearClient.thrust(swing)
+                + 30 * VenomSpearClient.retract(swing);
+        float raised = Mth.clamp(use / CaveSpearItem.RAISE, 0, 1)
+                * Mth.clamp((CaveSpearItem.END - use) / 10, 0, 1);
+        arm.xRot = Mth.clamp(model.head.xRot - 0.77F - 0.52F * raised, -2.65F, 0.5F) + jab * (Mth.PI / 180);
         arm.yRot = Mth.clamp(model.head.yRot, -1, 1) + (right ? -0.1F : 0.1F);
         arm.zRot = 0;
     }

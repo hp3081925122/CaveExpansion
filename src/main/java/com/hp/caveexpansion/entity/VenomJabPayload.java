@@ -23,7 +23,7 @@ public record VenomJabPayload() implements CustomPacketPayload {
         // 客户端只通知按键，持有物、朝向、目标与伤害全由服务端判定。
         event.registrar("1").playToServer(TYPE, StreamCodec.<ByteBuf, VenomJabPayload>unit(INSTANCE), (payload, context) -> {
             if (context.player() instanceof ServerPlayer player
-                    && player.getMainHandItem().getItem() instanceof VenomSpearItem spear) {
+                    && player.getMainHandItem().getItem() instanceof CaveSpearItem spear) {
                 spear.jab(player, player.getMainHandItem());
             }
         });

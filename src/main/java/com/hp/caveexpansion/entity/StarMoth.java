@@ -43,6 +43,8 @@ public final class StarMoth extends AmbientCreature {
     private static final EntityDataAccessor<Byte> ACTIVITY = SynchedEntityData.defineId(StarMoth.class, EntityDataSerializers.BYTE);
     private static final byte FLY = 0, ROOST = 1, SCATTER = 2;
     private BlockPos fruit;
+    private BlockPos meal;
+    private int mealDelay, approachTicks;
     private BlockPos perch;
     private Player lure;
     private int fruitCarrier = -1;
@@ -58,6 +60,7 @@ public final class StarMoth extends AmbientCreature {
     public StarMoth(EntityType<? extends StarMoth> type, Level level) {
         super(type, level);
         perchDelay = 100 + random.nextInt(180);
+        mealDelay = 300 + random.nextInt(301);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -148,6 +151,66 @@ public final class StarMoth extends AmbientCreature {
         spendPollen();
     }
 
+    // 只吃果串末端的普通果，避免中间断开导致下方果实一同脱落。
+    private boolean edibleTip(BlockPos pos) {
+        return level().getBlockState(pos).is(FRUIT.get())
+                && !StarfruitBlock.isFruit(level().getBlockState(pos.below()))
+                && level().getWorldBorder().isWithinBounds(pos);
+    }
+
+    private boolean visitMeal() {
+        if (mealDelay > 0 || hasPollen()) return false;
+        if (meal == null) {
+            if (fruit == null) return false;
+            mealDelay = 200 + random.nextInt(100);
+            if (!EventHooks.canEntityGrief(level(), this)) return false;
+            // 优先沿正在盘旋的果串下探，末端是附魔果时再找附近其他果串。
+            BlockPos tip = fruit;
+            for (int i = 0; i < 9 && StarfruitBlock.isFruit(level().getBlockState(tip.below())); i++) {
+                tip = tip.below();
+            }
+            if (edibleTip(tip) && clearPath(tip.getCenter())) {
+                meal = tip;
+            } else if (level().isAreaLoaded(blockPosition(), 6)) {
+                meal = BlockPos.findClosestMatch(blockPosition(), 6, 6, p -> edibleTip(p) && clearPath(p.getCenter()))
+                        .map(BlockPos::immutable).orElse(null);
+            }
+            if (meal == null) return false;
+            mealDelay = 0;
+            approachTicks = 120;
+        }
+        if (--approachTicks <= 0 || !level().isLoaded(meal) || !edibleTip(meal)
+                || distanceToSqr(meal.getCenter()) > 225) {
+            meal = null;
+            mealDelay = 100;
+            return false;
+        }
+
+        // 从果实下端靠近，给变大后的身体留出空间。
+        Vec3 point = Vec3.atBottomCenterOf(meal).add(0, -0.35, 0);
+        steer(point.subtract(position()), 0.155);
+        if (distanceToSqr(point) > 0.16) return true;
+        var giant = ForestMobs.GIANT_STAR_MOTH.get();
+        var bounds = giant.getDimensions().makeBoundingBox(position());
+        if (!level().noCollision(this, bounds) || level().containsAnyLiquid(bounds)) return true;
+        BlockPos bite = meal;
+        meal = null;
+        mealDelay = 100;
+        if (!clearPath(bite.getCenter()) || !EventHooks.canEntityGrief(level(), this)
+                || !edibleTip(bite) || !level().removeBlock(bite, false)) return false;
+
+        // 只有成功移除一颗果实的那只蛾才进行一次判定，失败也进入饱食期。
+        mealDelay = 2400 + random.nextInt(1201);
+        fruit = null;
+        searchDelay = 0;
+        playSound(SoundEvents.GENERIC_EAT, 0.55F, 1.35F);
+        if (random.nextInt(10) == 0) {
+            var grown = convertTo(giant, true);
+            if (grown != null) grown.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 1.2F);
+        }
+        return true;
+    }
+
     public boolean scattering() {
         return entityData.get(ACTIVITY) == SCATTER;
     }
@@ -173,6 +236,7 @@ public final class StarMoth extends AmbientCreature {
         super.customServerAiStep();
         phase += orbit;
         if (forageDelay > 0) forageDelay--;
+        if (mealDelay > 0) mealDelay--;
         if (entityData.get(POLLEN) && ++loadedTicks >= 2400) spendPollen();
         if (warningDelay > 0) warningDelay--;
         if (warningDelay == 0 && alarmTicks == 0 && (tickCount + getId()) % 20 == 0) {
@@ -236,6 +300,7 @@ public final class StarMoth extends AmbientCreature {
                         .map(BlockPos::immutable).orElse(null);
             }
         }
+        if (visitMeal()) return;
         if (--perchDelay <= 0) {
             perchDelay = 200 + random.nextInt(260);
             if (level().isAreaLoaded(blockPosition(), 4)) {
@@ -350,6 +415,7 @@ public final class StarMoth extends AmbientCreature {
         super.addAdditionalSaveData(tag);
         tag.putInt("PollenTicks", entityData.get(POLLEN) ? loadedTicks + 1 : 0);
         tag.putInt("FlowerDelay", forageDelay);
+        tag.putInt("MealDelay", mealDelay);
         if (fruit != null) tag.putLong("Starfruit", fruit.asLong());
         if (perch != null && restTicks > 0) {
             tag.putLong("Leaf", perch.asLong());
@@ -364,6 +430,7 @@ public final class StarMoth extends AmbientCreature {
         entityData.set(POLLEN, pollen > 0);
         loadedTicks = Math.max(0, pollen - 1);
         forageDelay = Mth.clamp(tag.getInt("FlowerDelay"), 0, 1000);
+        if (tag.contains("MealDelay")) mealDelay = Mth.clamp(tag.getInt("MealDelay"), 0, 3600);
         fruit = tag.contains("Starfruit") ? BlockPos.of(tag.getLong("Starfruit")) : null;
         if (tag.contains("Leaf") && tag.getInt("RestTicks") > 0) {
             perch = BlockPos.of(tag.getLong("Leaf"));

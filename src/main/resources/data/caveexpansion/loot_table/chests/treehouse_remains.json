@@ -36,6 +36,46 @@
       "entries": [
         {"type": "minecraft:item", "name": "caveexpansion:climbing_gloves"}
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.65
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Wingprints",
+                  "author": "林砚",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.moth.abandoned_treehouse.1\"}",
+                    "{\"translate\":\"book.caveexpansion.moth.abandoned_treehouse.2\"}",
+                    "{\"translate\":\"book.caveexpansion.moth.abandoned_treehouse.3\"}",
+                    "{\"translate\":\"book.caveexpansion.moth.abandoned_treehouse.4\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.moth.abandoned_treehouse.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
