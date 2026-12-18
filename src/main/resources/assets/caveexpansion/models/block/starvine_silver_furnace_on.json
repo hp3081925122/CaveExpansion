@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "caveexpansion:block/starvine_silver_furnace",
   "textures": {
-    "front": "caveexpansion:block/starvine_silver_furnace_front_on",
-    "side": "caveexpansion:block/starvine_silver_furnace_side",
-    "top": "caveexpansion:block/starvine_silver_furnace_top"
+    "front": "caveexpansion:block/starvine_silver_furnace_front_on"
   }
 }
