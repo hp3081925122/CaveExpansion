@@ -5,6 +5,7 @@ import com.hp.caveexpansion.entity.UnceasingAnkletItem;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
 import com.hp.caveexpansion.mixin.AetherArrowAccess;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -148,7 +149,18 @@ public final class AmberEffects {
             player.setSprinting(false);
         }
         boolean pressed = event.getInput().jumping;
-        if (player.getVehicle() instanceof GiantStarMoth moth) moth.setClimbing(pressed);
+        if (player.getVehicle() instanceof GiantStarMoth moth) {
+            moth.setClimbing(pressed);
+            var mc = Minecraft.getInstance();
+            var window = mc.getWindow().getWindow();
+            // 读取物理按键，不让切换疾跑模式锁住下降。
+            boolean down = mc.screen == null && mc.isWindowActive()
+                    && (InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL)
+                    || InputConstants.isKeyDown(window, InputConstants.KEY_RCONTROL));
+            if (moth.setDescending(down)) {
+                PacketDistributor.sendToServer(new AmberMotion.MothDescent(moth.getId(), down));
+            }
+        }
         boolean mantle = pressed && GloamMantleItem.equipped(player);
         boolean key = mantle || pressed && player.getItemBySlot(EquipmentSlot.CHEST).is(AetherAmber.CHEST.get());
         if (mantle) GloamMantleItem.glide(player);
