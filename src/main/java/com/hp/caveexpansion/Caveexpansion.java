@@ -123,8 +123,6 @@ public final class Caveexpansion {
             WallBlock::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL));
     public static final DeferredBlock<Block> CRACKED_STARSILVER_BRICKS = BLOCKS.registerBlock("cracked_starsilver_bricks",
             Block::new, Properties.ofFullCopy(Blocks.CRACKED_DEEPSLATE_BRICKS));
-    public static final DeferredBlock<Block> CHISELED_STARSILVER_BRICKS = BLOCKS.registerBlock("chiseled_starsilver_bricks",
-            Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE));
     public static final DeferredBlock<Block> INSECT_NEST_WALL = BLOCKS.registerBlock("insect_nest_wall",
             Block::new, Properties.ofFullCopy(Blocks.BROWN_TERRACOTTA));
     public static final DeferredBlock<Block> BROOD_CELLS = BLOCKS.registerBlock("brood_cells",
@@ -134,11 +132,9 @@ public final class Caveexpansion {
     private static final java.util.List<DeferredBlock<? extends Block>> STRUCTURE_DECOR = java.util.List.of(
             GLOAM_TILES, GLOAM_TILE_STAIRS, GLOAM_TILE_SLAB,
             STARSILVER_BRICKS, STARSILVER_BRICK_STAIRS, STARSILVER_BRICK_SLAB, STARSILVER_BRICK_WALL,
-            CRACKED_STARSILVER_BRICKS, CHISELED_STARSILVER_BRICKS,
+            CRACKED_STARSILVER_BRICKS,
             INSECT_NEST_WALL, BROOD_CELLS, SILK_COCOON);
 
-    public static final DeferredBlock<Block> STAR_TILE = BLOCKS.registerSimpleBlock("starlit_masonry",
-            Properties.ofFullCopy(Blocks.TUFF_BRICKS).lightLevel(state -> 8));
     public static final DeferredBlock<RotatedPillarBlock> DECAYED = BLOCKS.registerBlock("decayed_log",
             RotatedPillarBlock::new, Properties.ofFullCopy(Blocks.OAK_LOG).strength(0.9F));
     public static final DeferredBlock<RotatedPillarBlock> STIPE = BLOCKS.registerBlock("amber_stipe",
@@ -202,10 +198,16 @@ public final class Caveexpansion {
         }
         ITEMS.registerItem("life_essence", LifeEssenceItem::new);
         ITEMS.registerItem("structure_test_stick", StructureTestStick::new);
-        // 旧存档的支柱方块和物品统一按暮青原木读取。
+        // 将旧存档中已移除的方块和对应物品映射到现有方块。
         var oldPillar = ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_pillar");
+        var oldMasonry = ResourceLocation.fromNamespaceAndPath(MOD_ID, "starlit_masonry");
+        var oldChiseledBricks = ResourceLocation.fromNamespaceAndPath(MOD_ID, "chiseled_starsilver_bricks");
         BLOCKS.addAlias(oldPillar, LOG.getId());
         ITEMS.addAlias(oldPillar, LOG.getId());
+        BLOCKS.addAlias(oldMasonry, ALGAE.getId());
+        ITEMS.addAlias(oldMasonry, ALGAE.getId());
+        BLOCKS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
+        ITEMS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceItem.COMPONENTS.register(bus);

@@ -113,18 +113,16 @@ final class GloamWoodProcessor extends StructureProcessor {
             return null;
         }
         if (style.equals("palace")) {
-            if (block == Blocks.DARK_PRISMARINE) return STARSILVER_BRICKS.get();
+            if (block == Blocks.DARK_PRISMARINE || block == Blocks.CHISELED_DEEPSLATE) return STARSILVER_BRICKS.get();
             if (block == Blocks.DARK_PRISMARINE_STAIRS) return STARSILVER_BRICK_STAIRS.get();
             if (block == Blocks.DARK_PRISMARINE_SLAB || block == Blocks.DEEPSLATE_BRICK_SLAB) return STARSILVER_BRICK_SLAB.get();
             if (block == Blocks.DEEPSLATE_BRICK_WALL) return STARSILVER_BRICK_WALL.get();
             if (block == Blocks.CRACKED_DEEPSLATE_BRICKS) return CRACKED_STARSILVER_BRICKS.get();
-            if (block == Blocks.CHISELED_DEEPSLATE) return CHISELED_STARSILVER_BRICKS.get();
             return null;
         }
         if (style.equals("altar")) {
-            if (block == Blocks.TUFF_BRICKS) return STARSILVER_BRICKS.get();
-            if (block == Blocks.CHISELED_TUFF_BRICKS || block == Blocks.CHISELED_TUFF) {
-                return CHISELED_STARSILVER_BRICKS.get();
+            if (block == Blocks.TUFF_BRICKS || block == Blocks.CHISELED_TUFF_BRICKS || block == Blocks.CHISELED_TUFF) {
+                return STARSILVER_BRICKS.get();
             }
             return null;
         }
