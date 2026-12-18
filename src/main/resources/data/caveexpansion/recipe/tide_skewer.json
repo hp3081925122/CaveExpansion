@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EG",
+    "FS",
+    "T "
+  ],
+  "key": {
+    "E": {
+      "item": "caveexpansion:grilled_eel"
+    },
+    "G": {
+      "item": "minecraft:dried_kelp"
+    },
+    "F": {
+      "item": "caveexpansion:cured_cod"
+    },
+    "S": {
+      "item": "caveexpansion:sea_salt"
+    },
+    "T": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:tide_skewer",
+    "count": 2
+  }
+}

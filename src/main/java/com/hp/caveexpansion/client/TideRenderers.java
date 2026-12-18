@@ -1,0 +1,69 @@
+package com.hp.caveexpansion.client;
+
+import com.hp.caveexpansion.entity.TideLife;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
+
+@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
+public final class TideRenderers {
+    private static final List<Appearance<?>> APPEARANCES = List.of(
+            new Appearance<>(TideLife.SALTBACK, SaltbackModel::layer, SaltbackModel::new, 1F, 0.54F, 0),
+            new Appearance<>(TideLife.FOX, SailfoxModel::layer, SailfoxModel::new, 0.83F, 0.34F, 0),
+            new Appearance<>(TideLife.SNAIL, PearlSnailModel::layer, PearlSnailModel::new, 0.84F, 0.35F, 4),
+            new Appearance<>(TideLife.EEL, DuneEelModel::layer, DuneEelModel::new, 0.9F, 0.23F, 0),
+            new Appearance<>(TideLife.JELLY, DriftJellyModel::layer, DriftJellyModel::new, 1.05F, 0, 13),
+            new Appearance<>(TideLife.WHALE, HymnWhaleModel::layer, HymnWhaleModel::new, 2.55F, 0, 11));
+
+    private TideRenderers() {}
+
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        for (var view : APPEARANCES) event.registerLayerDefinition(view.layer(), view.definition());
+    }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        APPEARANCES.forEach(view -> view.register(event));
+    }
+
+    private record Appearance<T extends Mob>(DeferredHolder<EntityType<?>, EntityType<T>> type,
+            Supplier<LayerDefinition> definition, Function<ModelPart, EntityModel<T>> create,
+            float size, float shadow, int light) {
+        ModelLayerLocation layer() {
+            return new ModelLayerLocation(type.getId(), "main");
+        }
+
+        void register(EntityRenderersEvent.RegisterRenderers event) {
+            ResourceLocation skin = type.getId().withPath(path -> "textures/entity/" + path + ".png");
+            event.registerEntityRenderer(type.get(), context ->
+                    new MobRenderer<T, EntityModel<T>>(context, create.apply(context.bakeLayer(layer())), shadow) {
+                @Override public ResourceLocation getTextureLocation(T mob) { return skin; }
+                @Override protected int getBlockLightLevel(T mob, BlockPos pos) {
+                    return Math.max(light, super.getBlockLightLevel(mob, pos));
+                }
+                @Override protected void scale(T mob, PoseStack pose, float partial) {
+                    float factor = size * mob.getAgeScale();
+                    pose.scale(factor, factor, factor);
+                }
+            });
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:salt_scute"
+    },
+    {
+      "item": "caveexpansion:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "minecraft:prismarine_shard",
+    "count": 4
+  }
+}

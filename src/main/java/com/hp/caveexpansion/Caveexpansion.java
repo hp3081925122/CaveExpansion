@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.level.block.FireBlock;
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.TideLife;
 import com.hp.caveexpansion.entity.RotwoodConfig;
 import com.hp.caveexpansion.entity.WarriorConfig;
 import com.hp.caveexpansion.entity.TreantConfig;
@@ -233,6 +234,7 @@ public final class Caveexpansion {
         TowerSeal.ENTITIES.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
+        TideLife.register(bus);
         ForestCavern.register(bus);
         GloamWoodProcessor.TYPES.register(bus);
         LanternWaystation.register(bus);
@@ -243,6 +245,7 @@ public final class Caveexpansion {
         OssuarySea.register(bus);
         Saltworks.register(bus);
         TideEquipment.register(bus);
+        SeaHarvest.register(bus);
         MosslightMine.register(bus);
         StarrootSkylight.register(bus);
         CanopyHamlet.register(bus);
@@ -258,11 +261,13 @@ public final class Caveexpansion {
                         if (!item.getId().equals(HOLLOW_OBSIDIAN.getId()) || HollowDepths.enabled()) output.accept(item.get());
                     });
                     ForestMobs.addToTab(output);
+                    TideLife.addToTab(output);
                     StarvineSilver.addToTab(output);
                     AetherAmber.addToTab(output);
                     OssuarySea.addToTab(output);
                     Saltworks.addToTab(output);
                     TideEquipment.addToTab(output);
+                    SeaHarvest.addToTab(output);
                 }).build());
         TABS.register(bus);
         FEATURES.register("amber_mushroom", AmberMushroomFeature::new);
@@ -315,6 +320,7 @@ public final class Caveexpansion {
         Item item = stack.getItem();
         return item instanceof LifeEssenceItem || item == OssuarySea.PEARL.get() || Saltworks.isMaterial(item)
                 || item == TideEquipment.TEMPLATE.get()
+                || SeaHarvest.isMaterial(item)
                 || item == StarvineSilver.RAW.get() || item == StarvineSilver.INGOT.get()
                 || AetherAmber.isMaterial(item)
                 || item == ForestMobs.ANTLER_MOSS.get() || item == ForestMobs.AMBER_FUNGUS.get()

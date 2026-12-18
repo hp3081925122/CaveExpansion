@@ -70,11 +70,57 @@
   "spawn_costs": {},
   "spawners": {
     "ambient": [
-      {"type": "caveexpansion:sky_ray", "weight": 10, "minCount": 2, "maxCount": 4}
+      {
+        "type": "caveexpansion:sky_ray",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "caveexpansion:drift_jelly",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "caveexpansion:hymn_whale",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
     ],
     "axolotls": [],
     "creature": [
-      {"type": "caveexpansion:bone_hermit", "weight": 12, "minCount": 2, "maxCount": 3}
+      {
+        "type": "caveexpansion:bone_hermit",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "caveexpansion:saltback",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "caveexpansion:sailfox",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "caveexpansion:pearl_snail",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "caveexpansion:dune_eel",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 3
+      }
     ],
     "misc": [],
     "monster": [

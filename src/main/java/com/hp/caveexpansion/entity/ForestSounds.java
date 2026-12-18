@@ -9,6 +9,8 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class ForestSounds {
     static final DeferredRegister<SoundEvent> EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
+    static final DeferredHolder<SoundEvent, SoundEvent> WHALE_SONG = sound("hymn_whale.song");
+    static final DeferredHolder<SoundEvent, SoundEvent> WHALE_CALL = sound("hymn_whale.call");
 
     static final DeferredHolder<SoundEvent, SoundEvent> OWL_HOOT = sound("gloam_owl.hoot");
     static final DeferredHolder<SoundEvent, SoundEvent> OWL_ALARM = sound("gloam_owl.alarm");

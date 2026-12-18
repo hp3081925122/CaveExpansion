@@ -1,0 +1,63 @@
+package com.hp.caveexpansion;
+
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.*;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
+
+public final class SeaHarvest {
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    public static final DeferredItem<Item> SCUTE = ITEMS.registerSimpleItem("salt_scute");
+    public static final DeferredItem<Item> BARB = ITEMS.registerSimpleItem("dune_barb");
+    public static final DeferredItem<Item> TEAR = ITEMS.registerSimpleItem("whale_tear", new Item.Properties().rarity(Rarity.RARE));
+    public static final DeferredItem<Item> FILLET = ITEMS.registerSimpleItem("dune_eel_fillet",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).build()));
+    public static final DeferredItem<Item> GRILLED = ITEMS.registerSimpleItem("grilled_eel",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).build()));
+    public static final DeferredItem<Item> SKEWER = ITEMS.registerSimpleItem("tide_skewer",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(10).saturationModifier(0.8F)
+                    .effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1800, 0), 1).build()));
+    public static final DeferredItem<Item> DEW = ITEMS.registerItem("jelly_dew", p -> new Item(p.stacksTo(16)
+            .craftRemainder(Items.GLASS_BOTTLE).food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.3F)
+                    .alwaysEdible().fast().usingConvertsTo(Items.GLASS_BOTTLE)
+                    .effect(() -> new MobEffectInstance(MobEffects.LEVITATION, 70, 2), 1)
+                    .effect(() -> new MobEffectInstance(MobEffects.SLOW_FALLING, 320, 0), 1).build())) {
+        @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            super.appendHoverText(stack, context, lines, flag);
+            lines.add(Component.translatable("item.caveexpansion.jelly_dew.use").withStyle(ChatFormatting.AQUA));
+        }
+    });
+    private static final List<DeferredItem<Item>> MATERIALS = List.of(SCUTE, BARB, TEAR);
+    private static final List<DeferredItem<Item>> FOOD = List.of(FILLET, GRILLED, SKEWER, DEW);
+
+    private SeaHarvest() {}
+
+    static void register(IEventBus bus) {
+        ITEMS.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) MATERIALS.forEach(i -> event.accept(i.get()));
+            if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) FOOD.forEach(i -> event.accept(i.get()));
+        });
+    }
+
+    static void addToTab(CreativeModeTab.Output output) {
+        ITEMS.getEntries().forEach(i -> output.accept(i.get()));
+    }
+
+    static boolean isMaterial(Item item) {
+        for (var entry : MATERIALS) if (entry.get() == item) return true;
+        return false;
+    }
+}

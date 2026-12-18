@@ -15,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,26 +49,6 @@ public final class SkyRay extends AmbientCreature {
                 && server.isEmptyBlock(pos) && server.isEmptyBlock(pos.above()) && server.isEmptyBlock(pos.below());
     }
 
-    // 潮期沿探索方向补充小群，沿用原版距离、群系权重、生成事件与碰撞检查。
-    static int migrate(ServerLevel level, ServerPlayer player) {
-        int slots = 6 - level.getEntitiesOfClass(SkyRay.class, player.getBoundingBox().inflate(64)).size();
-        if (slots <= 0) return 0;
-        int[] born = {0};
-        var random = level.getRandom();
-        for (int attempt = 0; attempt < 4 && born[0] == 0; attempt++) {
-            float yaw = (player.getYRot() + 90) * Mth.DEG_TO_RAD + (random.nextFloat() - 0.5F) * (1.2F + attempt);
-            int x = Mth.floor(player.getX() + Mth.cos(yaw) * 32);
-            int z = Mth.floor(player.getZ() + Mth.sin(yaw) * 32);
-            var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-            var pos = new BlockPos(x, Mth.floor(player.getY()) + 3 + random.nextInt(9), z);
-            if (chunk == null || !level.isAreaLoaded(pos, 16) || !level.getBiome(pos).is(OSSUARY_SEA)) continue;
-            NaturalSpawner.spawnCategoryForPosition(MobCategory.AMBIENT, level, chunk, pos,
-                    (type, spot, source) -> type == ForestMobs.SKY_RAY.get() && born[0] < slots
-                            && level.isNaturalSpawningAllowed(spot), (mob, source) -> born[0]++);
-        }
-        return born[0];
-    }
-
     @Override public int getMaxSpawnClusterSize() { return 4; }
     @Override public boolean isNoGravity() { return true; }
     @Override public boolean canBeLeashed() { return false; }
@@ -86,7 +64,7 @@ public final class SkyRay extends AmbientCreature {
             ejectPassengers();
         }
         // 刷怪蛋和指令放置的个体保留，只有随潮水洄游的野生个体会消失。
-        if (getSpawnType() == MobSpawnType.NATURAL) discard();
+        if (getSpawnType() == MobSpawnType.NATURAL && !isPersistenceRequired() && !hasCustomName()) discard();
     }
 
     @Override

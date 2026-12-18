@@ -109,7 +109,7 @@ public final class OssuarySea {
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 70, 0, true, false, false));
     }
 
-    static class SeaFan extends Block {
+    public static class SeaFan extends Block {
         private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
         SeaFan(Properties properties) {

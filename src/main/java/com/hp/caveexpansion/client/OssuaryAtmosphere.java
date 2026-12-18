@@ -8,6 +8,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -79,6 +80,13 @@ public final class OssuaryAtmosphere {
         if (event.getType() != FogType.NONE || !visible()) return;
         float far = event.getFarPlaneDistance();
         float near = event.getNearPlaneDistance();
+        // 原版低于地平线时绘制一张距镜头四格的黑色天空圆盘，让它融进远处的海雾。
+        if (event.getMode() == FogRenderer.FogMode.FOG_SKY) {
+            event.setFarPlaneDistance(Mth.lerp(mist, far, Math.min(3.5F, far)));
+            event.setNearPlaneDistance(Mth.lerp(mist, near, Math.min(0, near)));
+            event.setCanceled(true);
+            return;
+        }
         // 只压缩空气中的远景，保留其他效果已经缩短的视距。
         event.setFarPlaneDistance(Mth.lerp(mist, far, Math.min(far, 122 - 22 * flood)));
         event.setNearPlaneDistance(Mth.lerp(mist, near, Math.min(near, 17 - 8 * flood)));

@@ -45,9 +45,9 @@ public final class Saltworks {
             Properties.ofFullCopy(Blocks.BONE_BLOCK).lightLevel(s -> 12));
     public static final DeferredBlock<Block> VENT = BLOCKS.registerBlock("brine_vent", Vent::new,
             Properties.ofFullCopy(Blocks.DEEPSLATE).lightLevel(s -> 11));
-    static final DeferredBlock<OssuarySea.SeaFan> FLOWER = plant("salt_blossom", 4);
-    static final DeferredBlock<OssuarySea.SeaFan> REED = plant("whistle_reed", 1);
-    static final DeferredBlock<OssuarySea.SeaFan> LACE = plant("ghost_lace", 10);
+    public static final DeferredBlock<OssuarySea.SeaFan> FLOWER = plant("salt_blossom", 4);
+    public static final DeferredBlock<OssuarySea.SeaFan> REED = plant("whistle_reed", 1);
+    public static final DeferredBlock<OssuarySea.SeaFan> LACE = plant("ghost_lace", 10);
     static final DeferredBlock<Block> LOG = BLOCKS.registerBlock("driftwood_log", Driftwood::new,
             Properties.ofFullCopy(Blocks.SPRUCE_LOG));
     public static final DeferredBlock<RotatedPillarBlock> STRIPPED = BLOCKS.registerBlock("stripped_driftwood_log",

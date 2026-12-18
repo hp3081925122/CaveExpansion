@@ -3,12 +3,14 @@ package com.hp.caveexpansion.entity;
 import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.OssuarySea;
 import com.mojang.logging.LogUtils;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.CustomSpawner;
@@ -60,7 +62,7 @@ final class ForestFloorSpawner implements CustomSpawner {
                 SURVEYS.remove(player);
                 if (biome.is(OSSUARY_SEA) && now / 20 % 4 == player.getId() / 4 % 4) {
                     total += populateShore(level, player);
-                    if (OssuarySea.highTide(level)) total += SkyRay.migrate(level, player);
+                    total += Pelagic.migrate(level, player);
                 }
                 continue;
             }
@@ -80,8 +82,15 @@ final class ForestFloorSpawner implements CustomSpawner {
     }
 
     private int populateShore(ServerLevel level, ServerPlayer player) {
-        int slots = 7 - level.getEntitiesOfClass(BoneHermit.class, player.getBoundingBox().inflate(64)).size();
+        int slots = 16;
+        Map<EntityType<?>, Integer> counts = new HashMap<>();
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(64))) {
+            if (!TideLife.shoreAnimal(mob.getType())) continue;
+            counts.merge(mob.getType(), 1, Integer::sum);
+            --slots;
+        }
         if (slots <= 0) return 0;
+        int limit = slots;
         int[] born = {0};
         var cursor = new BlockPos.MutableBlockPos();
         var random = level.getRandom();
@@ -96,8 +105,12 @@ final class ForestFloorSpawner implements CustomSpawner {
                 var feet = cursor.above();
                 if (!level.getBiome(feet).is(OSSUARY_SEA)) break;
                 NaturalSpawner.spawnCategoryForPosition(MobCategory.CREATURE, level, chunk, feet,
-                        (type, pos, source) -> type == ForestMobs.BONE_HERMIT.get() && born[0] < slots
-                                && level.isNaturalSpawningAllowed(pos), (mob, source) -> born[0]++);
+                        (type, pos, source) -> TideLife.shoreAnimal(type) && born[0] < limit
+                                && counts.getOrDefault(type, 0) < 5 && level.isNaturalSpawningAllowed(pos),
+                        (mob, source) -> {
+                            counts.merge(mob.getType(), 1, Integer::sum);
+                            born[0]++;
+                        });
                 break;
             }
         }
