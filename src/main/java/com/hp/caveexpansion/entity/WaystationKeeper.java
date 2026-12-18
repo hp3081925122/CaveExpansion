@@ -1,11 +1,11 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.HollowDepths;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -126,7 +126,7 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
 
     // 保存站长时也会调用 updateTrades，只在玩家交互时定位，补货复用已有地图。
     private void offerVillageMap(ServerLevel server) {
-        if (server.dimension() != Level.OVERWORLD) return;
+        if (!HollowDepths.supportsForest(server)) return;
         var offers = getOffers();
         for (var offer : offers) {
             CompoundTag tag = offer.getResult().getTag();
@@ -144,10 +144,6 @@ public final class WaystationKeeper extends ForestMerchant implements RangedAtta
         MapItem.renderBiomePreviewMap(server, map);
         MapItemSavedData.addTargetDecoration(map, village, VILLAGE_MARKER, MapDecoration.Type.MANSION);
         map.setHoverName(Component.translatable("item.caveexpansion.mosslight_village_map"));
-        ListTag lore = new ListTag();
-        lore.add(StringTag.valueOf(Component.Serializer.toJson(
-                Component.translatable("item.caveexpansion.mosslight_village_map.hint"))));
-        map.getOrCreateTagElement("display").put("Lore", lore);
         sell(12, map, 8);
     }
 

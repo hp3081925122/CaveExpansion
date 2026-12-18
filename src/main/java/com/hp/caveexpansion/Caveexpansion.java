@@ -175,6 +175,11 @@ public final class Caveexpansion {
             () -> new RootsBlock(plant(11)));
     public static final RegistryObject<RootsBlock> FERN = BLOCKS.register("ember_fern",
             () -> new RootsBlock(plant(7)));
+    static final RegistryObject<HollowObsidian> HOLLOW_OBSIDIAN = BLOCKS.register("hollow_obsidian",
+            () -> new HollowObsidian(Properties.copy(Blocks.OBSIDIAN).pushReaction(PushReaction.BLOCK)));
+    static final RegistryObject<HollowPortal> HOLLOW_PORTAL = BLOCKS.register("hollow_portal",
+            () -> new HollowPortal(Properties.of().noCollission().noOcclusion().strength(-1.0F).sound(SoundType.GLASS)
+                    .lightLevel(state -> 11).pushReaction(PushReaction.BLOCK).noLootTable()));
     static final RegistryObject<TowerSeal> TOWER_SEAL = BLOCKS.register("tower_seal",
             () -> new TowerSeal(Properties.copy(Blocks.BEDROCK).noOcclusion()
                     .pushReaction(PushReaction.BLOCK).lightLevel(state -> state.getValue(TowerSeal.LIT) ? 13 : 0)));
@@ -200,6 +205,8 @@ public final class Caveexpansion {
     public Caveexpansion() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext ctx = ModLoadingContext.get();
+        ctx.registerConfig(ModConfig.Type.COMMON, HollowDepths.SPEC, "caveexpansion-worldgen.toml");
+        MinecraftForge.EVENT_BUS.addListener(HollowPortal::tickPortal);
         ctx.registerConfig(ModConfig.Type.SERVER, RotwoodConfig.SPEC, "caveexpansion-rotwood.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, WarriorConfig.SPEC, "caveexpansion-warrior.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, TreantConfig.SPEC, "caveexpansion-treant.toml");
@@ -210,6 +217,10 @@ public final class Caveexpansion {
         ctx.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
 
         for (var block : BLOCKS.getEntries()) {
+            if (block.getId().equals(HOLLOW_OBSIDIAN.getId())) {
+                ITEMS.register("hollow_obsidian", () -> new HollowObsidian.FrameItem(HOLLOW_OBSIDIAN.get(), new Item.Properties()));
+                continue;
+            }
             if (block.getId().equals(SILK_ROPE.getId())) {
                 ITEMS.register("silk_rope", () -> new SilkRopeBlock.RopeItem(SILK_ROPE.get(), new Item.Properties()));
                 continue;
@@ -218,7 +229,7 @@ public final class Caveexpansion {
                 ITEMS.register("gloam_door", () -> new DoubleHighBlockItem(GLOAM_DOOR.get(), new Item.Properties()));
                 continue;
             }
-            if (block.getId().equals(TOWER_SEAL.getId())) continue;
+            if (block.getId().equals(TOWER_SEAL.getId()) || block.getId().equals(HOLLOW_PORTAL.getId())) continue;
             if (block.getId().equals(CRYPT_VAULT.getId())) continue;
             var properties = new Item.Properties();
             if (block.getId().equals(FRUIT.getId())) properties.food(Foods.GLOW_BERRIES);
@@ -286,7 +297,9 @@ public final class Caveexpansion {
                 .title(Component.translatable("itemGroup.caveexpansion"))
                 .icon(() -> new ItemStack(FRUIT.get()))
                 .displayItems((parameters, output) -> {
-                    ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                    ITEMS.getEntries().forEach(item -> {
+                        if (!item.getId().equals(HOLLOW_OBSIDIAN.getId()) || HollowDepths.enabled()) output.accept(item.get());
+                    });
                     ForestMobs.addToTab(output);
                     StarvineSilver.addToTab(output);
                     AetherAmber.addToTab(output);
@@ -304,6 +317,7 @@ public final class Caveexpansion {
         FEATURES.register(bus);
         bus.addListener(this::creativeTab);
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            HollowCondition.register();
             // 对齐原版木板和去皮原木的燃烧参数，门与活板门不引火。
             var fire = (FireBlockAccess) Blocks.FIRE;
             fire.caveexpansion$setFlammable(STRIPPED_GLOAM_LOG.get(), 5, 5);
@@ -322,13 +336,14 @@ public final class Caveexpansion {
             event.accept(STARFRUIT_LANTERN.get());
             event.accept(STARFRUIT_GARLAND.get());
             event.accept(SILK_ROPE.get());
+            if (HollowDepths.enabled()) event.accept(HOLLOW_OBSIDIAN.get());
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             for (var block : BLOCKS.getEntries()) {
                 if (WOOD_SET.contains(block) || STRUCTURE_DECOR.contains(block)
                         || block.getId().equals(GLOAM_BARREL.getId())
                         || block.getId().equals(STARFRUIT_LANTERN.getId()) || block.getId().equals(STARFRUIT_GARLAND.getId())
-                        || block.getId().equals(SILK_ROPE.getId())) continue;
-                if (block.getId().equals(TOWER_SEAL.getId())) continue;
+                        || block.getId().equals(HOLLOW_OBSIDIAN.getId()) || block.getId().equals(SILK_ROPE.getId())) continue;
+                if (block.getId().equals(TOWER_SEAL.getId()) || block.getId().equals(HOLLOW_PORTAL.getId())) continue;
                 if (!block.getId().equals(FRUIT.getId()) && !block.getId().equals(ENCHANTED_FRUIT.getId())
                         && !block.getId().equals(CRYPT_VAULT.getId())) event.accept(block.get());
             }

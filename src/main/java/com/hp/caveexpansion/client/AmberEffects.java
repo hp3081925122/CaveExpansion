@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.GloamMantleItem;
+import com.hp.caveexpansion.entity.UnceasingAnkletItem;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.AmberMotion;
 import com.hp.caveexpansion.CaveNetwork;
@@ -134,6 +135,11 @@ public final class AmberEffects {
     public static void input(MovementInputUpdateEvent event) {
         // 在本刻执行普通跳跃之前记录按键边沿，服务端再独立检查装备和空中状态。
         Player player = event.getEntity();
+        if (player.isSprinting() && !player.isPassenger() && !player.getAbilities().flying
+                && (player.isShiftKeyDown() || (event.getInput().forwardImpulse == 0 && event.getInput().leftImpulse == 0))
+                && UnceasingAnkletItem.equipped(player)) {
+            player.setSprinting(false);
+        }
         boolean pressed = event.getInput().jumping;
         if (player.getVehicle() instanceof GiantStarMoth moth) moth.setClimbing(pressed);
         boolean mantle = pressed && GloamMantleItem.equipped(player);

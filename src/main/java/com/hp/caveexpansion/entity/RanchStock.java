@@ -23,9 +23,9 @@ final class RanchStock {
 
     // 在物品完成注册后才构造目录。每个牧养人的成交流水记在对应货桶上。
     private static final List<Product> GOODS = List.of(
-            new Product("Moss", 3, ForestMobs.ANTLER_MOSS.get(), true),
-            new Product("Mushroom", 4, ForestMobs.AMBER_FUNGUS.get(), true),
-            new Product("Dust", 6, ForestMobs.MOTH_DUST.get(), true),
+            new Product("Moss", 2, ForestMobs.ANTLER_MOSS.get(), true),
+            new Product("Mushroom", 3, ForestMobs.AMBER_FUNGUS.get(), true),
+            new Product("Dust", 4, ForestMobs.MOTH_DUST.get(), true),
             new Product("Loach", 8, ForestMobs.LOACH_BUCKET.get(), true),
             new Product("Fruit", Items.APPLE, 6, new ItemStack(FRUIT.get()), true),
             new Product("Leaves", 1, LEAVES.get(), false),

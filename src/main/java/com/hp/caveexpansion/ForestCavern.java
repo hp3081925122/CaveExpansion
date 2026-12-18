@@ -118,9 +118,10 @@ public final class ForestCavern {
     }
 
     private void carve(Coverage coverage, BiomeSource source, Climate.Sampler climate, StructureManager structures) {
+        boolean depths = HollowDepths.usesCaverns(generator);
         for (int i = 0; i < 256; i++) {
             int x = x0 + (i & 15), z = z0 + (i >> 4);
-            double width = coverage.width(x,z);
+            double width = depths ? terrain.cavernWidth(x,z) : coverage.width(x,z);
             if (width == 0) continue;
             int high = Math.min(terrain.roof(x,z,width), chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG,x,z) - SURFACE_CLEARANCE);
             double height = terrain.floorHeight(x,z,width);
@@ -133,8 +134,10 @@ public final class ForestCavern {
             roof[i] = high;
         }
         if (chunk.hasAnyStructureReferences()) protectFoundations(structures);
-        sealWater(coverage.a(),coverage.b(),coverage.c(),coverage.d());
-        matchCavernBiomes(coverage.forest(),climate);
+        if (!depths) {
+            sealWater(coverage.a(),coverage.b(),coverage.c(),coverage.d());
+            matchCavernBiomes(coverage.forest(),climate);
+        }
         byte[] heights = null;
         for (int i = 0; i < 256; i++) {
             if (roof[i] - floor[i] < MIN_HEIGHT) {
@@ -167,6 +170,7 @@ public final class ForestCavern {
                 var tree = terrain.tree(gx, gz);
                 int x = tree.x(), z = tree.z();
                 if (x < x0-16 || x > x0+31 || z < z0-16 || z > z0+31) continue;
+                if (depths && terrain.cavernWidth(x, z) < 0.9) continue;
                 if (source.getNoiseBiome(x >> 2, -3, z >> 2, climate).is(FOREST)) tree(tree);
             }
         }

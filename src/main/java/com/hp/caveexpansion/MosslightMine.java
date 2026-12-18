@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -56,7 +55,7 @@ final class MosslightMine extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.allowsStructures(generator)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         for (int dx = -40; dx <= 40; dx += 16) {
             for (int dz = -40; dz <= 40; dz += 16) {

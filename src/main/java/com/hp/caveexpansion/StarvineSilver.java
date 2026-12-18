@@ -97,11 +97,11 @@ public final class StarvineSilver {
         @Override public float getKnockbackResistance() { return 0.0F; }
     };
 
-    private static final RegistryObject<ArmorItem> HELMET = armor(Type.HELMET);
-    private static final RegistryObject<ArmorItem> CHESTPLATE = armor(Type.CHESTPLATE);
-    private static final RegistryObject<ArmorItem> LEGGINGS = armor(Type.LEGGINGS);
-    private static final RegistryObject<ArmorItem> BOOTS = armor(Type.BOOTS);
-    private static final RegistryObject<SwordItem> SWORD = ITEMS.register("starvine_silver_sword",
+    static final RegistryObject<ArmorItem> HELMET = armor(Type.HELMET);
+    static final RegistryObject<ArmorItem> CHESTPLATE = armor(Type.CHESTPLATE);
+    static final RegistryObject<ArmorItem> LEGGINGS = armor(Type.LEGGINGS);
+    static final RegistryObject<ArmorItem> BOOTS = armor(Type.BOOTS);
+    static final RegistryObject<SwordItem> SWORD = ITEMS.register("starvine_silver_sword",
             () -> new SwordItem(TIER, 3, -2.4F, new Item.Properties()));
     public static final RegistryObject<PickaxeItem> PICKAXE = ITEMS.register("starvine_silver_pickaxe",
             () -> new PickaxeItem(TIER, 1, -2.8F, new Item.Properties()));

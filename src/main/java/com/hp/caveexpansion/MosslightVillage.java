@@ -8,7 +8,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -53,7 +52,7 @@ final class MosslightVillage extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator generator)
-                || !generator.stable(NoiseGeneratorSettings.OVERWORLD)) return Optional.empty();
+                || !HollowDepths.allowsStructures(generator)) return Optional.empty();
         BlockPos center = context.chunkPos().getMiddleBlockPosition(-12);
         // 与洞室雕刻的四角插值共用采样网格，三乘三区块内的房屋都要落在洞室内部。
         for (int x = -40; x <= 40; x += 16) {

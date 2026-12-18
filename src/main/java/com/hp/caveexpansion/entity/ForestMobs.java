@@ -167,6 +167,7 @@ public final class ForestMobs {
     public static final RegistryObject<Item> GLOAM_FEATHER = MOB_ITEMS.register("gloam_feather", () -> new GloamFeatherItem(new Item.Properties()));
     public static final RegistryObject<GloamMantleItem> GLOAM_MANTLE = MOB_ITEMS.register("gloam_mantle", () -> new GloamMantleItem(new Item.Properties()));
     public static final RegistryObject<GloamBootsItem> GLOAM_BOOTS = MOB_ITEMS.register("gloam_boots", () -> new GloamBootsItem(new Item.Properties()));
+    public static final RegistryObject<UnceasingAnkletItem> UNCEASING_ANKLET = MOB_ITEMS.register("unceasing_anklet", () -> new UnceasingAnkletItem(new Item.Properties()));
     public static final RegistryObject<Item> TREANT_HEART = MOB_ITEMS.register("treant_heart",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<AetherweaveKnotItem> AETHERWEAVE_KNOT = MOB_ITEMS.register("aetherweave_knot",
@@ -233,6 +234,7 @@ public final class ForestMobs {
         MOB_ITEMS.register(bus);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, RotwoodBulwarkItem::onBlock);
         MinecraftForge.EVENT_BUS.addListener(AetherAnchorItem::onBreakSpeed);
+        MinecraftForge.EVENT_BUS.addListener(ForestMerchant::hideLegacyMapHints);
         MinecraftForge.EVENT_BUS.addListener(SilkGrappleItem::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(CaveSpearItem::checkInterruptedCharge);
         ParasitismEffect.register(bus);
@@ -349,6 +351,7 @@ public final class ForestMobs {
             event.accept(QUIVER.get());
             event.accept(GLOAM_MANTLE.get());
             event.accept(GLOAM_BOOTS.get());
+            event.accept(UNCEASING_ANKLET.get());
             event.accept(TREANT_HEART.get());
             event.accept(AETHERWEAVE_KNOT.get());
             event.accept(AETHER_ANCHOR.get());

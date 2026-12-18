@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.entity;
 
+import com.hp.caveexpansion.HollowDepths;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -10,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -37,7 +37,7 @@ final class ForestFloorSpawner {
 
     static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
-        if (level.dimension() != Level.OVERWORLD) return;
+        if (!HollowDepths.supportsForest(level)) return;
         if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
         if (!level.getServer().isSpawningAnimals()) return;
         tick(level);

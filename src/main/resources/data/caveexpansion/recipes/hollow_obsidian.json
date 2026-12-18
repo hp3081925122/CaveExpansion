@@ -1,0 +1,22 @@
+{
+  "conditions": [{"type": "caveexpansion:hollow_depths"}],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LOL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:hollow_obsidian",
+    "count": 1
+  }
+}

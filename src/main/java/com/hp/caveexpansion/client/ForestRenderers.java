@@ -1,5 +1,8 @@
 package com.hp.caveexpansion.client;
 
+import com.hp.caveexpansion.HollowDepths;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.StarvineSilver;
@@ -70,6 +73,17 @@ public final class ForestRenderers {
             new ResourceLocation(MOD_ID, "starsilver_drake"), "main");
 
     @SubscribeEvent
+    public static void hollowSky(RegisterDimensionSpecialEffectsEvent event) {
+        // 保留无天空的洞穴光照，按正常视距显示远处的树冠和洞顶。
+        event.register(HollowDepths.LEVEL.location(), new DimensionSpecialEffects.NetherEffects() {
+            @Override
+            public boolean isFoggyAt(int x, int z) {
+                return false;
+            }
+        });
+    }
+
+    @SubscribeEvent
     public static void creativeFilters(FMLClientSetupEvent event) {
         event.enqueueWork(() -> top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
                 ForestMobs.GLOAM_MANTLE.get(), GloamMantleRenderer::new));
@@ -80,7 +94,8 @@ public final class ForestRenderers {
                         ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
-                        ForestMobs.GLOAM_BOOTS.get(), ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
+                        ForestMobs.GLOAM_BOOTS.get(), ForestMobs.UNCEASING_ANKLET.get(),
+                        ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
                         ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get()),
                 new HpsCreativeTabFilters.Filter(Component.translatable("itemGroup.ingredients"),
                         new ItemStack(StarvineSilver.INGOT.get()), Caveexpansion::isMaterial)));

@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.mixin;
 
+import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.ForestBiomeGuard;
 import com.mojang.logging.LogUtils;
@@ -21,6 +22,11 @@ abstract class ForestParameterListMixin {
     @Inject(method = "generateOverworldBiomes", at = @At("HEAD"))
     private static <T> void caveexpansion$beforeBuild(Function<ResourceKey<Biome>, T> lookup,
                                                       CallbackInfoReturnable<Climate.ParameterList<T>> cir) {
+        if (!HollowDepths.overworldEnabled()) {
+            ForestBiomeGuard.pushSkip(true);
+            LogUtils.getLogger().info("[Cave Expansion] Overworld inverted forest disabled by configuration");
+            return;
+        }
         T plains = lookup.apply(Biomes.PLAINS);
         if (!(plains instanceof Holder<?> holder)) {
             ForestBiomeGuard.pushSkip(false);
