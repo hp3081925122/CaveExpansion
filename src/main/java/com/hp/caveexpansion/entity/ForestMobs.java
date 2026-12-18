@@ -164,8 +164,9 @@ public final class ForestMobs {
             () -> new ClimbingGlovesItem(new Item.Properties().rarity(Rarity.RARE), 2));
     public static final RegistryObject<MosskinQuiverItem> QUIVER = MOB_ITEMS.register("mosskin_quiver",
             () -> new MosskinQuiverItem(new Item.Properties()));
-    public static final RegistryObject<Item> GLOAM_FEATHER = MOB_ITEMS.register("gloam_feather", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GLOAM_FEATHER = MOB_ITEMS.register("gloam_feather", () -> new GloamFeatherItem(new Item.Properties()));
     public static final RegistryObject<GloamMantleItem> GLOAM_MANTLE = MOB_ITEMS.register("gloam_mantle", () -> new GloamMantleItem(new Item.Properties()));
+    public static final RegistryObject<GloamBootsItem> GLOAM_BOOTS = MOB_ITEMS.register("gloam_boots", () -> new GloamBootsItem(new Item.Properties()));
     public static final RegistryObject<Item> TREANT_HEART = MOB_ITEMS.register("treant_heart",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<AetherweaveKnotItem> AETHERWEAVE_KNOT = MOB_ITEMS.register("aetherweave_knot",
@@ -347,6 +348,7 @@ public final class ForestMobs {
             event.accept(BROODMOTHER_SILK_GLOVES.get());
             event.accept(QUIVER.get());
             event.accept(GLOAM_MANTLE.get());
+            event.accept(GLOAM_BOOTS.get());
             event.accept(TREANT_HEART.get());
             event.accept(AETHERWEAVE_KNOT.get());
             event.accept(AETHER_ANCHOR.get());

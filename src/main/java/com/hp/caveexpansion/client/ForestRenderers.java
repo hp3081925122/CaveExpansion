@@ -80,7 +80,7 @@ public final class ForestRenderers {
                         ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), ForestMobs.CLIMBING_GLOVES.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
-                        ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
+                        ForestMobs.GLOAM_BOOTS.get(), ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
                         ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get()),
                 new HpsCreativeTabFilters.Filter(Component.translatable("itemGroup.ingredients"),
                         new ItemStack(StarvineSilver.INGOT.get()), Caveexpansion::isMaterial)));
