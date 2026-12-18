@@ -1,7 +1,9 @@
 package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.HarborGuard;
 import com.hp.caveexpansion.entity.TideLife;
+import com.hp.caveexpansion.entity.TideMerchant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Mob;
@@ -55,13 +57,22 @@ final class SeaMarkers {
             case "jelly" -> TideLife.JELLY.get().create(server);
             case "eel" -> TideLife.EEL.get().create(server);
             case "hermit" -> ForestMobs.BONE_HERMIT.get().create(server);
+            case "salter", "smith", "cook", "fisher", "pearler", "cartographer", "peddler" -> TideLife.SALTFARER.get().create(server);
+            case "keeper" -> TideLife.KEEPER.get().create(server);
+            case "diver" -> TideLife.DIVER.get().create(server);
+            case "survivor", "captive" -> TideLife.SURVIVOR.get().create(server);
+            case "guard" -> TideLife.GUARD.get().create(server);
             default -> null;
         };
         if (resident == null) return;
         level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         resident.moveTo(pos, rotation.rotate(Direction.SOUTH).toYRot(), 0);
         resident.setPersistenceRequired();
-        resident.restrictTo(pos.immutable(), 6);
+        if (resident instanceof TideMerchant merchant) {
+            BlockPos door = marker.equals("captive") ? pos.relative(rotation.rotate(Direction.SOUTH), 2).immutable() : null;
+            merchant.station(marker, pos, door);
+        } else if (resident instanceof HarborGuard guard) guard.station(pos);
+        else resident.restrictTo(pos.immutable(), 6);
         EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         if (marker.equals("kit") && resident instanceof com.hp.caveexpansion.entity.Sailfox kit) kit.setAge(-24000);
         level.addFreshEntityWithPassengers(resident);

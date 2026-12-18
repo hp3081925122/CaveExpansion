@@ -30,7 +30,12 @@ public final class TideRenderers {
             new Appearance<>(TideLife.SNAIL, PearlSnailModel::layer, PearlSnailModel::new, 0.84F, 0.35F, 4),
             new Appearance<>(TideLife.EEL, DuneEelModel::layer, DuneEelModel::new, 0.9F, 0.23F, 0),
             new Appearance<>(TideLife.JELLY, DriftJellyModel::layer, DriftJellyModel::new, 1.05F, 0, 13),
-            new Appearance<>(TideLife.WHALE, HymnWhaleModel::layer, HymnWhaleModel::new, 2.55F, 0, 11));
+            new Appearance<>(TideLife.WHALE, HymnWhaleModel::layer, HymnWhaleModel::new, 2.55F, 0, 11),
+            new Appearance<>(TideLife.SALTFARER, SaltfarerModel::layer, SaltfarerModel::new, 0.95F, 0.35F, 0),
+            new Appearance<>(TideLife.SURVIVOR, SaltfarerModel::layer, SaltfarerModel::new, 0.94F, 0.35F, 0),
+            new Appearance<>(TideLife.KEEPER, BeaconKeeperModel::layer, BeaconKeeperModel::new, 0.96F, 0.36F, 6),
+            new Appearance<>(TideLife.DIVER, BoneDiverModel::layer, BoneDiverModel::new, 1, 0.43F, 1),
+            new Appearance<>(TideLife.GUARD, HarborGuardModel::layer, HarborGuardModel::new, 0.94F, 0.52F, 0));
 
     private TideRenderers() {}
 

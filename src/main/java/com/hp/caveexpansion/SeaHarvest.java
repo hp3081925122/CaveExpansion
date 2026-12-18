@@ -8,6 +8,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -16,6 +17,7 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 public final class SeaHarvest {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    public static final DeferredItem<SeaChart> CHART = ITEMS.registerItem("rolled_chart", SeaChart::new);
     public static final DeferredItem<Item> SCUTE = ITEMS.registerSimpleItem("salt_scute");
     public static final DeferredItem<Item> BARB = ITEMS.registerSimpleItem("dune_barb");
     public static final DeferredItem<Item> TEAR = ITEMS.registerSimpleItem("whale_tear", new Item.Properties().rarity(Rarity.RARE));
@@ -46,7 +48,9 @@ public final class SeaHarvest {
 
     static void register(IEventBus bus) {
         ITEMS.register(bus);
+        NeoForge.EVENT_BUS.addListener(SeaChart::tick);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(CHART.get());
             if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) MATERIALS.forEach(i -> event.accept(i.get()));
             if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) FOOD.forEach(i -> event.accept(i.get()));
         });

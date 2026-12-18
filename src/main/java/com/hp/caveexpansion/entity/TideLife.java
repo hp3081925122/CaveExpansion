@@ -47,8 +47,24 @@ public final class TideLife {
             DriftJelly::new, MobCategory.AMBIENT, 0.86F, 1.26F, DriftJelly::attributes, 0x626BC5, 0xFFA7BC);
     public static final DeferredHolder<EntityType<?>, EntityType<HymnWhale>> WHALE = mob("hymn_whale",
             HymnWhale::new, MobCategory.AMBIENT, 3.3F, 2.6F, HymnWhale::attributes, 0x1E355E, 0x85FFDE);
+    public static final DeferredHolder<EntityType<?>, EntityType<TideMerchant>> SALTFARER =
+            merchant("saltfarer", null, 1.43F, 0x85503B, 0xFFCE7D);
+    public static final DeferredHolder<EntityType<?>, EntityType<TideMerchant>> KEEPER =
+            merchant("beacon_keeper", TideMerchant.Job.KEEPER, 1.73F, 0x232940, 0xF7983B);
+    public static final DeferredHolder<EntityType<?>, EntityType<TideMerchant>> DIVER =
+            merchant("bone_diver", TideMerchant.Job.DIVER, 1.85F, 0xB46736, 0x58BDC1);
+    public static final DeferredHolder<EntityType<?>, EntityType<TideMerchant>> SURVIVOR =
+            merchant("castaway", TideMerchant.Job.SURVIVOR, 1.41F, 0xB28975, 0x812D39);
+    public static final DeferredHolder<EntityType<?>, EntityType<HarborGuard>> GUARD = mob("harbor_guard",
+            HarborGuard::new, MobCategory.MISC, 0.92F, 1.97F, HarborGuard::attributes, 0x294453, 0xF4D395);
 
     private TideLife() {}
+
+    private static DeferredHolder<EntityType<?>, EntityType<TideMerchant>> merchant(
+            String name, TideMerchant.Job role, float height, int base, int accents) {
+        return mob(name, (type, level) -> new TideMerchant(type, level, role), MobCategory.MISC, 0.7F, height,
+                TideMerchant::attributes, base, accents);
+    }
 
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name,
             EntityType.EntityFactory<T> factory, MobCategory category, float width, float height,

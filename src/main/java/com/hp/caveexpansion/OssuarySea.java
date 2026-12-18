@@ -96,6 +96,11 @@ public final class OssuarySea {
         return Math.floorMod(level.getDayTime(), PERIOD) < FLOOD;
     }
 
+    public static int secondsToTurn(Level level) {
+        int phase = Math.floorMod(level.getDayTime(), PERIOD);
+        return ((phase < FLOOD ? FLOOD : PERIOD) - phase + 19) / 20;
+    }
+
     public static boolean isSeabed(BlockState state) {
         return state.is(SALT.get()) || state.is(SILT.get()) || state.is(CHALK.get())
                 || state.is(SHALE.get()) || state.is(AMMONITE.get());
