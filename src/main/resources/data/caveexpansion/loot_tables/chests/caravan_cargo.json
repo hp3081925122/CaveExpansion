@@ -52,6 +52,19 @@
           "name": "caveexpansion:silk_grapple"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/mine"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/guard"}
+      ]
     }
   ]
 }

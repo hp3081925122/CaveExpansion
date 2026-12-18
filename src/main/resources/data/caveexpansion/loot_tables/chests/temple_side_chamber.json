@@ -126,6 +126,22 @@
           "name": "caveexpansion:lantern_loach_bucket"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/mine"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:fishing_rod", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 18, "max": 26}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "minecraft:diamond_helmet", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 18, "max": 26}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_helmet", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 18, "max": 26}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_boots", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 18, "max": 26}, "treasure": true}]}
+      ]
     }
   ]
 }

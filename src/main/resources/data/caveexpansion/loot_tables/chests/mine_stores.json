@@ -203,6 +203,19 @@
           "name": "caveexpansion:echo_membrane"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/mine"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.24}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_randomly"}]}
+      ]
     }
   ]
 }

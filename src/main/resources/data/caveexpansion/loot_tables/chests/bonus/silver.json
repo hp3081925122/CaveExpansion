@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_sword", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_axe", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_pickaxe", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_helmet", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_chestplate", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_leggings", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "caveexpansion:starvine_silver_boots", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 22, "max": 30}, "treasure": true}]}
+      ]
+    }
+  ]
+}

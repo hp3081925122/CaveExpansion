@@ -60,6 +60,18 @@
           "name": "caveexpansion:starvine_silver_boots"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/silver"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:experience_bottle", "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 5, "max": 9}}]}
+      ]
     }
   ]
 }

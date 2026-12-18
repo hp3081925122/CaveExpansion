@@ -73,6 +73,27 @@
           "name": "caveexpansion:climbing_gloves"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/trail"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.18}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_randomly"}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:iron_pickaxe", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 8, "max": 16}, "treasure": true}]},
+        {"type": "minecraft:item", "name": "minecraft:iron_boots", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 8, "max": 16}, "treasure": true}]}
+      ]
     }
   ]
 }

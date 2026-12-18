@@ -58,6 +58,13 @@
           "name": "caveexpansion:lantern_loach_bucket"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:fishing_rod", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 14, "max": 25}, "treasure": true}]}
+      ]
     }
   ]
 }

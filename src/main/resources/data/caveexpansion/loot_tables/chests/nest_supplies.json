@@ -120,6 +120,26 @@
           "name": "caveexpansion:echo_detector"
         }
       ]
+    },
+    {
+      "rolls": 2,
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/relic"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:book", "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 20, "max": 28}, "treasure": true}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.7}],
+      "entries": [
+        {"type": "minecraft:loot_table", "name": "caveexpansion:chests/bonus/silver"}
+      ]
     }
   ]
 }
