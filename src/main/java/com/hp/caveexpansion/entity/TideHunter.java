@@ -32,8 +32,17 @@ abstract class TideHunter extends SeaFoe {
                 || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above()) || !level.isAreaLoaded(pos, 24)) return false;
         int below = 1;
         while (below <= 14 && level.isEmptyBlock(pos.below(below))) below++;
-        return below >= (shark ? 5 : 3) && below <= (shark ? 14 : 8)
-                && level.getEntitiesOfClass(TideHunter.class, new AABB(pos).inflate(21, 13, 21)).isEmpty();
+        if (below < (shark ? 5 : 3) || below > (shark ? 14 : 8) || random.nextInt(3) != 0) return false;
+        // 空中每一层都能成为出生点，仅限制相邻个体会让漂进战场的鲨群不断得到补充。
+        var player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 104, false);
+        if (player == null) return false;
+        int count = 0;
+        var exclusion = new AABB(pos).inflate(21, 15, 21);
+        for (var other : level.getEntitiesOfClass(TideHunter.class, player.getBoundingBox().inflate(106, 66, 106))) {
+            if (exclusion.intersects(other.getBoundingBox())) return false;
+            if (other.getType() == type && ++count >= 2) return false;
+        }
+        return true;
     }
 
     @Override boolean patrols() { return false; }

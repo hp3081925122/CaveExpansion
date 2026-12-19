@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:navigator_star"
+    },
+    {
+      "item": "caveexpansion:corsair_seal"
+    },
+    {
+      "item": "caveexpansion:sunken_clapper"
+    },
+    {
+      "item": "caveexpansion:royal_coral"
+    }
+  ],
+  "result": {
+    "id": "caveexpansion:requiem_seal",
+    "count": 2
+  }
+}

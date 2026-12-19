@@ -9,6 +9,11 @@
     "caveexpansion:brine_iron_ore",
     "caveexpansion:brine_steel_block",
     "caveexpansion:raw_brine_iron_block",
-    "caveexpansion:resonant_whalebone"
+    "caveexpansion:resonant_whalebone",
+    "caveexpansion:corsair_helm",
+    "caveexpansion:bell_plinth",
+    "caveexpansion:reef_throne",
+    "caveexpansion:star_altar",
+    "caveexpansion:bone_altar"
   ]
 }

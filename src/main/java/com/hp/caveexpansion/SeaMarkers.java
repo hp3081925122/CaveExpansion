@@ -2,12 +2,15 @@ package com.hp.caveexpansion;
 
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.HarborGuard;
+import com.hp.caveexpansion.entity.SeaChampion;
 import com.hp.caveexpansion.entity.TideLife;
 import com.hp.caveexpansion.entity.TideMerchant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +37,8 @@ final class SeaMarkers {
             case "font" -> SeaRelics.FONT.get().defaultBlockState();
             case "pan" -> SeaRelics.PAN.get().defaultBlockState().setValue(SeaRelics.STAGE, 2);
             case "vault" -> SeaRelics.VAULT.get().defaultBlockState();
+            case "star_altar" -> SeaRelics.STAR.get().defaultBlockState();
+            case "bone_altar" -> SeaRelics.BONE.get().defaultBlockState();
             case "chime_east" -> chime(rotation.rotate(Direction.EAST));
             case "chime_west" -> chime(rotation.rotate(Direction.WEST));
             case "chime_south" -> chime(rotation.rotate(Direction.SOUTH));
@@ -50,6 +55,16 @@ final class SeaMarkers {
             return;
         }
         var server = level.getLevel();
+        TideAltar rematch = switch (marker) {
+            case "corsair" -> SeaRelics.HELM.get();
+            case "bell_warden" -> SeaRelics.BELL.get();
+            case "reef_crown" -> SeaRelics.THRONE.get();
+            default -> null;
+        };
+        if (rematch != null) {
+            level.setBlock(pos.below(), rematch.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (level.getDifficulty() == Difficulty.PEACEFUL || !rematch.challenge.enabled()) return;
+        }
         Mob resident = switch (marker) {
             case "fox", "kit" -> TideLife.FOX.get().create(server);
             case "snail" -> TideLife.SNAIL.get().create(server);
@@ -67,10 +82,9 @@ final class SeaMarkers {
             case "crust" -> TideLife.MIMIC.get().create(server);
             case "borer" -> TideLife.BORER.get().create(server);
             case "urchin" -> TideLife.URCHIN.get().create(server);
-            default -> null;
+            default -> rematch == null ? null : TideLife.champion(rematch.challenge).create(server);
         };
-        if (resident == null || resident instanceof net.minecraft.world.entity.monster.Enemy
-                && level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
+        if (resident == null || resident instanceof Enemy && level.getDifficulty() == Difficulty.PEACEFUL) return;
         level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         resident.moveTo(pos, rotation.rotate(Direction.SOUTH).toYRot(), 0);
         resident.setPersistenceRequired();
@@ -78,6 +92,7 @@ final class SeaMarkers {
             BlockPos door = marker.equals("captive") ? pos.relative(rotation.rotate(Direction.SOUTH), 2).immutable() : null;
             merchant.station(marker, pos, door);
         } else if (resident instanceof HarborGuard guard) guard.station(pos);
+        else if (resident instanceof SeaChampion champion) champion.bind(pos.below());
         else resident.restrictTo(pos.immutable(), 6);
         EventHooks.finalizeMobSpawn(resident, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
         if (marker.equals("kit") && resident instanceof com.hp.caveexpansion.entity.Sailfox kit) kit.setAge(-24000);

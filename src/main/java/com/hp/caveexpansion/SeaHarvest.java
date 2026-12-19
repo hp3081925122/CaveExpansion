@@ -27,6 +27,12 @@ public final class SeaHarvest {
     public static final DeferredItem<Item> JAW = ITEMS.registerSimpleItem("borer_jaw");
     public static final DeferredItem<Item> TOOTH = ITEMS.registerSimpleItem("riptide_tooth");
     public static final DeferredItem<Item> LURE = ITEMS.registerSimpleItem("lure_bulb");
+    public static final DeferredItem<Item> SEAL = rare("corsair_seal");
+    public static final DeferredItem<Item> CLAPPER = rare("sunken_clapper");
+    public static final DeferredItem<Item> CORAL = rare("royal_coral");
+    public static final DeferredItem<Item> STAR = rare("navigator_star");
+    public static final DeferredItem<Item> KEY = rare("requiem_seal");
+    public static final DeferredItem<Item> SOUL = rare("leviathan_soul");
     public static final DeferredItem<Item> TEAR = ITEMS.registerSimpleItem("whale_tear", new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<Item> FILLET = ITEMS.registerSimpleItem("dune_eel_fillet",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).build()));
@@ -48,10 +54,15 @@ public final class SeaHarvest {
             lines.add(Component.translatable("item.caveexpansion.jelly_dew.use").withStyle(ChatFormatting.AQUA));
         }
     });
-    private static final List<DeferredItem<Item>> MATERIALS = List.of(SCUTE, BARB, TEAR, LINK, PENNANT, HEART, SPINE, JAW, TOOTH, LURE);
+    private static final List<DeferredItem<Item>> MATERIALS = List.of(SCUTE, BARB, TEAR, LINK, PENNANT, HEART,
+            SPINE, JAW, TOOTH, LURE, SEAL, CLAPPER, CORAL, STAR, KEY, SOUL);
     private static final List<DeferredItem<Item>> FOOD = List.of(FILLET, GRILLED, SKEWER, DEW);
 
     private SeaHarvest() {}
+
+    private static DeferredItem<Item> rare(String name) {
+        return ITEMS.registerSimpleItem(name, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    }
 
     static void register(IEventBus bus) {
         ITEMS.register(bus);

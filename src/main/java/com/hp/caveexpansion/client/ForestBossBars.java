@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.TideLife;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -19,15 +20,19 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public final class ForestBossBars {
-    // 两种图集共用槽位、长短铭牌和残影位置，地龙在图集下方另有狂暴外框。
+    // 三套图集共用槽位、长短铭牌和残影位置，地龙在图集下方另有狂暴外框。
     private static final ResourceLocation BROOD = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/broodmother_bar.png");
     private static final ResourceLocation DRAKE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/starsilver_drake_bar.png");
+    private static final ResourceLocation SEA = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/ossuary_bar.png");
     private record Style(ResourceLocation atlas, int height, int frameY, int fillY, int textColor) {}
     private static final Style AMETHYST = new Style(BROOD, 102, 13, 45, 0xFFE6AF);
     private static final Style AMBER = new Style(BROOD, 102, 13, 56, 0xFFE6AF);
     private static final Style CRIMSON = new Style(BROOD, 102, 13, 67, 0xFFE6AF);
     private static final Style STARLIGHT = new Style(DRAKE, 134, 13, 45, 0xD2F8FF);
     private static final Style ENRAGED = new Style(DRAKE, 134, 102, 56, 0xFFE6AF);
+    private static final Style SWELL = new Style(SEA, 102, 13, 45, 0xE6FFEF);
+    private static final Style SURGE = new Style(SEA, 102, 13, 56, 0xF5D7FF);
+    private static final Style STORM = new Style(SEA, 102, 13, 67, 0xFFE5B7);
     // 图集坐标。两端各取 63 像素，保留完整的龙角和蛛腿。
     private static final int WIDTH = 273, HEADER = 13, SIDE = 63, BODY = 31, CRYSTAL = 49;
     private static final int GAUGE_X = 36, GAUGE_WIDTH = 201, GAUGE_HEIGHT = 8;
@@ -61,6 +66,12 @@ public final class ForestBossBars {
                 case RED -> CRIMSON;
                 case YELLOW -> AMBER;
                 default -> AMETHYST;
+            };
+        } else if (info.type == TideLife.NAVIGATOR.get() || info.type == TideLife.LEVIATHAN.get()) {
+            style = switch (boss.getColor()) {
+                case RED -> STORM;
+                case YELLOW -> SURGE;
+                default -> SWELL;
             };
         } else return;
 

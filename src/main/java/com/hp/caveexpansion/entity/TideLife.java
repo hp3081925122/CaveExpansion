@@ -71,8 +71,34 @@ public final class TideLife {
             RiptideShark::new, MobCategory.MONSTER, 1.52F, 1.08F, RiptideShark::attributes, 0x1D324F, 0x78F1D3);
     public static final DeferredHolder<EntityType<?>, EntityType<LureAngler>> ANGLER = mob("lure_angler",
             LureAngler::new, MobCategory.MONSTER, 1.04F, 1.22F, LureAngler::attributes, 0x544078, 0xFFDD74);
+    public static final DeferredHolder<EntityType<?>, EntityType<SeaChampion>> CAPTAIN = champion(
+            TideEncounter.CAPTAIN, 0.96F, 2.29F, 0x842F34, 0xFFBB4B);
+    public static final DeferredHolder<EntityType<?>, EntityType<SeaChampion>> WARDEN = champion(
+            TideEncounter.WARDEN, 1.72F, 2.76F, 0x9B542A, 0x83D7B3);
+    public static final DeferredHolder<EntityType<?>, EntityType<SeaChampion>> CROWN = champion(
+            TideEncounter.CROWN, 2.9F, 2.25F, 0xA13452, 0xFFC77C);
+    public static final DeferredHolder<EntityType<?>, EntityType<SeaChampion>> NAVIGATOR = champion(
+            TideEncounter.NAVIGATOR, 2.32F, 3.25F, 0x26516F, 0x74FDE2);
+    public static final DeferredHolder<EntityType<?>, EntityType<SeaChampion>> LEVIATHAN = champion(
+            TideEncounter.LEVIATHAN, 3.9F, 3.68F, 0xD5C59A, 0x6253A7);
 
     private TideLife() {}
+
+    private static DeferredHolder<EntityType<?>, EntityType<SeaChampion>> champion(
+            TideEncounter kind, float width, float height, int base, int accents) {
+        return mob(kind.id, (type, level) -> new SeaChampion(type, level, kind), MobCategory.MONSTER,
+                width, height, () -> SeaChampion.attributes(kind), base, accents);
+    }
+
+    public static EntityType<SeaChampion> champion(TideEncounter kind) {
+        return switch (kind) {
+            case CAPTAIN -> CAPTAIN.get();
+            case WARDEN -> WARDEN.get();
+            case CROWN -> CROWN.get();
+            case NAVIGATOR -> NAVIGATOR.get();
+            case LEVIATHAN -> LEVIATHAN.get();
+        };
+    }
 
     private static DeferredHolder<EntityType<?>, EntityType<TideMerchant>> merchant(
             String name, TideMerchant.Job role, float height, int base, int accents) {

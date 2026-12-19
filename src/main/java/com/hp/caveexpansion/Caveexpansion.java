@@ -7,6 +7,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraft.world.level.block.FireBlock;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.TideLife;
+import com.hp.caveexpansion.entity.TideEncounter;
 import com.hp.caveexpansion.entity.RotwoodConfig;
 import com.hp.caveexpansion.entity.WarriorConfig;
 import com.hp.caveexpansion.entity.TreantConfig;
@@ -183,6 +184,7 @@ public final class Caveexpansion {
         container.registerConfig(ModConfig.Type.SERVER, TreantConfig.SPEC, "caveexpansion-treant.toml");
         container.registerConfig(ModConfig.Type.SERVER, VenomWeaverConfig.SPEC, "caveexpansion-venom-weaver.toml");
         container.registerConfig(ModConfig.Type.SERVER, BroodConfig.SPEC, "caveexpansion-broodmother.toml");
+        container.registerConfig(ModConfig.Type.SERVER, TideEncounter.SPEC, "caveexpansion-ossuary-combat.toml");
         container.registerConfig(ModConfig.Type.SERVER, MothPotions.SPEC, "caveexpansion-giant-star-moth.toml");
         container.registerConfig(ModConfig.Type.SERVER, StarsilverDrakeConfig.SPEC, "caveexpansion-starsilver-drake.toml");
         container.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");

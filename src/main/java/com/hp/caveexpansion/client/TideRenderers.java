@@ -42,7 +42,12 @@ public final class TideRenderers {
             new Appearance<>(TideLife.URCHIN, ShatterUrchinModel::layer, ShatterUrchinModel::new, 1, 0.41F, 6),
             new Appearance<>(TideLife.BORER, BoneBorerModel::layer, BoneBorerModel::new, 1, 0.42F, 0),
             new Appearance<>(TideLife.SHARK, RiptideSharkModel::layer, RiptideSharkModel::new, 1.43F, 0, 6),
-            new Appearance<>(TideLife.ANGLER, LureAnglerModel::layer, LureAnglerModel::new, 1.02F, 0, 9));
+            new Appearance<>(TideLife.ANGLER, LureAnglerModel::layer, LureAnglerModel::new, 1.02F, 0, 9),
+            new Appearance<>(TideLife.CAPTAIN, CorsairCaptainModel::layer, CorsairCaptainModel::new, 1.08F, 0.56F, 4),
+            new Appearance<>(TideLife.WARDEN, BellWardenModel::layer, BellWardenModel::new, 1.25F, 0.88F, 5),
+            new Appearance<>(TideLife.CROWN, ReefCrownModel::layer, ReefCrownModel::new, 1.37F, 1.28F, 5),
+            new Appearance<>(TideLife.NAVIGATOR, LostNavigatorModel::layer, LostNavigatorModel::new, 1.27F, 0.85F, 11),
+            new Appearance<>(TideLife.LEVIATHAN, DirgeLeviathanModel::layer, DirgeLeviathanModel::new, 1.78F, 1.62F, 9));
 
     private TideRenderers() {}
 

@@ -47,6 +47,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.Caveexpansion.OSSUARY_SEA;
+import static com.hp.caveexpansion.entity.TideEncounter.*;
 
 public final class SeaRelics {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
@@ -66,6 +67,16 @@ public final class SeaRelics {
     static final DeferredBlock<Vault> VAULT = BLOCKS.registerBlock("tide_lock", Vault::new,
             Properties.ofFullCopy(Blocks.DEEPSLATE_TILES).strength(20, 1200).pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> 4 + state.getValue(STAGE) * 4));
+    static final DeferredBlock<TideAltar> HELM = altar("corsair_helm", CAPTAIN);
+    static final DeferredBlock<TideAltar> BELL = altar("bell_plinth", WARDEN);
+    static final DeferredBlock<TideAltar> THRONE = altar("reef_throne", CROWN);
+    static final DeferredBlock<TideAltar> STAR = altar("star_altar", NAVIGATOR);
+    static final DeferredBlock<TideAltar> BONE = altar("bone_altar", LEVIATHAN);
+
+    private static DeferredBlock<TideAltar> altar(String id, com.hp.caveexpansion.entity.TideEncounter kind) {
+        return BLOCKS.registerBlock(id, p -> new TideAltar(p, kind), Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+                .strength(7, 1200).lightLevel(state -> kind.boss() ? 12 : 8).pushReaction(PushReaction.BLOCK));
+    }
 
     private SeaRelics() {}
 

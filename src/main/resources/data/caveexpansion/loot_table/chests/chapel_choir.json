@@ -149,7 +149,8 @@
                   "resolved": true,
                   "pages": [
                     "{\"translate\":\"book.caveexpansion.whalebone_hymn.1\"}",
-                    "{\"translate\":\"book.caveexpansion.whalebone_hymn.2\"}"
+                    "{\"translate\":\"book.caveexpansion.whalebone_hymn.2\"}",
+                    "{\"translate\":\"book.caveexpansion.whalebone_hymn.3\"}"
                   ]
                 }
               }
