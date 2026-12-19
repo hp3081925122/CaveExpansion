@@ -20,9 +20,9 @@
       "offset": 2.0
     },
     "music": {
-      "sound": "minecraft:music.under_water",
-      "min_delay": 6000,
-      "max_delay": 16000,
+      "sound": "caveexpansion:music.ossuary_sea",
+      "min_delay": 5600,
+      "max_delay": 12800,
       "replace_current_music": false
     }
   },

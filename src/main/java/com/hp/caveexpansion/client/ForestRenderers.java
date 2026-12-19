@@ -17,6 +17,8 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -100,7 +102,7 @@ public final class ForestRenderers {
                         ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.STAR_MOTH_COCOON.get(),
                         ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), OssuarySea.HORN.get(), ForestMobs.CLIMBING_GLOVES.get(),
-                        SeaArsenal.CHARM.get(), SeaArsenal.LAMP.get(), SeaArsenal.SEXTANT.get(), SeaHarvest.CHART.get(),
+                        SeaArsenal.CHARM.get(), SeaArsenal.LAMP.get(), SeaArsenal.SEXTANT.get(), SeaHarvest.CHART.get(), SeaHarvest.ROD.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
                         ForestMobs.GLOAM_BOOTS.get(), ForestMobs.UNCEASING_ANKLET.get(),
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
@@ -112,6 +114,11 @@ public final class ForestRenderers {
     @SubscribeEvent
     public static void itemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            ItemProperties.register(SeaHarvest.ROD.get(), ResourceLocation.withDefaultNamespace("cast"), (stack, level, user, seed) -> {
+                if (!(user instanceof Player player) || player.fishing == null) return 0;
+                boolean main = player.getMainHandItem().getItem() instanceof FishingRodItem;
+                return (main ? player.getMainHandItem() : player.getOffhandItem()) == stack ? 1 : 0;
+            });
             for (var bow : java.util.List.of(ForestMobs.PARASITIC_BOW.get(), AetherAmber.BOW.get())) {
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, user, seed) ->
                         user != null && user.isUsingItem() && user.getUseItem() == stack ? 1 : 0);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_music_disc",
+  "textures": {
+    "layer0": "caveexpansion:item/music_disc_after_the_ebb"
+  }
+}

@@ -53,11 +53,13 @@ public final class TideRenderers {
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(SkyHookRenderer.LAYER, SkyHookRenderer::layer);
         for (var view : APPEARANCES) event.registerLayerDefinition(view.layer(), view.definition());
     }
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(TideLife.HOOK.get(), SkyHookRenderer::new);
         event.registerEntityRenderer(TideLife.CAST.get(), TidalCastRenderer::new);
         APPEARANCES.forEach(view -> view.register(event));
     }

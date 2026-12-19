@@ -95,6 +95,7 @@ final class HarborTrades {
             }
             case COOK -> {
                 buy(SeaHarvest.FILLET.get(), 3, 2, 6);
+                buy(SeaHarvest.BREAM.get(), 2, 3, 6);
                 buy(Saltworks.FISH.get(), 4, 2, 8);
                 buy(Items.HONEY_BOTTLE, 2, 1, 4);
                 sell(1, Saltworks.RATION.get(), 4, 12);
@@ -105,6 +106,8 @@ final class HarborTrades {
             }
             case FISHER -> {
                 buy(Items.COD, 7, 2, 8);
+                buy(SeaHarvest.HERRING.get(), 4, 3, 6);
+                buy(SeaHarvest.SAILFISH.get(), 1, 7, 3);
                 buy(Items.SALMON, 6, 2, 8);
                 buy(SeaHarvest.BARB.get(), 3, 2, 4);
                 buy(SeaHarvest.TOOTH.get(), 2, 5, 5);
@@ -113,6 +116,7 @@ final class HarborTrades {
                 sell(3, Items.LEAD, 2, 3);
                 sell(5, Items.NAUTILUS_SHELL, 1, 3);
                 commission(6, Saltworks.CLOTH.get(), 2, gear(Items.FISHING_ROD, Enchantments.LUCK_OF_THE_SEA, 2), 1);
+                commission(10, SeaHarvest.BARB.get(), 1, gear(SeaHarvest.ROD.get(), Enchantments.LUCK_OF_THE_SEA, 2), 1);
                 route("jelly_nursery", 4);
             }
             case PEARLER -> {

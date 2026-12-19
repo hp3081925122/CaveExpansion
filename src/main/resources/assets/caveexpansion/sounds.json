@@ -165,5 +165,22 @@
     "sounds": [
       "caveexpansion:entity/hymn_whale/call"
     ]
+  },
+  "music.ossuary_sea": {
+    "sounds": [
+      {
+        "name": "caveexpansion:music/after_the_ebb",
+        "stream": true,
+        "volume": 0.4
+      }
+    ]
+  },
+  "music_disc.after_the_ebb": {
+    "sounds": [
+      {
+        "name": "caveexpansion:records/after_the_ebb",
+        "stream": true
+      }
+    ]
   }
 }

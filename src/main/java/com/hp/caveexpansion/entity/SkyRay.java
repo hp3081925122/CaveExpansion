@@ -1,10 +1,19 @@
 package com.hp.caveexpansion.entity;
 
 import com.hp.caveexpansion.OssuarySea;
+import com.hp.caveexpansion.SeaHarvest;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
 import static com.hp.caveexpansion.Caveexpansion.OSSUARY_SEA;
 
 public final class SkyRay extends AmbientCreature {
+    private static final EntityDataAccessor<Optional<UUID>> RIDER =
+            SynchedEntityData.defineId(SkyRay.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final double SEAT = 0.52;
     private Vec3 drift = Vec3.ZERO;
     private int turnTicks;
@@ -36,6 +47,24 @@ public final class SkyRay extends AmbientCreature {
 
     public SkyRay(EntityType<? extends SkyRay> type, Level level) {
         super(type, level);
+    }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
+        super.defineSynchedData(data);
+        data.define(RIDER, Optional.empty());
+    }
+
+    public boolean bonded() { return entityData.get(RIDER).isPresent(); }
+
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        entityData.get(RIDER).ifPresent(owner -> tag.putUUID("TideRider", owner));
+    }
+
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(RIDER, tag.hasUUID("TideRider") ? Optional.of(tag.getUUID("TideRider")) : Optional.empty());
+        if (bonded()) setPersistenceRequired();
     }
 
     static AttributeSupplier.Builder createAttributes() {
@@ -58,9 +87,10 @@ public final class SkyRay extends AmbientCreature {
     public void tick() {
         super.tick();
         if (level().isClientSide || !isAlive() || tickCount % 10 != 0) return;
-        if (OssuarySea.highTide(level()) && level().getBiome(blockPosition()).is(OSSUARY_SEA)) return;
+        if ((bonded() || OssuarySea.highTide(level())) && level().getBiome(blockPosition()).is(OSSUARY_SEA)) return;
         if (getControllingPassenger() instanceof Player rider) {
-            rider.displayClientMessage(Component.translatable("message.caveexpansion.sky_ray.ebb"), true);
+            rider.displayClientMessage(Component.translatable(OssuarySea.highTide(level()) || bonded()
+                    ? "message.caveexpansion.sky_ray.shore" : "message.caveexpansion.sky_ray.ebb"), true);
             ejectPassengers();
         }
         // 刷怪蛋和指令放置的个体保留，只有随潮水洄游的野生个体会消失。
@@ -69,14 +99,37 @@ public final class SkyRay extends AmbientCreature {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!player.getItemInHand(hand).isEmpty() || isVehicle() || player.isShiftKeyDown()
-                || !OssuarySea.highTide(level()) || !level().getBiome(blockPosition()).is(OSSUARY_SEA)) {
-            return super.mobInteract(player, hand);
+        if (isVehicle() || player.isSpectator() || player.isShiftKeyDown()) return super.mobInteract(player, hand);
+        var stack = player.getItemInHand(hand);
+        if (bonded() && !entityData.get(RIDER).get().equals(player.getUUID())) return super.mobInteract(player, hand);
+        if (bonded() && (stack.is(SeaHarvest.HERRING.get()) || stack.is(SeaHarvest.BREAM.get()))) {
+            if (!level().isClientSide && getHealth() < getMaxHealth()) {
+                stack.consume(1, player);
+                heal(6);
+                playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.66F, 1.18F);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if ((!bonded() && !OssuarySea.highTide(level())) || !level().getBiome(blockPosition()).is(OSSUARY_SEA))
+            return super.mobInteract(player, hand);
+        if (!bonded() && stack.is(SeaHarvest.SAILFISH.get())) {
+            if (level() instanceof ServerLevel server) {
+                stack.consume(1, player);
+                entityData.set(RIDER, Optional.of(player.getUUID()));
+                setPersistenceRequired();
+                setDeltaMovement(Vec3.ZERO);
+                server.sendParticles(ParticleTypes.HEART, getX(), getEyeY(), getZ(), 6, 0.51, 0.19, 0.51, 0.03);
+                playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.9F, 1.35F);
+                player.displayClientMessage(Component.translatable("message.caveexpansion.sky_ray.bond"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!stack.isEmpty()) return super.mobInteract(player, hand);
         if (!level().isClientSide && level().noCollision(player, player.getBoundingBox()
                 .move(getX() - player.getX(), getY() + SEAT - player.getY(), getZ() - player.getZ()))
                 && player.startRiding(this)) {
-            player.displayClientMessage(Component.translatable("message.caveexpansion.sky_ray.ride"), true);
+            player.displayClientMessage(Component.translatable(bonded()
+                    ? "message.caveexpansion.sky_ray.partner" : "message.caveexpansion.sky_ray.ride"), true);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -84,6 +137,7 @@ public final class SkyRay extends AmbientCreature {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        if (bonded()) setDeltaMovement(Vec3.ZERO);
         if (passenger instanceof ServerPlayer player) {
             player.resetFallDistance();
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, true, false, false));
@@ -133,14 +187,16 @@ public final class SkyRay extends AmbientCreature {
 
     private Vec3 course() {
         if (tickCount % 20 == 0) {
-            lure = level().getNearestPlayer(getX(), getY(), getZ(), 32, e -> e instanceof Player p
-                    && !p.isSpectator() && p.isHolding(OssuarySea.PEARL.get()));
+            lure = bonded() ? level().getPlayerByUUID(entityData.get(RIDER).get())
+                    : level().getNearestPlayer(getX(), getY(), getZ(), 32, e -> e instanceof Player p
+                    && !p.isSpectator() && enticing(p));
         }
-        if (lure != null && lure.isAlive() && distanceToSqr(lure) < 1089 && lure.isHolding(OssuarySea.PEARL.get())
-                && hasLineOfSight(lure)) {
+        if (lure != null && lure.isAlive() && !lure.isSpectator() && lure.level() == level()
+                && distanceToSqr(lure) < 1089 && enticing(lure) && hasLineOfSight(lure)) {
             Vec3 delta = lure.position().add(0, 0.9, 0).subtract(position());
             return delta.lengthSqr() < 5 ? Vec3.ZERO : delta.normalize().scale(0.34);
         }
+        if (bonded()) return Vec3.ZERO;
         if (--turnTicks <= 0 || horizontalCollision || verticalCollision) {
             turnTicks = 45 + random.nextInt(70);
             float yaw = random.nextFloat() * Mth.TWO_PI;
@@ -151,5 +207,11 @@ public final class SkyRay extends AmbientCreature {
             }
         }
         return drift.add(0, Mth.sin((tickCount + getId()) * 0.085F) * 0.045, 0);
+    }
+
+    private boolean enticing(Player player) {
+        if (!bonded()) return player.isHolding(OssuarySea.PEARL.get()) || player.isHolding(SeaHarvest.SAILFISH.get());
+        return entityData.get(RIDER).get().equals(player.getUUID()) && player.isHolding(OssuarySea.HORN.get())
+                && level().getBiome(player.blockPosition()).is(OSSUARY_SEA);
     }
 }

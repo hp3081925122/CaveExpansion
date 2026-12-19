@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "caveexpansion:cloud_herring"
+  },
+  "result": {
+    "id": "caveexpansion:roasted_herring"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "parent": "caveexpansion:ossuary_sea/float",
+  "display": {
+    "icon": {
+      "id": "caveexpansion:sunset_bream",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.catch.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.catch.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "cloud_herring": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "rod": {
+          "items": "caveexpansion:skyline_rod"
+        },
+        "item": {
+          "items": "caveexpansion:cloud_herring"
+        }
+      }
+    },
+    "sunset_bream": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "rod": {
+          "items": "caveexpansion:skyline_rod"
+        },
+        "item": {
+          "items": "caveexpansion:sunset_bream"
+        }
+      }
+    },
+    "star_sailfish": {
+      "trigger": "minecraft:fishing_rod_hooked",
+      "conditions": {
+        "rod": {
+          "items": "caveexpansion:skyline_rod"
+        },
+        "item": {
+          "items": "caveexpansion:star_sailfish"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cloud_herring"
+    ],
+    [
+      "sunset_bream"
+    ],
+    [
+      "star_sailfish"
+    ]
+  ],
+  "rewards": {
+    "experience": 70
+  }
+}

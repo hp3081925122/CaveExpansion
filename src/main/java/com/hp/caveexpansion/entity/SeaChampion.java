@@ -43,8 +43,9 @@ public final class SeaChampion extends SeaFoe {
     private final Set<UUID> struck = new HashSet<>();
     private final ArrayList<Zone> zones = new ArrayList<>(8);
     private BlockPos home;
+    private Vec3 sidestep = Vec3.ZERO;
     private boolean configured, bound, duplicate;
-    private int rotation, nextMelee, idleTicks;
+    private int rotation, nextMelee, idleTicks, slideUntil;
 
     SeaChampion(EntityType<? extends SeaChampion> type, Level level, TideEncounter encounter) {
         super(type, level);
@@ -258,7 +259,9 @@ public final class SeaChampion extends SeaFoe {
         }
         double distance = distanceToSqr(target);
         boolean clear = getSensing().hasLineOfSight(target);
-        if (clear && tickCount >= readyAt) {
+        if (kind == TideEncounter.LEVIATHAN && tickCount < slideUntil && distance < 16) {
+            orbit(target);
+        } else if (clear && tickCount >= readyAt) {
             int available = Math.min(kind.moves.length - 1, phase() + 1);
             TideMove skill = kind.moves[1 + rotation % available];
             rotation = (rotation + 1) % available;
@@ -277,6 +280,17 @@ public final class SeaChampion extends SeaFoe {
         boolean whale = kind == TideEncounter.LEVIATHAN;
         Vec3 offset = radial.normalize().yRot((rotation & 1) == 0 ? 0.41F : -0.41F).scale(whale ? 6.45 : 3.45);
         Vec3 destination = target.position().add(offset).add(0, whale ? 0.12 : 0.58, 0);
+        // 冲到圣堂边缘时，沿墙滑出柱间的窄位。选定一侧后坚持几刻，避免贴墙反复换向。
+        if (whale && radial.horizontalDistanceSqr() < 20 && (horizontalCollision || tickCount < slideUntil)) {
+            if (tickCount >= slideUntil) {
+                Vec3 across = radial.normalize().yRot(Mth.PI / 2);
+                if (across.dot(Vec3.atBottomCenterOf(home).subtract(position())) < 0) across = across.scale(-1);
+                if (!level().noCollision(this, getBoundingBox().move(across.scale(0.6)))) across = across.scale(-1);
+                sidestep = across.scale(4.4);
+                slideUntil = tickCount + 10;
+            }
+            destination = position().add(sidestep);
+        }
         if (!home.closerToCenterThan(destination, kind.arena - 1)) destination = Vec3.atBottomCenterOf(home.above());
         hover(destination, whale && radial.horizontalDistanceSqr() < 20 ? 1.55 : 1);
         float heading = (float)Mth.atan2(radial.x, -radial.z) * Mth.RAD_TO_DEG;

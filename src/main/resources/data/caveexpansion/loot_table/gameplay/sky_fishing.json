@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:fishing",
+  "random_sequence": "caveexpansion:gameplay/sky_fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "caveexpansion:gameplay/sky_fishing/shoal",
+          "weight": 83,
+          "quality": -1
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "caveexpansion:gameplay/sky_fishing/salvage",
+          "weight": 12,
+          "quality": -2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "caveexpansion:gameplay/sky_fishing/treasure",
+          "weight": 5,
+          "quality": 3
+        }
+      ]
+    }
+  ]
+}
