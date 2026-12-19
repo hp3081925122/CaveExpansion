@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "GTG",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "item": "caveexpansion:tide_pearl"
+    },
+    "S": {
+      "item": "caveexpansion:abyssal_shale"
+    },
+    "G": {
+      "item": "minecraft:copper_ingot"
+    },
+    "T": {
+      "item": "caveexpansion:tideglass"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:brine_vent",
+    "count": 1
+  }
+}

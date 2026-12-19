@@ -3,5 +3,45 @@
   "kind": "traveling_caravan",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.45,
+    "loot_table": "caveexpansion:chests/hidden/traveling_caravan",
+    "spots": {
+      "caveexpansion:forest_ruin/traveling_caravan": [
+        {
+          "pos": [
+            2,
+            1,
+            4
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            12,
+            1,
+            4
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            7,
+            0,
+            8
+          ],
+          "block": "minecraft:packed_mud"
+        },
+        {
+          "pos": [
+            12,
+            5,
+            7
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ]
+    }
+  }
 }

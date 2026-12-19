@@ -3,5 +3,53 @@
   "kind": "sunken_temple",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.75,
+    "loot_table": "caveexpansion:chests/hidden/sunken_temple",
+    "spots": {
+      "caveexpansion:forest_ruin/sunken_temple": [
+        {
+          "pos": [
+            6,
+            0,
+            7
+          ],
+          "block": "minecraft:stone_bricks"
+        },
+        {
+          "pos": [
+            24,
+            0,
+            22
+          ],
+          "block": "minecraft:stone_bricks"
+        },
+        {
+          "pos": [
+            10,
+            2,
+            8
+          ],
+          "block": "minecraft:dark_prismarine"
+        },
+        {
+          "pos": [
+            8,
+            5,
+            20
+          ],
+          "block": "minecraft:dark_prismarine"
+        },
+        {
+          "pos": [
+            19,
+            8,
+            8
+          ],
+          "block": "minecraft:dark_prismarine"
+        }
+      ]
+    }
+  }
 }

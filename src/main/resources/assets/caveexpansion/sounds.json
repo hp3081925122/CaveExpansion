@@ -153,5 +153,26 @@
     "sounds": [
       "caveexpansion:entity/forest_merchant/celebrate"
     ]
+  },
+  "entity.hymn_whale.song": {
+    "subtitle": "subtitles.caveexpansion.entity.hymn_whale.song",
+    "sounds": [
+      "caveexpansion:entity/hymn_whale/song"
+    ]
+  },
+  "entity.hymn_whale.call": {
+    "subtitle": "subtitles.caveexpansion.entity.hymn_whale.call",
+    "sounds": [
+      "caveexpansion:entity/hymn_whale/call"
+    ]
+  },
+  "music.ossuary_sea": {
+    "sounds": [
+      {
+        "name": "caveexpansion:music/after_the_ebb",
+        "stream": true,
+        "volume": 0.4
+      }
+    ]
   }
 }

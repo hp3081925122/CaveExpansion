@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:tide_pearl"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:tide_pearl"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.tide_pearl.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.tide_pearl.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/root"
+}

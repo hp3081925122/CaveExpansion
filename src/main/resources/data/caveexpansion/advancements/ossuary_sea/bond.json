@@ -1,0 +1,45 @@
+{
+  "parent": "caveexpansion:ossuary_sea/float",
+  "display": {
+    "icon": {
+      "item": "caveexpansion:star_sailfish"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.bond.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.bond.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "companion": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": [
+            "caveexpansion:star_sailfish"
+          ]
+        },
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:sky_ray"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "companion"
+    ]
+  ],
+  "rewards": {
+    "experience": 45
+  }
+}

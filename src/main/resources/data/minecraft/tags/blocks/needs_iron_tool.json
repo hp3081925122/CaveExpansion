@@ -5,6 +5,15 @@
     "caveexpansion:life_essence_ore",
     "caveexpansion:raw_starvine_silver_block",
     "caveexpansion:starvine_silver_block",
-    "caveexpansion:aether_amber_core"
+    "caveexpansion:aether_amber_core",
+    "caveexpansion:brine_iron_ore",
+    "caveexpansion:brine_steel_block",
+    "caveexpansion:raw_brine_iron_block",
+    "caveexpansion:resonant_whalebone",
+    "caveexpansion:corsair_helm",
+    "caveexpansion:bell_plinth",
+    "caveexpansion:reef_throne",
+    "caveexpansion:star_altar",
+    "caveexpansion:bone_altar"
   ]
 }

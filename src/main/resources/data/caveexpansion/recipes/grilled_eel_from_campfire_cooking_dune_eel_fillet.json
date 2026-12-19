@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "caveexpansion:dune_eel_fillet"
+  },
+  "result": "caveexpansion:grilled_eel"
+}

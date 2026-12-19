@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:starvine_silver_shovel"
+    "caveexpansion:starvine_silver_shovel",
+    "caveexpansion:brine_steel_shovel"
   ]
 }

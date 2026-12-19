@@ -16,9 +16,9 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class MosskinRing extends Structure {
+final class MosskinRing extends CaveStructure {
     private static final String ID = "mosskin_ring";
-    private static final Codec<MosskinRing> CODEC = simpleCodec(MosskinRing::new);
+    private static final Codec<MosskinRing> CODEC = caveCodec(MosskinRing::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final RegistryObject<StructureType<MosskinRing>> TYPE =
@@ -33,8 +33,8 @@ final class MosskinRing extends Structure {
         PIECES.register(bus);
     }
 
-    private MosskinRing(StructureSettings settings) {
-        super(settings);
+    private MosskinRing(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override

@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "sunken_belfry",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.3,
+    "loot_table": "caveexpansion:chests/hidden/sunken_belfry",
+    "spots": {
+      "caveexpansion:ossuary_sea/sunken_belfry": [
+        {
+          "pos": [
+            24,
+            1,
+            30
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            7,
+            3,
+            26
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            26,
+            13,
+            25
+          ],
+          "block": "caveexpansion:salt_bricks"
+        },
+        {
+          "pos": [
+            10,
+            21,
+            9
+          ],
+          "block": "minecraft:dark_prismarine"
+        },
+        {
+          "pos": [
+            5,
+            1,
+            13
+          ],
+          "block": "caveexpansion:salt_bricks"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "caveexpansion:block/tide_chime",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "caveexpansion:block/tide_chime",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "caveexpansion:block/tide_chime",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "caveexpansion:block/tide_chime",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "caveexpansion:warrior_yield"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:starsilver_spear"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.duel.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.duel.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/barter",
+  "rewards": {
+    "experience": 35
+  }
+}

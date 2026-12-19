@@ -2,5 +2,71 @@
   "type": "caveexpansion:mosslight_mine",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/mosslight_mine",
+    "spots": {
+      "caveexpansion:mosslight_mine/east": [
+        {
+          "pos": [
+            3,
+            14,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ],
+      "caveexpansion:mosslight_mine/headframe": [
+        {
+          "pos": [
+            12,
+            14,
+            14
+          ],
+          "block": "minecraft:stone_bricks"
+        }
+      ],
+      "caveexpansion:mosslight_mine/north": [
+        {
+          "pos": [
+            2,
+            4,
+            8
+          ],
+          "block": "minecraft:tuff"
+        }
+      ],
+      "caveexpansion:mosslight_mine/south": [
+        {
+          "pos": [
+            1,
+            3,
+            6
+          ],
+          "block": "minecraft:deepslate"
+        }
+      ],
+      "caveexpansion:mosslight_mine/southeast": [
+        {
+          "pos": [
+            10,
+            4,
+            1
+          ],
+          "block": "minecraft:deepslate"
+        }
+      ],
+      "caveexpansion:mosslight_mine/west": [
+        {
+          "pos": [
+            9,
+            14,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ]
+    }
+  }
 }

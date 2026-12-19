@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "caveexpansion:block/tide_lock"
+    },
+    "stage=1": {
+      "model": "caveexpansion:block/tide_lock_once"
+    },
+    "stage=2": {
+      "model": "caveexpansion:block/tide_lock_twice"
+    }
+  }
+}

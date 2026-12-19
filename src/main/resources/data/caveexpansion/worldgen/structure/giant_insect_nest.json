@@ -2,5 +2,71 @@
   "type": "caveexpansion:giant_insect_nest",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.45,
+    "loot_table": "caveexpansion:chests/hidden/giant_insect_nest",
+    "spots": {
+      "caveexpansion:giant_insect_nest/crown": [
+        {
+          "pos": [
+            8,
+            1,
+            3
+          ],
+          "block": "caveexpansion:insect_nest_wall"
+        }
+      ],
+      "caveexpansion:giant_insect_nest/east_gallery": [
+        {
+          "pos": [
+            10,
+            2,
+            10
+          ],
+          "block": "minecraft:packed_mud"
+        }
+      ],
+      "caveexpansion:giant_insect_nest/larder": [
+        {
+          "pos": [
+            6,
+            0,
+            8
+          ],
+          "block": "caveexpansion:decayed_log"
+        }
+      ],
+      "caveexpansion:giant_insect_nest/maw": [
+        {
+          "pos": [
+            1,
+            2,
+            12
+          ],
+          "block": "caveexpansion:decayed_log"
+        }
+      ],
+      "caveexpansion:giant_insect_nest/nursery": [
+        {
+          "pos": [
+            3,
+            2,
+            5
+          ],
+          "block": "caveexpansion:decayed_log"
+        }
+      ],
+      "caveexpansion:giant_insect_nest/west_gallery": [
+        {
+          "pos": [
+            6,
+            0,
+            10
+          ],
+          "block": "caveexpansion:decayed_log"
+        }
+      ]
+    }
+  }
 }

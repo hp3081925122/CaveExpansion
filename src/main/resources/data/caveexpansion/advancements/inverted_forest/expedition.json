@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "climbing_gloves": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:climbing_gloves"
+      }
+    },
+    "echo_detector": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:echo_detector"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:echo_detector"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.expedition.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.expedition.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "climbing_gloves"
+    ],
+    [
+      "echo_detector"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/grapple",
+  "rewards": {
+    "experience": 30
+  }
+}

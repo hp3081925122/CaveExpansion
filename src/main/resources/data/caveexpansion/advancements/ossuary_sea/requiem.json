@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:requiem_seal"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:requiem_seal"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.requiem.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.requiem.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/trophies",
+  "rewards": {
+    "experience": 45
+  }
+}

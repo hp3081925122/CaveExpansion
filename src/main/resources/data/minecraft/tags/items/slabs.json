@@ -3,6 +3,9 @@
   "values": [
     "caveexpansion:leaf_mould_slab",
     "caveexpansion:starsilver_brick_slab",
-    "caveexpansion:gloam_tile_slab"
+    "caveexpansion:gloam_tile_slab",
+    "caveexpansion:abyssal_tile_slab",
+    "caveexpansion:salt_brick_slab",
+    "caveexpansion:nacre_brick_slab"
   ]
 }

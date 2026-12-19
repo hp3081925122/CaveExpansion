@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": {
+      "item": "caveexpansion:salt_crust"
+    },
+    "P": {
+      "item": "caveexpansion:tide_pearl"
+    }
+  },
+  "pattern": [
+    " S ",
+    "SPS",
+    " S "
+  ],
+  "result": {
+    "item": "caveexpansion:tideglass",
+    "count": 4
+  }
+}

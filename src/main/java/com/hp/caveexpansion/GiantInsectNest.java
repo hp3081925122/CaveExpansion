@@ -21,13 +21,8 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -39,9 +34,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.FOREST;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
-final class GiantInsectNest extends Structure {
+final class GiantInsectNest extends CaveStructure {
     private static final String ID = "giant_insect_nest";
-    private static final Codec<GiantInsectNest> CODEC = simpleCodec(GiantInsectNest::new);
+    private static final Codec<GiantInsectNest> CODEC = caveCodec(GiantInsectNest::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final RegistryObject<StructureType<GiantInsectNest>> TYPE =
@@ -88,8 +83,8 @@ final class GiantInsectNest extends Structure {
         }
     }
 
-    private GiantInsectNest(StructureSettings settings) {
-        super(settings);
+    private GiantInsectNest(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override
@@ -151,16 +146,16 @@ final class GiantInsectNest extends Structure {
         return Optional.empty();
     }
 
-    private static final class Piece extends TemplateStructurePiece {
+    private static final class Piece extends CavePiece {
         private final BlockPos heart;
 
         Piece(StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
-            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation, id.getPath()), pos);
+            super(PIECE.get(), manager, id, pos, rotation);
             heart = marker();
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
+            super(PIECE.get(), manager, tag);
             heart = marker();
         }
 
@@ -171,18 +166,6 @@ final class GiantInsectNest extends Structure {
                 }
             }
             return null;
-        }
-
-        private static StructurePlaceSettings settings(Rotation rotation, String path) {
-            return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation)
-                    .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setKeepLiquids(false), path);
-        }
-
-        @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-            super.addAdditionalSaveData(context, tag);
-            tag.putString("Rot", getRotation().name());
         }
 
         @Override

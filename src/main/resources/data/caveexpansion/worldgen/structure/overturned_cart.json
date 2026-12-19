@@ -3,5 +3,89 @@
   "kind": "overturned_cart",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/overturned_cart",
+    "spots": {
+      "caveexpansion:forest_ruin/overturned_cart_1": [
+        {
+          "pos": [
+            2,
+            0,
+            3
+          ],
+          "block": "minecraft:coarse_dirt"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            6
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "caveexpansion:stripped_gloam_log"
+        }
+      ],
+      "caveexpansion:forest_ruin/overturned_cart_2": [
+        {
+          "pos": [
+            1,
+            0,
+            6
+          ],
+          "block": "minecraft:packed_mud"
+        },
+        {
+          "pos": [
+            1,
+            2,
+            3
+          ],
+          "block": "caveexpansion:stripped_gloam_log"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "minecraft:coarse_dirt"
+        }
+      ],
+      "caveexpansion:forest_ruin/overturned_cart_3": [
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "minecraft:packed_mud"
+        },
+        {
+          "pos": [
+            2,
+            1,
+            5
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            7
+          ],
+          "block": "minecraft:coarse_dirt"
+        }
+      ]
+    }
+  }
 }

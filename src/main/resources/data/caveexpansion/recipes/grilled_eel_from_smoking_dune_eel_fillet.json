@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "caveexpansion:dune_eel_fillet"
+  },
+  "result": "caveexpansion:grilled_eel"
+}

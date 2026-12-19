@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "caveexpansion:whalesong_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "caveexpansion:brine_steel_cutlass"
+  },
+  "addition": {
+    "item": "caveexpansion:whalesong_ingot"
+  },
+  "result": {
+    "item": "caveexpansion:whalesong_cutlass",
+    "count": 1
+  }
+}

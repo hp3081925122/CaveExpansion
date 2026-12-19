@@ -10,6 +10,10 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 final class ForestSounds {
     static final DeferredRegister<SoundEvent> EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
+    static final RegistryObject<SoundEvent> OSSUARY_MUSIC =
+            event("music.ossuary_sea");
+    static final RegistryObject<SoundEvent> WHALE_SONG = sound("hymn_whale.song");
+    static final RegistryObject<SoundEvent> WHALE_CALL = sound("hymn_whale.call");
 
     static final RegistryObject<SoundEvent> OWL_HOOT = sound("gloam_owl.hoot");
     static final RegistryObject<SoundEvent> OWL_ALARM = sound("gloam_owl.alarm");
@@ -37,7 +41,10 @@ final class ForestSounds {
     static final RegistryObject<SoundEvent> MERCHANT_CELEBRATE = sound("forest_merchant.celebrate");
 
     private static RegistryObject<SoundEvent> sound(String name) {
-        String key = "entity." + name;
+        return event("entity." + name);
+    }
+
+    private static RegistryObject<SoundEvent> event(String key) {
         return EVENTS.register(key, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(MOD_ID, key)));
     }
 

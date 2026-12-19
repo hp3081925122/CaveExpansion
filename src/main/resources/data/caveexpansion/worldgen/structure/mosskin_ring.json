@@ -2,5 +2,53 @@
   "type": "caveexpansion:mosskin_ring",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/mosskin_ring",
+    "spots": {
+      "caveexpansion:mosskin_ring/arena": [
+        {
+          "pos": [
+            7,
+            1,
+            1
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            14,
+            0,
+            8
+          ],
+          "block": "minecraft:stone_bricks"
+        },
+        {
+          "pos": [
+            4,
+            3,
+            3
+          ],
+          "block": "minecraft:brown_wool"
+        },
+        {
+          "pos": [
+            12,
+            0,
+            1
+          ],
+          "block": "minecraft:deepslate_bricks"
+        },
+        {
+          "pos": [
+            10,
+            1,
+            15
+          ],
+          "block": "minecraft:chiseled_stone_bricks"
+        }
+      ]
+    }
+  }
 }

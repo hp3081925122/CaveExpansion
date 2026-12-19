@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CBC",
+    " A "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:salt_scute"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "B": {
+      "item": "caveexpansion:whalebone"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:tide_chime",
+    "count": 1
+  }
+}

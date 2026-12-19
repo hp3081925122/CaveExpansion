@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "B B",
+    "BBB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "caveexpansion:brine_steel_ingot"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:brine_steel_chestplate",
+    "count": 1
+  }
+}

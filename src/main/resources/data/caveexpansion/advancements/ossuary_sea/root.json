@@ -1,0 +1,45 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "caveexpansion:ossuary_sea"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:nacre_bricks"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.root.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "caveexpansion:textures/block/abyssal_shale.png"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "rewards": {
+    "experience": 0,
+    "loot": [
+      "caveexpansion:advancement/ossuary_sea/arrival"
+    ]
+  }
+}

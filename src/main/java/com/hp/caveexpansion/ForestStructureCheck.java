@@ -58,9 +58,9 @@ public final class ForestStructureCheck {
                         coverage = Coverage.sample(generator.getBiomeSource(), random.sampler(), cx, cz);
                         samples.put(key, coverage);
                     }
-                    if (coverage.forest() == null) continue;
+                    if (coverage.empty()) continue;
                     if (overlaps(box, cx << 4, cz << 4, coverage, terrain, generator, random, height)) {
-                        LogUtils.getLogger().debug("[Cave Expansion] Skipped {} at {}: piece {} intersects inverted forest in chunk [{}, {}]",
+                        LogUtils.getLogger().debug("[Cave Expansion] Skipped {} at {}: piece {} intersects a cavern in chunk [{}, {}]",
                                 id, start.getChunkPos(), box, cx, cz);
                         return true;
                     }
@@ -76,9 +76,10 @@ public final class ForestStructureCheck {
             for (int z = Math.max(z0, box.minZ()); z <= Math.min(z0 + 15, box.maxZ()); z++) {
                 double width = coverage.width(x, z);
                 if (width == 0) continue;
-                int low = (int)Math.round(terrain.floorHeight(x, z, width));
+                boolean sea = coverage.isSea(x, z);
+                int low = (int)Math.round(sea ? terrain.seabed(x, z, width) : terrain.floorHeight(x, z, width));
                 if (box.maxY() <= low) continue;
-                int high = terrain.roof(x, z, width);
+                int high = sea ? terrain.seaRoof(x, z, width) : terrain.roof(x, z, width);
                 if (high <= box.minY() || high - low < MIN_HEIGHT) continue;
                 // 此时尚无区块高度图。只有预测相交的列才需要查询原始海床，不加载邻区块。
                 int surface = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, random);

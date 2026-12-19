@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "tide_lift",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.75,
+    "loot_table": "caveexpansion:chests/hidden/tide_lift",
+    "spots": {
+      "caveexpansion:ossuary_sea/tide_lift": [
+        {
+          "pos": [
+            14,
+            0,
+            20
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            7,
+            1,
+            16
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            8,
+            1,
+            12
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            16,
+            0,
+            8
+          ],
+          "block": "caveexpansion:salt_bricks"
+        },
+        {
+          "pos": [
+            8,
+            5,
+            14
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        }
+      ]
+    }
+  }
+}

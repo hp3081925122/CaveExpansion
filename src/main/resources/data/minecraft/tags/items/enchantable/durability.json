@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:parasitic_bow",
+    "caveexpansion:aether_bow",
+    "caveexpansion:silk_grapple",
+    "caveexpansion:living_grapple",
+    "caveexpansion:skyline_rod",
+    "caveexpansion:fog_lamp"
+  ]
+}

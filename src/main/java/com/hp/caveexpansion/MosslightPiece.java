@@ -24,15 +24,13 @@ import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 import net.minecraftforge.event.ForgeEventFactory;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class MosslightPiece extends TemplateStructurePiece {
+final class MosslightPiece extends CavePiece {
     private static final BlockPos[] OWL_PERCHES = {
             new BlockPos(10, 6, 10), new BlockPos(7, 6, 7), new BlockPos(11, 6, 14)
     };
@@ -53,28 +51,21 @@ final class MosslightPiece extends TemplateStructurePiece {
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
-        super(type, 0, manager, id, id.toString(), settings(rotation, id.getPath()), pos);
+        super(type, manager, id, pos, rotation);
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, CompoundTag tag) {
-        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
-    }
-
-    private static StructurePlaceSettings settings(Rotation rotation, String path) {
-        return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                .setKeepLiquids(false), path);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        super.addAdditionalSaveData(context, tag);
-        tag.putString("Rot", getRotation().name());
+        super(type, manager, tag);
     }
 
     @Override
     protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level,
                                     RandomSource random, BoundingBox clip) {
         if (!clip.isInside(pos)) return;
+        if (name.startsWith("sea_")) {
+            SeaMarkers.place(name.substring(4), pos, level, getRotation());
+            return;
+        }
         if (name.startsWith("grave_lamp_") || name.startsWith("grave_dust_")) {
             // 灯和棺底可能分属两个区块，按模板原点为每对墓选出同一座魂灯墓。
             int grave = name.charAt(name.length() - 1) - '0';

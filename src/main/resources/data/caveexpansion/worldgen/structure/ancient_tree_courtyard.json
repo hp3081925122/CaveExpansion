@@ -3,5 +3,53 @@
   "kind": "ancient_tree_courtyard",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.6,
+    "loot_table": "caveexpansion:chests/hidden/ancient_tree_courtyard",
+    "spots": {
+      "caveexpansion:forest_ruin/ancient_tree_courtyard": [
+        {
+          "pos": [
+            8,
+            0,
+            20
+          ],
+          "block": "minecraft:tuff"
+        },
+        {
+          "pos": [
+            10,
+            1,
+            8
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            17,
+            0,
+            12
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            14,
+            10,
+            12
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            10,
+            1,
+            25
+          ],
+          "block": "minecraft:tuff"
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:saltfarer"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:tide_token"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.market.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.market.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/root",
+  "rewards": {
+    "experience": 15,
+    "loot": [
+      "caveexpansion:advancement/ossuary_sea/harbor_watch"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      { "model": "caveexpansion:block/tideglass" },
+      { "model": "caveexpansion:block/tideglass", "y": 90 },
+      { "model": "caveexpansion:block/tideglass", "y": 180 },
+      { "model": "caveexpansion:block/tideglass", "y": 270 },
+      { "model": "caveexpansion:block/tideglass", "x": 180 },
+      { "model": "caveexpansion:block/tideglass", "x": 180, "y": 90 },
+      { "model": "caveexpansion:block/tideglass", "x": 180, "y": 180 },
+      { "model": "caveexpansion:block/tideglass", "x": 180, "y": 270 }
+    ]
+  }
+}

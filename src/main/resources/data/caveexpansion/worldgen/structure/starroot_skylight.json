@@ -2,5 +2,63 @@
   "type": "caveexpansion:starroot_skylight",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/starroot_skylight",
+    "spots": {
+      "caveexpansion:starroot_skylight/crown": [
+        {
+          "pos": [
+            5,
+            3,
+            2
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            6,
+            3,
+            12
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            2,
+            5,
+            5
+          ],
+          "block": "caveexpansion:gloam_log"
+        }
+      ],
+      "caveexpansion:starroot_skylight/foot": [
+        {
+          "pos": [
+            3,
+            0,
+            12
+          ],
+          "block": "caveexpansion:leaf_mould"
+        },
+        {
+          "pos": [
+            12,
+            0,
+            2
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            8,
+            1,
+            12
+          ],
+          "block": "caveexpansion:gloam_log"
+        }
+      ]
+    }
+  }
 }

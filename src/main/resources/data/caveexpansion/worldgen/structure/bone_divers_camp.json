@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "bone_divers_camp",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/bone_divers_camp",
+    "spots": {
+      "caveexpansion:ossuary_sea/bone_divers_camp": [
+        {
+          "pos": [
+            25,
+            0,
+            7
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            3
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            8,
+            0,
+            17
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            13,
+            0,
+            3
+          ],
+          "block": "caveexpansion:salt_bricks"
+        },
+        {
+          "pos": [
+            22,
+            1,
+            20
+          ],
+          "block": "caveexpansion:tidal_chalk"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "crown_reef",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.3,
+    "loot_table": "caveexpansion:chests/hidden/crown_reef",
+    "spots": {
+      "caveexpansion:ossuary_sea/crown_reef": [
+        {
+          "pos": [
+            17,
+            7,
+            4
+          ],
+          "block": "minecraft:pink_terracotta"
+        },
+        {
+          "pos": [
+            33,
+            2,
+            12
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            10,
+            0,
+            18
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            3,
+            3,
+            20
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            23,
+            11,
+            4
+          ],
+          "block": "caveexpansion:nacre_bricks"
+        }
+      ]
+    }
+  }
+}

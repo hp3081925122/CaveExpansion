@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:castaway",
+              "nbt": "{Rescued:1b}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:rolled_chart"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.rescue.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.rescue.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/market",
+  "rewards": {
+    "experience": 40
+  }
+}

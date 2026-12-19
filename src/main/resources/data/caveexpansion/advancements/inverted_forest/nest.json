@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "caveexpansion:giant_insect_nest"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:insect_nest_wall"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.nest.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.nest.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/grapple",
+  "rewards": {
+    "experience": 15
+  }
+}

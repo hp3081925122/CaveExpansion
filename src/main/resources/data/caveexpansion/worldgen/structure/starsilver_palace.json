@@ -3,5 +3,61 @@
   "kind": "starsilver_palace",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.5,
+    "loot_table": "caveexpansion:chests/hidden/starsilver_palace",
+    "spots": {
+      "caveexpansion:forest_ruin/starsilver_palace": [
+        {
+          "pos": [
+            11,
+            1,
+            40
+          ],
+          "block": "minecraft:deepslate_bricks"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            30
+          ],
+          "block": "minecraft:deepslate_bricks"
+        },
+        {
+          "pos": [
+            43,
+            1,
+            25
+          ],
+          "block": "minecraft:polished_deepslate"
+        },
+        {
+          "pos": [
+            6,
+            8,
+            32
+          ],
+          "block": "minecraft:deepslate_bricks"
+        },
+        {
+          "pos": [
+            22,
+            11,
+            3
+          ],
+          "block": "minecraft:polished_deepslate"
+        },
+        {
+          "pos": [
+            28,
+            17,
+            4
+          ],
+          "block": "minecraft:deepslate_tiles"
+        }
+      ]
+    }
+  }
 }

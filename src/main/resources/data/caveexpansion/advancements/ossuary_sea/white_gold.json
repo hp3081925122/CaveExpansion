@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:sea_salt"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:sea_salt"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.white_gold.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.white_gold.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/root"
+}

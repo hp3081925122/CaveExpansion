@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "mosslight_village": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "caveexpansion:mosslight_village"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "canopy_hamlet": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "caveexpansion:canopy_hamlet"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:gloam_door"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.settlement.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.settlement.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "mosslight_village",
+      "canopy_hamlet"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/root",
+  "rewards": {
+    "experience": 10
+  }
+}

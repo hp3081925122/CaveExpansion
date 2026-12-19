@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:salt_crust"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:salt_bricks",
+    "count": 4
+  }
+}

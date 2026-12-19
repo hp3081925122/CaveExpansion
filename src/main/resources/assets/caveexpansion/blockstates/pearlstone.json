@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "host=chalk": { "model": "caveexpansion:block/pearlstone" },
+    "host=shale": { "model": "caveexpansion:block/pearlstone_shale" },
+    "host=salt": { "model": "caveexpansion:block/pearlstone_salt" }
+  }
+}

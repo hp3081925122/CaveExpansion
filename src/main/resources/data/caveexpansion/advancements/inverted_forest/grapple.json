@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:silk_grapple"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:silk_grapple"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.grapple.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.grapple.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/silk",
+  "rewards": {
+    "experience": 15
+  }
+}

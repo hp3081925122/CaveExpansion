@@ -18,6 +18,8 @@ import com.hp.caveexpansion.mixin.FireBlockAccess;
 import com.hp.caveexpansion.entity.BroodConfig;
 import com.hp.caveexpansion.entity.MothPotions;
 import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.TideLife;
+import com.hp.caveexpansion.entity.TideEncounter;
 import com.hp.caveexpansion.entity.RotwoodConfig;
 import com.hp.caveexpansion.entity.StarsilverDrakeConfig;
 import com.hp.caveexpansion.entity.TreantConfig;
@@ -68,6 +70,8 @@ public final class Caveexpansion {
     public static final String MOD_ID = "caveexpansion";
     public static final ResourceKey<Biome> FOREST = ResourceKey.create(Registries.BIOME,
             new ResourceLocation(MOD_ID, "inverted_forest"));
+    public static final ResourceKey<Biome> OSSUARY_SEA = ResourceKey.create(Registries.BIOME,
+            new ResourceLocation(MOD_ID, "ossuary_sea"));
     private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
@@ -195,6 +199,8 @@ public final class Caveexpansion {
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, MOD_ID);
     public static final RegistryObject<SimpleParticleType> SPORE =
             PARTICLES.register("gloam_spore", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> TIDE_MINNOW =
+            PARTICLES.register("tide_minnow", () -> new SimpleParticleType(false));
 
     private static Properties plant(int light) {
         return Properties.of().noCollission().noOcclusion().instabreak().sound(SoundType.SPORE_BLOSSOM)
@@ -211,6 +217,7 @@ public final class Caveexpansion {
         ctx.registerConfig(ModConfig.Type.SERVER, TreantConfig.SPEC, "caveexpansion-treant.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, VenomWeaverConfig.SPEC, "caveexpansion-venom-weaver.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, BroodConfig.SPEC, "caveexpansion-broodmother.toml");
+        ctx.registerConfig(ModConfig.Type.SERVER, TideEncounter.SPEC, "caveexpansion-ossuary-combat.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, MothPotions.SPEC, "caveexpansion-giant-star-moth.toml");
         ctx.registerConfig(ModConfig.Type.SERVER, StarsilverDrakeConfig.SPEC, "caveexpansion-starsilver-drake.toml");
         ctx.registerConfig(ModConfig.Type.CLIENT, BroodConfig.CLIENT_SPEC, "caveexpansion-broodmother-client.toml");
@@ -251,6 +258,11 @@ public final class Caveexpansion {
         ITEMS.register("life_essence", () -> new LifeEssenceItem(new Item.Properties()));
         ITEMS.register("structure_test_stick", () -> new StructureTestStick(new Item.Properties()));
 
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.registries.MissingMappingsEvent event) -> {
+            for (var mapping : event.getMappings(Registries.ITEM, MOD_ID)) {
+                if (mapping.getKey().getPath().equals("sailcloth")) mapping.remap(net.minecraft.world.item.Items.STRING);
+            }
+        });
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceOre.ENTITIES.register(bus);
@@ -258,12 +270,20 @@ public final class Caveexpansion {
         CryptVaultBlock.ENTITIES.register(bus);
         PARTICLES.register(bus);
         ForestMobs.register(bus);
+        TideLife.register(bus);
         ForestCavern.register(bus);
         GloamWoodProcessor.TYPES.register(bus);
         LanternWaystation.register(bus);
         MosslightVillage.register(bus);
         MosskinRing.register(bus);
         ForestRuin.register(bus);
+        OssuarySite.register(bus);
+        OssuarySea.register(bus);
+        Saltworks.register(bus);
+        TideEquipment.register(bus);
+        SeaArsenal.register(bus);
+        SeaHarvest.register(bus);
+        SeaRelics.register(bus);
         MosslightMine.register(bus);
         StarrootSkylight.register(bus);
         CanopyHamlet.register(bus);
@@ -282,8 +302,15 @@ public final class Caveexpansion {
                         if (!item.getId().equals(HOLLOW_OBSIDIAN.getId()) || HollowDepths.enabled()) output.accept(item.get());
                     });
                     ForestMobs.addToTab(output);
+                    TideLife.addToTab(output);
                     StarvineSilver.addToTab(output);
                     AetherAmber.addToTab(output);
+                    OssuarySea.addToTab(output);
+                    Saltworks.addToTab(output);
+                    TideEquipment.addToTab(output);
+                    SeaArsenal.addToTab(output);
+                    SeaHarvest.addToTab(output);
+                    SeaRelics.addToTab(output);
                 }).build());
         TABS.register(bus);
 
@@ -336,7 +363,9 @@ public final class Caveexpansion {
 
     public static boolean isMaterial(ItemStack stack) {
         Item item = stack.getItem();
-        return item instanceof LifeEssenceItem
+        return item instanceof LifeEssenceItem || item == OssuarySea.PEARL.get() || Saltworks.isMaterial(item)
+                || item == TideEquipment.TEMPLATE.get()
+                || SeaHarvest.isMaterial(item)
                 || item == StarvineSilver.RAW.get() || item == StarvineSilver.INGOT.get()
                 || AetherAmber.isMaterial(item)
                 || item == ForestMobs.ANTLER_MOSS.get() || item == ForestMobs.AMBER_FUNGUS.get()

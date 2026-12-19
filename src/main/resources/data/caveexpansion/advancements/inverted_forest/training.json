@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "caveexpansion:moth_trained"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:aether_amber_shard"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.training.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.training.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/rider",
+  "rewards": {
+    "experience": 75
+  }
+}

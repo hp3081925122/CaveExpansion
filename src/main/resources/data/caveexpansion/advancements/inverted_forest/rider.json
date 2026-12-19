@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "caveexpansion:giant_star_moth"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:gloam_leaves"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.rider.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.rider.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/giant_moth",
+  "rewards": {
+    "experience": 10
+  }
+}

@@ -3,5 +3,53 @@
   "kind": "canopy_market",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.1,
+    "loot_table": "caveexpansion:chests/hidden/canopy_market",
+    "spots": {
+      "caveexpansion:canopy_sites/canopy_market": [
+        {
+          "pos": [
+            5,
+            6,
+            5
+          ],
+          "block": "caveexpansion:stripped_gloam_log"
+        },
+        {
+          "pos": [
+            16,
+            6,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            2,
+            6,
+            12
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            13,
+            5,
+            11
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            16,
+            7,
+            12
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "caveexpansion:block/raw_brine_iron_block"
+  }
+}

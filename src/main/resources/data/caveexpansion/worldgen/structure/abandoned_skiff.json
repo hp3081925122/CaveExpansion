@@ -1,0 +1,47 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "abandoned_skiff",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/abandoned_skiff",
+    "spots": {
+      "caveexpansion:ossuary_sea/abandoned_skiff": [
+        {
+          "pos": [
+            3,
+            0,
+            3
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            3,
+            1,
+            6
+          ],
+          "block": "caveexpansion:driftwood_log"
+        },
+        {
+          "pos": [
+            12,
+            1,
+            3
+          ],
+          "block": "caveexpansion:driftwood_log"
+        },
+        {
+          "pos": [
+            8,
+            0,
+            6
+          ],
+          "block": "caveexpansion:decayed_planks"
+        }
+      ]
+    }
+  }
+}

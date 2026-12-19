@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "brig_wreck",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/brig_wreck",
+    "spots": {
+      "caveexpansion:ossuary_sea/brig_wreck": [
+        {
+          "pos": [
+            10,
+            3,
+            7
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            20,
+            2,
+            15
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            6,
+            6,
+            14
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            22,
+            6,
+            8
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            25,
+            2,
+            10
+          ],
+          "block": "minecraft:dark_oak_planks"
+        }
+      ]
+    }
+  }
+}

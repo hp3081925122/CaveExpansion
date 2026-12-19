@@ -1,0 +1,47 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "fox_den",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/fox_den",
+    "spots": {
+      "caveexpansion:ossuary_sea/fox_den": [
+        {
+          "pos": [
+            2,
+            1,
+            3
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            10,
+            2,
+            4
+          ],
+          "block": "minecraft:packed_mud"
+        },
+        {
+          "pos": [
+            7,
+            3,
+            8
+          ],
+          "block": "caveexpansion:tidal_chalk"
+        },
+        {
+          "pos": [
+            4,
+            1,
+            9
+          ],
+          "block": "caveexpansion:cracked_silt"
+        }
+      ]
+    }
+  }
+}

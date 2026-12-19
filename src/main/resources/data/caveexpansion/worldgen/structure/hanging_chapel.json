@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "hanging_chapel",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/hanging_chapel",
+    "spots": {
+      "caveexpansion:ossuary_sea/hanging_chapel": [
+        {
+          "pos": [
+            10,
+            10,
+            10
+          ],
+          "block": "caveexpansion:nacre_bricks"
+        },
+        {
+          "pos": [
+            19,
+            11,
+            16
+          ],
+          "block": "caveexpansion:nacre_bricks"
+        },
+        {
+          "pos": [
+            12,
+            14,
+            4
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            11,
+            18,
+            6
+          ],
+          "block": "caveexpansion:nacre_bricks"
+        },
+        {
+          "pos": [
+            9,
+            15,
+            5
+          ],
+          "block": "caveexpansion:nacre_bricks"
+        }
+      ]
+    }
+  }
+}

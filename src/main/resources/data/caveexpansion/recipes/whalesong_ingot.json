@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "MIM",
+    " N "
+  ],
+  "key": {
+    "M": {
+      "item": "caveexpansion:whale_echo"
+    },
+    "N": {
+      "item": "caveexpansion:nacre"
+    },
+    "I": {
+      "item": "caveexpansion:brine_steel_ingot"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:whalesong_ingot",
+    "count": 1
+  }
+}

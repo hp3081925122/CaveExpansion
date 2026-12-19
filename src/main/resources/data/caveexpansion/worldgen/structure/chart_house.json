@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "chart_house",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.3,
+    "loot_table": "caveexpansion:chests/hidden/chart_house",
+    "spots": {
+      "caveexpansion:ossuary_sea/chart_house": [
+        {
+          "pos": [
+            13,
+            0,
+            20
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            6,
+            5,
+            10
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            12,
+            9,
+            20
+          ],
+          "block": "caveexpansion:salt_bricks"
+        },
+        {
+          "pos": [
+            10,
+            0,
+            9
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            20,
+            1,
+            7
+          ],
+          "block": "caveexpansion:salt_bricks"
+        }
+      ]
+    }
+  }
+}

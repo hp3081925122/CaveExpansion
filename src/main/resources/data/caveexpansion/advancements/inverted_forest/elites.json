@@ -1,0 +1,74 @@
+{
+  "criteria": {
+    "rotwood_beetle": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:rotwood_beetle"
+            }
+          }
+        ]
+      }
+    },
+    "venom_weaver": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:venom_weaver"
+            }
+          }
+        ]
+      }
+    },
+    "lantern_treant": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:lantern_treant"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:rotwood_bulwark"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.elites.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.elites.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "rotwood_beetle"
+    ],
+    [
+      "venom_weaver"
+    ],
+    [
+      "lantern_treant"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/predators",
+  "rewards": {
+    "experience": 80
+  }
+}

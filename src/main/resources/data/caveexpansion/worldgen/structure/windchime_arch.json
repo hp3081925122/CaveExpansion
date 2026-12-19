@@ -1,0 +1,47 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "windchime_arch",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/windchime_arch",
+    "spots": {
+      "caveexpansion:ossuary_sea/windchime_arch": [
+        {
+          "pos": [
+            1,
+            1,
+            5
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            10,
+            1,
+            6
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            2,
+            9,
+            5
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            2
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        }
+      ]
+    }
+  }
+}

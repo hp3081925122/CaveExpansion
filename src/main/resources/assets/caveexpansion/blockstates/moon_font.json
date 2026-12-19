@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "caveexpansion:block/moon_font"
+    },
+    "lit=false": {
+      "model": "caveexpansion:block/moon_font_spent"
+    }
+  }
+}

@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
@@ -27,7 +26,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 
 /** 林冠上的小型建筑共用一个结构集。每个候选位置只能选中一座，四种建筑可分别定位。 */
-final class CanopySite extends Structure {
+final class CanopySite extends CaveStructure {
     private enum Kind implements StringRepresentable {
         HOUSE("abandoned_treehouse", 10), NEST("giant_bird_nest", 7),
         ALTAR("starlight_altar", 12), MARKET("canopy_market", 11);
@@ -47,7 +46,8 @@ final class CanopySite extends Structure {
     }
 
     private static final Codec<CanopySite> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(site -> site.kind)
+            settingsCodec(instance), CACHE.forGetter(site -> site.cache),
+            StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(site -> site.kind)
     ).apply(instance, CanopySite::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final RegistryObject<StructureType<CanopySite>> TYPE =
@@ -58,8 +58,8 @@ final class CanopySite extends Structure {
         TYPES.register(bus);
     }
 
-    private CanopySite(StructureSettings settings, Kind kind) {
-        super(settings);
+    private CanopySite(StructureSettings settings, Optional<HiddenCache> cache, Kind kind) {
+        super(settings, cache);
         this.kind = kind;
     }
 
@@ -156,5 +156,6 @@ final class CanopySite extends Structure {
     public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                            BoundingBox clip, ChunkPos chunk, PiecesContainer pieces) {
         CanopyHamlet.stabilizeRoof(level, clip, pieces);
+        super.afterPlace(level, structures, generator, random, clip, chunk, pieces);
     }
 }

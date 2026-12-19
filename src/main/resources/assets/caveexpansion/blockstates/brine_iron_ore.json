@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "host=shale": { "model": "caveexpansion:block/brine_iron_ore" },
+    "host=chalk": { "model": "caveexpansion:block/brine_iron_ore_chalk" },
+    "host=silt": { "model": "caveexpansion:block/brine_iron_ore_silt" }
+  }
+}

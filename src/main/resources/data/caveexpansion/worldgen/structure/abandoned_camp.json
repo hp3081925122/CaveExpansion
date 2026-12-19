@@ -3,5 +3,89 @@
   "kind": "abandoned_camp",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.3,
+    "loot_table": "caveexpansion:chests/hidden/abandoned_camp",
+    "spots": {
+      "caveexpansion:forest_ruin/abandoned_camp_1": [
+        {
+          "pos": [
+            1,
+            0,
+            7
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            1
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            10
+          ],
+          "block": "minecraft:moss_block"
+        }
+      ],
+      "caveexpansion:forest_ruin/abandoned_camp_2": [
+        {
+          "pos": [
+            1,
+            2,
+            2
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            5
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            8
+          ],
+          "block": "caveexpansion:leaf_mould"
+        }
+      ],
+      "caveexpansion:forest_ruin/abandoned_camp_3": [
+        {
+          "pos": [
+            4,
+            0,
+            2
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            8
+          ],
+          "block": "caveexpansion:leaf_mould"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            9
+          ],
+          "block": "minecraft:moss_block"
+        }
+      ]
+    }
+  }
 }

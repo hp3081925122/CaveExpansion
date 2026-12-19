@@ -3,5 +3,45 @@
   "kind": "glowlake_fishery",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.45,
+    "loot_table": "caveexpansion:chests/hidden/glowlake_fishery",
+    "spots": {
+      "caveexpansion:forest_ruin/glowlake_fishery": [
+        {
+          "pos": [
+            3,
+            4,
+            10
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            2,
+            4,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            10,
+            4,
+            1
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            4,
+            9,
+            3
+          ],
+          "block": "caveexpansion:stripped_gloam_log"
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "caveexpansion:sunset_bream"
+    },
+    {
+      "item": "caveexpansion:salted_kelp"
+    },
+    {
+      "item": "caveexpansion:ghost_lace"
+    }
+  ],
+  "result": {
+    "item": "caveexpansion:sunset_roll",
+    "count": 1
+  }
+}

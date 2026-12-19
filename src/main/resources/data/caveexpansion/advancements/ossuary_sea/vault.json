@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/tide_vault_prize"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:tide_chime"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.vault.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.vault.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/rescue",
+  "rewards": {
+    "experience": 65
+  }
+}

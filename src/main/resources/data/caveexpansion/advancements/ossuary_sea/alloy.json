@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:whalesong_ingot"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:whalesong_ingot"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.alloy.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.alloy.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/brine_steel"
+}

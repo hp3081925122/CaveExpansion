@@ -1,5 +1,6 @@
 package com.hp.caveexpansion.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.ForestBiomeGuard;
@@ -22,44 +23,30 @@ abstract class ForestParameterListMixin {
     @Inject(method = "generateOverworldBiomes", at = @At("HEAD"))
     private static <T> void caveexpansion$beforeBuild(Function<ResourceKey<Biome>, T> lookup,
                                                       CallbackInfoReturnable<Climate.ParameterList<T>> cir) {
-        if (!HollowDepths.overworldEnabled()) {
-            ForestBiomeGuard.pushSkip(true);
-            LogUtils.getLogger().info("[Cave Expansion] Overworld inverted forest disabled by configuration");
-            return;
-        }
-        T plains = lookup.apply(Biomes.PLAINS);
-        if (!(plains instanceof Holder<?> holder)) {
-            ForestBiomeGuard.pushSkip(false);
-            return;
-        }
-        // 原版自检阶段占位引用尚未绑定，此时查询自定义键会创建无法回收的悬空引用。
-        if (!holder.isBound()) {
-            ForestBiomeGuard.pushSkip(true);
-            LogUtils.getLogger().debug("[Cave Expansion] Skipping unbound overworld bootstrap parameters");
-            return;
-        }
-        // 加载期若数据包移除了倒悬森林则安全跳过。
+        boolean enabled = HollowDepths.overworldEnabled();
+        T plains = enabled ? lookup.apply(Biomes.PLAINS) : null;
+        boolean ready = enabled && (!(plains instanceof Holder<?> holder) || holder.isBound());
+        boolean forest = ready && caveexpansion$available(lookup, Caveexpansion.FOREST);
+        boolean sea = ready && HollowDepths.seaEnabled() && caveexpansion$available(lookup, Caveexpansion.OSSUARY_SEA);
+        ForestBiomeGuard.enter(forest, sea);
+        LogUtils.getLogger().debug("[Cave Expansion] Underground biomes: inverted_forest={}, ossuary_sea={}", forest, sea);
+    }
+
+    // 自检阶段只枚举键，数据包加载时则要分别检查两个群系的绑定状态。
+    @Unique
+    private static <T> boolean caveexpansion$available(Function<ResourceKey<Biome>, T> lookup, ResourceKey<Biome> key) {
         try {
-            T forest = lookup.apply(Caveexpansion.FOREST);
-            if (!(forest instanceof Holder<?> forestHolder) || !forestHolder.isBound()) {
-                ForestBiomeGuard.pushSkip(true);
-                LogUtils.getLogger().warn("[Cave Expansion] Inverted forest is absent from the loaded biome registry");
-                return;
-            }
-        } catch (IllegalStateException e) {
-            ForestBiomeGuard.pushSkip(true);
-            LogUtils.getLogger().warn("[Cave Expansion] Inverted forest is absent from the loaded biome registry");
-            return;
+            T value = lookup.apply(key);
+            return value != null && (!(value instanceof Holder<?> holder) || holder.isBound());
+        } catch (IllegalStateException missing) {
+            LogUtils.getLogger().warn("[Cave Expansion] Missing biome {}", key.location());
+            return false;
         }
-        ForestBiomeGuard.pushSkip(false);
     }
 
     @Inject(method = "generateOverworldBiomes", at = @At("RETURN"))
     private static <T> void caveexpansion$afterBuild(Function<ResourceKey<Biome>, T> lookup,
                                                      CallbackInfoReturnable<Climate.ParameterList<T>> cir) {
-        boolean skipped = ForestBiomeGuard.popSkip();
-        if (!skipped && lookup.apply(Biomes.PLAINS) instanceof Holder<?>) {
-            LogUtils.getLogger().info("[Cave Expansion] Added inverted forest via OverworldBiomeBuilder");
-        }
+        ForestBiomeGuard.exit();
     }
 }

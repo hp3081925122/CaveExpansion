@@ -16,9 +16,9 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class MosslightVillage extends Structure {
+final class MosslightVillage extends CaveStructure {
     private static final String ID = "mosslight_village";
-    private static final Codec<MosslightVillage> CODEC = simpleCodec(MosslightVillage::new);
+    private static final Codec<MosslightVillage> CODEC = caveCodec(MosslightVillage::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final RegistryObject<StructureType<MosslightVillage>> TYPE =
@@ -34,8 +34,8 @@ final class MosslightVillage extends Structure {
         PIECES.register(bus);
     }
 
-    private MosslightVillage(StructureSettings settings) {
-        super(settings);
+    private MosslightVillage(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override

@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:life_essence"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:life_essence_ore"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.essence.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.essence.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/starsilver",
+  "rewards": {
+    "experience": 15
+  }
+}

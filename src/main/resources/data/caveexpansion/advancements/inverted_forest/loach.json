@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:filled_bucket",
+      "conditions": {
+        "item": {
+          "items": [
+            "caveexpansion:lantern_loach_bucket"
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:lantern_loach_bucket"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.loach.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.loach.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/stew",
+  "rewards": {
+    "experience": 15
+  }
+}

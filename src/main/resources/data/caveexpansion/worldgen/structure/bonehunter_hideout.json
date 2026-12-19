@@ -1,0 +1,47 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "bonehunter_hideout",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/bonehunter_hideout",
+    "spots": {
+      "caveexpansion:ossuary_sea/bonehunter_hideout": [
+        {
+          "pos": [
+            9,
+            1,
+            1
+          ],
+          "block": "minecraft:dark_oak_planks"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            6
+          ],
+          "block": "caveexpansion:cracked_silt"
+        },
+        {
+          "pos": [
+            12,
+            0,
+            6
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            3,
+            4,
+            2
+          ],
+          "block": "minecraft:black_wool"
+        }
+      ]
+    }
+  }
+}

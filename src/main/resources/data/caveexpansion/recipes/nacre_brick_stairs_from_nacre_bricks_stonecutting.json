@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "caveexpansion:nacre_bricks"
+  },
+  "result": "caveexpansion:nacre_brick_stairs",
+  "count": 1
+}

@@ -3,5 +3,89 @@
   "kind": "broken_arch",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/broken_arch",
+    "spots": {
+      "caveexpansion:forest_ruin/broken_arch_1": [
+        {
+          "pos": [
+            1,
+            0,
+            4
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            7
+          ],
+          "block": "minecraft:mossy_stone_bricks"
+        },
+        {
+          "pos": [
+            1,
+            6,
+            6
+          ],
+          "block": "minecraft:chiseled_stone_bricks"
+        }
+      ],
+      "caveexpansion:forest_ruin/broken_arch_2": [
+        {
+          "pos": [
+            0,
+            0,
+            9
+          ],
+          "block": "minecraft:moss_block"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            9
+          ],
+          "block": "minecraft:stone_bricks"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            5
+          ],
+          "block": "minecraft:tuff"
+        }
+      ],
+      "caveexpansion:forest_ruin/broken_arch_3": [
+        {
+          "pos": [
+            1,
+            6,
+            5
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            7
+          ],
+          "block": "minecraft:mossy_stone_bricks"
+        },
+        {
+          "pos": [
+            1,
+            0,
+            10
+          ],
+          "block": "minecraft:moss_block"
+        }
+      ]
+    }
+  }
 }

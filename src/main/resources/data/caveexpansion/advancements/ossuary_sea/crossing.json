@@ -1,0 +1,53 @@
+{
+  "criteria": {
+    "whale_reliquary": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/whale_reliquary"
+      }
+    },
+    "galleon_cargo": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/galleon_cargo"
+      }
+    },
+    "beacon_lens": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/beacon_lens"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:tide_horn"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.crossing.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.crossing.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "whale_reliquary"
+    ],
+    [
+      "galleon_cargo"
+    ],
+    [
+      "beacon_lens"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/by_air",
+  "rewards": {
+    "experience": 100,
+    "loot": [
+      "caveexpansion:advancement/ossuary_sea/voyage"
+    ]
+  }
+}

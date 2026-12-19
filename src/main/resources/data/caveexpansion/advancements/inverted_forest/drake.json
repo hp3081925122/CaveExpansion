@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:starsilver_drake"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:starsilver_mother_rock"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.drake.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.drake.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/tower",
+  "rewards": {
+    "experience": 80
+  }
+}

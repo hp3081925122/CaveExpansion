@@ -16,7 +16,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -29,9 +28,9 @@ import net.minecraftforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 /** 星根天井。井筒、树根和两座挑台都留在同一区块内，各段按从岩壁到栈道的顺序放置。 */
-final class StarrootSkylight extends Structure {
+final class StarrootSkylight extends CaveStructure {
     private static final String ID = "starroot_skylight";
-    private static final Codec<StarrootSkylight> CODEC = simpleCodec(StarrootSkylight::new);
+    private static final Codec<StarrootSkylight> CODEC = caveCodec(StarrootSkylight::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final RegistryObject<StructureType<StarrootSkylight>> TYPE =
@@ -45,8 +44,8 @@ final class StarrootSkylight extends Structure {
         PIECES.register(bus);
     }
 
-    private StarrootSkylight(StructureSettings settings) {
-        super(settings);
+    private StarrootSkylight(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override
@@ -64,6 +63,7 @@ final class StarrootSkylight extends Structure {
     public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
                            RandomSource random, BoundingBox clip, ChunkPos chunk, PiecesContainer pieces) {
         CanopyHamlet.stabilizeRoof(level, clip, pieces);
+        super.afterPlace(level, structures, generator, random, clip, chunk, pieces);
     }
 
     @Override

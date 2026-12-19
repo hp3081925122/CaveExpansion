@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:archaeology",
+  "random_sequence": "caveexpansion:archaeology/tidal_relics",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:explorer_pottery_sherd",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:nautilus_shell",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_pearl",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_token",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:whale_tear",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:whalesong_upgrade_smithing_template",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:starvine_silver_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:starvine_silver_ingot"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.starsilver.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.starsilver.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/root",
+  "rewards": {
+    "experience": 10
+  }
+}

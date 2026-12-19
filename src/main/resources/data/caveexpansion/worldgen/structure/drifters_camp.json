@@ -1,0 +1,47 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "drifters_camp",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/drifters_camp",
+    "spots": {
+      "caveexpansion:ossuary_sea/drifters_camp": [
+        {
+          "pos": [
+            4,
+            0,
+            5
+          ],
+          "block": "minecraft:hay_block"
+        },
+        {
+          "pos": [
+            11,
+            0,
+            5
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            6,
+            0,
+            10
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            12,
+            2,
+            5
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        }
+      ]
+    }
+  }
+}

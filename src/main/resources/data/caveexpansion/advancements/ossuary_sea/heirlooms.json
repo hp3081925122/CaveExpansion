@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "charm": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:reef_charm"
+      }
+    },
+    "maul": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:bell_maul"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:reef_charm"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.heirlooms.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.heirlooms.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "charm",
+      "maul"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/trophies",
+  "rewards": {
+    "experience": 25
+  }
+}

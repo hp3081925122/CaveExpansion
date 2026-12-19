@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  W",
+    " WP",
+    "W B"
+  ],
+  "key": {
+    "W": {
+      "item": "caveexpansion:whistle_reed"
+    },
+    "P": {
+      "item": "caveexpansion:tide_pearl"
+    },
+    "B": {
+      "item": "caveexpansion:dune_barb"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:skyline_rod",
+    "count": 1
+  }
+}

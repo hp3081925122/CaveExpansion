@@ -1,0 +1,74 @@
+{
+  "criteria": {
+    "corsair_captain": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:corsair_captain"
+            }
+          }
+        ]
+      }
+    },
+    "bell_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:bell_warden"
+            }
+          }
+        ]
+      }
+    },
+    "reef_crown": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:reef_crown"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:corsair_seal"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.trophies.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.trophies.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "corsair_captain"
+    ],
+    [
+      "bell_warden"
+    ],
+    [
+      "reef_crown"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/root",
+  "rewards": {
+    "experience": 80
+  }
+}

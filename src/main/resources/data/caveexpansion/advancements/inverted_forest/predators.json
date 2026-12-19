@@ -1,0 +1,91 @@
+{
+  "criteria": {
+    "angler_spider": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:angler_spider"
+            }
+          }
+        ]
+      }
+    },
+    "gloam_climber": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:gloam_climber"
+            }
+          }
+        ]
+      }
+    },
+    "lantern_mimic": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:lantern_mimic"
+            }
+          }
+        ]
+      }
+    },
+    "echo_bat": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:echo_bat"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:lure_bulb"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.predators.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.predators.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "angler_spider"
+    ],
+    [
+      "gloam_climber"
+    ],
+    [
+      "lantern_mimic"
+    ],
+    [
+      "echo_bat"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/silk",
+  "rewards": {
+    "experience": 40
+  }
+}

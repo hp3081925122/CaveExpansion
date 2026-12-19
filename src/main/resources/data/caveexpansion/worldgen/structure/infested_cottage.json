@@ -3,5 +3,45 @@
   "kind": "infested_cottage",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.4,
+    "loot_table": "caveexpansion:chests/hidden/infested_cottage",
+    "spots": {
+      "caveexpansion:forest_ruin/infested_cottage": [
+        {
+          "pos": [
+            3,
+            0,
+            4
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            8,
+            0,
+            5
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            5,
+            0,
+            2
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            3,
+            0,
+            10
+          ],
+          "block": "minecraft:moss_block"
+        }
+      ]
+    }
+  }
 }

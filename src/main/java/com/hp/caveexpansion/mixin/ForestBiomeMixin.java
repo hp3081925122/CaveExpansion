@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 注入原版地下群系构建流程，使原版主世界及复用原版地下群系的第三方区域（如 TerraBlender）均能自然生成倒悬森林。
+// 将两种洞厅注入原版地下群系构建流程。
 @Mixin(OverworldBiomeBuilder.class)
 abstract class ForestBiomeMixin {
     @Inject(method = "addUndergroundBiomes", at = @At("TAIL"))
     private void caveexpansion$forest(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer, CallbackInfo ci) {
-        ForestBiomeGuard.addInvertedForest(consumer);
+        ForestBiomeGuard.addCaverns(consumer);
     }
 }

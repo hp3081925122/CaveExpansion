@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:whale_fall",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 9,
+    "salt": 762931269,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
+  }
+}

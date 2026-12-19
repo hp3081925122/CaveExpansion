@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "caveexpansion:whalesong_block"
+    }
+  ],
+  "result": {
+    "item": "caveexpansion:whalesong_ingot",
+    "count": 9
+  }
+}

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "caveexpansion:starsilver_brick_wall"
+    "caveexpansion:starsilver_brick_wall",
+    "caveexpansion:abyssal_tile_wall",
+    "caveexpansion:salt_brick_wall",
+    "caveexpansion:nacre_brick_wall"
   ]
 }

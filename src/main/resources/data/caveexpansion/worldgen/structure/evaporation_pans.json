@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "evaporation_pans",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/evaporation_pans",
+    "spots": {
+      "caveexpansion:ossuary_sea/evaporation_pans": [
+        {
+          "pos": [
+            26,
+            0,
+            10
+          ],
+          "block": "minecraft:cut_sandstone"
+        },
+        {
+          "pos": [
+            16,
+            1,
+            22
+          ],
+          "block": "caveexpansion:salt_bricks"
+        },
+        {
+          "pos": [
+            2,
+            0,
+            21
+          ],
+          "block": "minecraft:cut_sandstone"
+        },
+        {
+          "pos": [
+            10,
+            6,
+            3
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            10,
+            1,
+            23
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        }
+      ]
+    }
+  }
+}

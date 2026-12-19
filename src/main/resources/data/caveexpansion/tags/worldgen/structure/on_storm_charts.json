@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "caveexpansion:privateer_drydock",
+    "caveexpansion:sunken_belfry",
+    "caveexpansion:crown_reef",
+    "caveexpansion:tide_observatory",
+    "caveexpansion:whalebone_cathedral"
+  ]
+}

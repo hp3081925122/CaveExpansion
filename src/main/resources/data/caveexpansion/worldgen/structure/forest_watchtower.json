@@ -3,5 +3,45 @@
   "kind": "forest_watchtower",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.1,
+    "loot_table": "caveexpansion:chests/hidden/forest_watchtower",
+    "spots": {
+      "caveexpansion:forest_ruin/forest_watchtower": [
+        {
+          "pos": [
+            6,
+            0,
+            5
+          ],
+          "block": "minecraft:rooted_dirt"
+        },
+        {
+          "pos": [
+            1,
+            4,
+            3
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            5,
+            8,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            4,
+            13,
+            4
+          ],
+          "block": "caveexpansion:gloam_log"
+        }
+      ]
+    }
+  }
 }

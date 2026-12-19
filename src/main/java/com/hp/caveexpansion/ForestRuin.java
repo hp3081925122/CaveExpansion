@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -24,7 +23,7 @@ import static com.hp.caveexpansion.Caveexpansion.MOD_ID;
 import static com.hp.caveexpansion.ForestLayout.SiteGroup;
 import static com.hp.caveexpansion.ForestTerrain.WATER_LINE;
 
-final class ForestRuin extends Structure {
+final class ForestRuin extends CaveStructure {
     private enum Kind implements StringRepresentable {
         LUMBERYARD("rotwood_lumberyard", 12, 11, 10, SiteGroup.YARD),
         COURTYARD("ancient_tree_courtyard", 14, 14, 18, SiteGroup.COURT),
@@ -65,7 +64,8 @@ final class ForestRuin extends Structure {
     // 墓园模板以地下主墓室的地板为底，地表在其上十格。
     private static final int CEMETERY_DEPTH = 10;
     private static final Codec<ForestRuin> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(ruin -> ruin.kind)
+            settingsCodec(instance), CACHE.forGetter(site -> site.cache),
+            StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(ruin -> ruin.kind)
     ).apply(instance, ForestRuin::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
@@ -80,8 +80,8 @@ final class ForestRuin extends Structure {
         PIECES.register(bus);
     }
 
-    private ForestRuin(StructureSettings settings, Kind kind) {
-        super(settings);
+    private ForestRuin(StructureSettings settings, Optional<HiddenCache> cache, Kind kind) {
+        super(settings, cache);
         this.kind = kind;
     }
 

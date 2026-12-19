@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "caveexpansion:archer_rescued"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:mosskin_quiver"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.rescue.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.rescue.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/broodmother",
+  "rewards": {
+    "experience": 85
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "caveexpansion:ossuary_sea/tide_pearl",
+  "display": {
+    "icon": {
+      "item": "caveexpansion:skyline_rod"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.float.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.float.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:skyline_rod"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rod"
+    ]
+  ],
+  "rewards": {
+    "experience": 10
+  }
+}

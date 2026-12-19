@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:life_essence"
+            ],
+            "nbt": "{CaveVitality:100.0f}"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:life_essence"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.vitality.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.vitality.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/essence",
+  "rewards": {
+    "experience": 35
+  }
+}

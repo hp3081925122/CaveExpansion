@@ -1,0 +1,71 @@
+{
+  "criteria": {
+    "salt_scute": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:salt_scute"
+            ]
+          }
+        ]
+      }
+    },
+    "dune_barb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:dune_barb"
+            ]
+          }
+        ]
+      }
+    },
+    "jelly_dew": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "caveexpansion:jelly_dew"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:salt_scute"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.gather.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.gather.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "salt_scute"
+    ],
+    [
+      "dune_barb"
+    ],
+    [
+      "jelly_dew"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/white_gold",
+  "rewards": {
+    "experience": 40,
+    "loot": [
+      "caveexpansion:advancement/ossuary_sea/salvage"
+    ]
+  }
+}

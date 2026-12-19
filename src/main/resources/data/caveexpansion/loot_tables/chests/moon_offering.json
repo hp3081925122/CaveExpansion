@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "caveexpansion:chests/moon_offering",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_pearl",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:whale_echo",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:tide_token",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "caveexpansion:nacre",
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

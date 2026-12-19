@@ -43,6 +43,13 @@ public final class ForestMobs {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
     private static final DeferredRegister<Item> MOB_ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
+    public static final RegistryObject<EntityType<SkyRay>> SKY_RAY = TYPES.register("sky_ray",
+            () -> EntityType.Builder.of(SkyRay::new, MobCategory.AMBIENT)
+                    .sized(1.9F, 0.58F).clientTrackingRange(8).updateInterval(2).build(MOD_ID + ":sky_ray"));
+    public static final RegistryObject<EntityType<BoneHermit>> BONE_HERMIT = TYPES.register("bone_hermit",
+            () -> EntityType.Builder.of(BoneHermit::new, MobCategory.CREATURE)
+                    .sized(0.92F, 0.87F).clientTrackingRange(7).build(MOD_ID + ":bone_hermit"));
+
     public static final RegistryObject<EntityType<StarMoth>> STAR_MOTH = TYPES.register("star_moth",
             () -> EntityType.Builder.of(StarMoth::new, MobCategory.AMBIENT)
                     .sized(0.48F, 0.37F).clientTrackingRange(6).updateInterval(2).build(MOD_ID + ":star_moth"));
@@ -212,6 +219,10 @@ public final class ForestMobs {
         MOB_ITEMS.register("bough_monkey_spawn_egg", () -> new ForgeSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, new Item.Properties()));
         MOB_ITEMS.register("gloam_owl_spawn_egg", () -> new ForgeSpawnEggItem(GLOAM_OWL, 0x183B46, 0xFFB841, new Item.Properties()));
         MOB_ITEMS.register("giant_star_moth_spawn_egg", () -> new ForgeSpawnEggItem(GIANT_STAR_MOTH, 0x19576D, 0xFEE084, new Item.Properties()));
+        MOB_ITEMS.register("sky_ray_spawn_egg",
+            () -> new ForgeSpawnEggItem(SKY_RAY, 0x315185, 0x62E7D7, new Item.Properties()));
+        MOB_ITEMS.register("bone_hermit_spawn_egg",
+            () -> new ForgeSpawnEggItem(BONE_HERMIT, 0xE7D5B1, 0xAE4535, new Item.Properties()));
         MOB_ITEMS.register("moss_antler_deer_spawn_egg", () -> new ForgeSpawnEggItem(MOSS_ANTLER_DEER, 0x965334, 0x919851, new Item.Properties()));
         MOB_ITEMS.register("tuftail_spawn_egg", () -> new ForgeSpawnEggItem(TUFTAIL, 0xB95D3A, 0xFAD39C, new Item.Properties()));
         MOB_ITEMS.register("parasol_crab_spawn_egg", () -> new ForgeSpawnEggItem(PARASOL_CRAB, 0x893046, 0xFFC15C, new Item.Properties()));
@@ -246,6 +257,7 @@ public final class ForestMobs {
         MinecraftForge.EVENT_BUS.addListener(ForestFloorSpawner::onLevelTick);
         MinecraftForge.EVENT_BUS.addListener(MosskinQuiverItem::onDamage);
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            ForestTriggers.register();
             GlovesCurio.register();
             QuiverCurio.register();
             TreantHeartCurio.register();
@@ -272,6 +284,8 @@ public final class ForestMobs {
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(SKY_RAY.get(), SkyRay.createAttributes().build());
+        event.put(BONE_HERMIT.get(), BoneHermit.createAttributes().build());
         event.put(STAR_MOTH.get(), StarMoth.createAttributes().build());
         event.put(GLOAM_OWL.get(), GloamOwl.createAttributes().build());
         event.put(GIANT_STAR_MOTH.get(), GiantStarMoth.createAttributes().build());
@@ -299,6 +313,10 @@ public final class ForestMobs {
     }
 
     private static void placements(SpawnPlacementRegisterEvent event) {
+        event.register(SKY_RAY.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SkyRay::canSpawn, REPLACE);
+        event.register(BONE_HERMIT.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BoneHermit::canSpawn, REPLACE);
         event.register(STAR_MOTH.get(), SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, StarMoth::canSpawn, REPLACE);
         event.register(BOUGH_MONKEY.get(), SpawnPlacements.Type.NO_RESTRICTIONS,

@@ -1,0 +1,39 @@
+{
+  "criteria": {
+    "starfruit_lantern": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:starfruit_lantern"
+      }
+    },
+    "starfruit_garland": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:starfruit_garland"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:starfruit_garland"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.lamplighter.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.lamplighter.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "starfruit_lantern",
+      "starfruit_garland"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/starfruit",
+  "rewards": {
+    "experience": 10
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "criteria": {
+    "tuftail": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:tuftail"
+            }
+          }
+        ]
+      }
+    },
+    "gloam_owl": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:gloam_owl"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:gloam_feather"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.companions.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.companions.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "tuftail"
+    ],
+    [
+      "gloam_owl"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/enchanted_fruit",
+  "rewards": {
+    "experience": 35
+  }
+}

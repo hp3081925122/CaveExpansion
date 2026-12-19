@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "GLG",
+    " B "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:brine_steel_ingot"
+    },
+    "L": {
+      "item": "caveexpansion:lure_bulb"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "caveexpansion:dune_barb"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:fog_lamp",
+    "count": 1
+  }
+}

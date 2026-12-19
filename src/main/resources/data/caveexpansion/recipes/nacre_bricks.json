@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CNC",
+    "CCC"
+  ],
+  "key": {
+    "N": {
+      "item": "caveexpansion:nacre"
+    },
+    "C": {
+      "item": "caveexpansion:tidal_chalk"
+    }
+  },
+  "result": {
+    "item": "caveexpansion:nacre_bricks",
+    "count": 8
+  }
+}

@@ -2,5 +2,65 @@
   "type": "caveexpansion:canopy_hamlet",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.35,
+    "loot_table": "caveexpansion:chests/hidden/canopy_hamlet",
+    "spots": {
+      "caveexpansion:canopy_hamlet/lift_foot": [
+        {
+          "pos": [
+            3,
+            2,
+            6
+          ],
+          "block": "minecraft:stone_bricks"
+        }
+      ],
+      "caveexpansion:canopy_hamlet/lodge": [
+        {
+          "pos": [
+            2,
+            5,
+            10
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            6,
+            5,
+            5
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ],
+      "caveexpansion:canopy_hamlet/watch": [
+        {
+          "pos": [
+            4,
+            5,
+            9
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            13,
+            10,
+            13
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            9,
+            5,
+            10
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ]
+    }
+  }
 }

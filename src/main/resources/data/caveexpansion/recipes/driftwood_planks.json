@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "caveexpansion:driftwood_logs"
+    }
+  ],
+  "result": {
+    "item": "caveexpansion:driftwood_planks",
+    "count": 4
+  }
+}

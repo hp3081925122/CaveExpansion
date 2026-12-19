@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "caveexpansion:enchanted_starfruit"
+          ]
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "caveexpansion:enchanted_starfruit"
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.enchanted_fruit.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.enchanted_fruit.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/starfruit",
+  "rewards": {
+    "experience": 15
+  }
+}

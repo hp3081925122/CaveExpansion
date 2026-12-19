@@ -3,5 +3,53 @@
   "kind": "rotwood_lumberyard",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.5,
+    "loot_table": "caveexpansion:chests/hidden/rotwood_lumberyard",
+    "spots": {
+      "caveexpansion:forest_ruin/rotwood_lumberyard": [
+        {
+          "pos": [
+            4,
+            0,
+            6
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            4,
+            2,
+            12
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            20,
+            2,
+            4
+          ],
+          "block": "caveexpansion:decayed_log"
+        },
+        {
+          "pos": [
+            2,
+            2,
+            7
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            21,
+            0,
+            12
+          ],
+          "block": "caveexpansion:leaf_mould"
+        }
+      ]
+    }
+  }
 }

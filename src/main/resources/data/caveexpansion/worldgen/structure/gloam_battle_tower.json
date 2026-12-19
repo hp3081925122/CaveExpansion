@@ -3,5 +3,61 @@
   "kind": "gloam_battle_tower",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.65,
+    "loot_table": "caveexpansion:chests/hidden/gloam_battle_tower",
+    "spots": {
+      "caveexpansion:forest_ruin/gloam_battle_tower": [
+        {
+          "pos": [
+            8,
+            0,
+            3
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            13,
+            7,
+            17
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            12,
+            14,
+            17
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            6,
+            29,
+            19
+          ],
+          "block": "caveexpansion:gloam_planks"
+        },
+        {
+          "pos": [
+            7,
+            35,
+            3
+          ],
+          "block": "caveexpansion:gloam_log"
+        },
+        {
+          "pos": [
+            18,
+            42,
+            14
+          ],
+          "block": "caveexpansion:gloam_planks"
+        }
+      ]
+    }
+  }
 }

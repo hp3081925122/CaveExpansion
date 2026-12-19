@@ -1,0 +1,55 @@
+{
+  "structures": [
+    {
+      "structure": "caveexpansion:drifters_camp",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:broken_aqueduct",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:fossil_shelf",
+      "weight": 6
+    },
+    {
+      "structure": "caveexpansion:toll_booth",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:jelly_nursery",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:shell_shrine",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:abandoned_skiff",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:windchime_arch",
+      "weight": 4
+    },
+    {
+      "structure": "caveexpansion:fox_den",
+      "weight": 5
+    },
+    {
+      "structure": "caveexpansion:bonehunter_hideout",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 3,
+    "separation": 1,
+    "salt": 762931487,
+    "locate_offset": [
+      8,
+      -12,
+      8
+    ]
+  }
+}

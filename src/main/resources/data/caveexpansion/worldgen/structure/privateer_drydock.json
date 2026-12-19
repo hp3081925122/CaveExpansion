@@ -1,0 +1,55 @@
+{
+  "type": "caveexpansion:ossuary_site",
+  "kind": "privateer_drydock",
+  "biomes": "caveexpansion:ossuary_sea",
+  "step": "underground_decoration",
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.35,
+    "loot_table": "caveexpansion:chests/hidden/privateer_drydock",
+    "spots": {
+      "caveexpansion:ossuary_sea/privateer_drydock": [
+        {
+          "pos": [
+            31,
+            0,
+            30
+          ],
+          "block": "caveexpansion:timber_crate"
+        },
+        {
+          "pos": [
+            26,
+            0,
+            14
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            31,
+            4,
+            8
+          ],
+          "block": "caveexpansion:driftwood_planks"
+        },
+        {
+          "pos": [
+            16,
+            0,
+            14
+          ],
+          "block": "caveexpansion:abyssal_shale"
+        },
+        {
+          "pos": [
+            37,
+            0,
+            25
+          ],
+          "block": "caveexpansion:abyssal_tiles"
+        }
+      ]
+    }
+  }
+}
