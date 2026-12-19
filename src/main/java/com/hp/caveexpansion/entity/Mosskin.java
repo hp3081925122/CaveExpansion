@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -223,6 +224,7 @@ public final class Mosskin extends PathfinderMob implements Merchant {
     public void notifyTrade(MerchantOffer offer) {
         if (ranch != null) ranch.sold(offer);
         offer.increaseUses();
+        if (customer instanceof ServerPlayer player) ForestTriggers.MOSSKIN_TRADE.get().trigger(player);
         level().broadcastEntityEvent(this, GREETING_EVENT);
     }
 

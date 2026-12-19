@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "caveexpansion:block/harbor_lamp"
+    "end": "caveexpansion:block/harbor_lamp_top",
+    "side": "caveexpansion:block/harbor_lamp"
   }
 }

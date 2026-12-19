@@ -3,5 +3,17 @@
   "kind": "toll_booth",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/toll_booth",
+    "spots": {
+      "caveexpansion:ossuary_sea/toll_booth": [
+        {"pos": [3, 0, 3], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [1, 2, 3], "block": "caveexpansion:salt_bricks"},
+        {"pos": [3, 7, 7], "block": "minecraft:dark_oak_planks"},
+        {"pos": [3, 0, 6], "block": "caveexpansion:driftwood_planks"}
+      ]
+    }
+  }
 }

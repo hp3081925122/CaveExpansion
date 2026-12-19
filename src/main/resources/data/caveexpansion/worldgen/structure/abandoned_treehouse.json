@@ -3,5 +3,18 @@
   "kind": "abandoned_treehouse",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.1,
+    "loot_table": "caveexpansion:chests/hidden/abandoned_treehouse",
+    "spots": {
+      "caveexpansion:canopy_sites/abandoned_treehouse": [
+        {"pos": [7, 5, 8], "block": "caveexpansion:decayed_planks"},
+        {"pos": [8, 5, 11], "block": "caveexpansion:decayed_planks"},
+        {"pos": [13, 5, 13], "block": "minecraft:moss_block"},
+        {"pos": [10, 8, 6], "block": "caveexpansion:decayed_planks"},
+        {"pos": [5, 5, 11], "block": "caveexpansion:gloam_planks"}
+      ]
+    }
+  }
 }

@@ -2,6 +2,9 @@ package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.OssuarySea;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -19,6 +22,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = Caveexpansion.MOD_ID, value = Dist.CLIENT)
 public final class OssuaryAtmosphere {
@@ -102,7 +107,11 @@ public final class OssuaryAtmosphere {
     }
 
     private static final class Minnow extends TextureSheetParticle {
+        private static boolean loggedMirror;
         private final float phase;
+        private final Vector3f normal = new Vector3f();
+        private boolean mirrored;
+        private float heading;
 
         Minnow(ClientLevel level, SpriteSet sprites, double x, double y, double z, double vx, double vz) {
             super(level, x, y, z);
@@ -124,6 +133,29 @@ public final class OssuaryAtmosphere {
             super.tick();
             setAlpha(Math.clamp(Math.min(age, lifetime - age) / 20.0F, 0, 1) * flood * 0.62F);
         }
+
+        @Override
+        protected void renderRotatedQuad(VertexConsumer buffer, Camera camera, Quaternionf rotation, float partialTick) {
+            var eye = camera.getPosition();
+            // 位移与视线的叉积同时计入透视缩短，鱼游向镜头时也能沿画面中的轨迹转向。
+            normal.set((float)(x - xo), (float)(y - yo), (float)(z - zo))
+                    .cross((float)(x - eye.x), (float)(y - eye.y), (float)(z - eye.z));
+            float right = normal.dot(camera.getUpVector());
+            float up = normal.dot(camera.getLeftVector());
+            if (right * right + up * up > 1.0E-6F) {
+                // 原图鱼头朝右。近乎竖直时保持上次的翻面，避免背鳍来回跳动。
+                if (Math.abs(right) > 0.04F * Math.abs(up)) mirrored = right < 0;
+                heading = (float)(mirrored ? Mth.atan2(-up, -right) : Mth.atan2(up, right));
+                if (mirrored && !loggedMirror) {
+                    loggedMirror = true;
+                    LogUtils.getLogger().debug("[Cave Expansion] Mirrored tide minnow: right={}, up={}, heading={}", right, up, heading);
+                }
+            }
+            super.renderRotatedQuad(buffer, camera, rotation.rotateZ(heading), partialTick);
+        }
+
+        @Override protected float getU0() { return mirrored ? super.getU1() : super.getU0(); }
+        @Override protected float getU1() { return mirrored ? super.getU0() : super.getU1(); }
 
         @Override public int getLightColor(float partialTick) { return LightTexture.FULL_BRIGHT; }
         @Override public ParticleRenderType getRenderType() { return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT; }

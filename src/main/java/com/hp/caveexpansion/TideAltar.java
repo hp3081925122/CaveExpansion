@@ -17,19 +17,34 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.EventHooks;
 
 final class TideAltar extends Block {
     final TideEncounter challenge;
+    private final VoxelShape shape;
 
     TideAltar(Properties properties, TideEncounter challenge) {
         super(properties);
         this.challenge = challenge;
+        this.shape = switch (challenge) {
+            case CAPTAIN -> SeaRelicShapes.CORSAIR_HELM;
+            case WARDEN -> SeaRelicShapes.BELL_PLINTH;
+            case CROWN -> SeaRelicShapes.REEF_THRONE;
+            case NAVIGATOR -> SeaRelicShapes.STAR_ALTAR;
+            case LEVIATHAN -> SeaRelicShapes.BONE_ALTAR;
+        };
+    }
+
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape;
     }
 
     private Item offering() {

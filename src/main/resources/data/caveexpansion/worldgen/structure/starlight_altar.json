@@ -3,5 +3,18 @@
   "kind": "starlight_altar",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/starlight_altar",
+    "spots": {
+      "caveexpansion:canopy_sites/starlight_altar": [
+        {"pos": [3, 5, 6], "block": "minecraft:moss_block"},
+        {"pos": [16, 5, 12], "block": "minecraft:moss_block"},
+        {"pos": [8, 4, 7], "block": "minecraft:polished_deepslate"},
+        {"pos": [12, 3, 12], "block": "minecraft:polished_deepslate"},
+        {"pos": [9, 3, 15], "block": "minecraft:polished_deepslate"}
+      ]
+    }
+  }
 }

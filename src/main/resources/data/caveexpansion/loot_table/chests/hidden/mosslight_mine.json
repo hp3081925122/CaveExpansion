@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/hidden/pools/trail_kit"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/mine"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "caveexpansion:raw_starvine_silver", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 4, "max": 7}}]},
+        {"type": "minecraft:item", "name": "minecraft:powered_rail", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:activator_rail", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:minecart", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:iron_pickaxe", "weight": 3, "functions": [{"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 14, "max": 20}, "options": "#minecraft:on_random_loot"}]},
+        {"type": "minecraft:item", "name": "caveexpansion:echo_membrane", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.34}],
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/bonus/delver"}
+      ]
+    }
+  ]
+}

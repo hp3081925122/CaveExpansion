@@ -1,0 +1,58 @@
+{
+  "criteria": {
+    "mosskin_warrior": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:mosskin_warrior"
+            }
+          }
+        ]
+      }
+    },
+    "waystation_keeper": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:waystation_keeper"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.trade_route.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.trade_route.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "mosskin_warrior"
+    ],
+    [
+      "waystation_keeper"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/duel",
+  "rewards": {
+    "experience": 35
+  }
+}

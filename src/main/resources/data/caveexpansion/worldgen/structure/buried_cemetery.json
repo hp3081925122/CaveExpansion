@@ -3,5 +3,18 @@
   "kind": "buried_cemetery",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.5,
+    "loot_table": "caveexpansion:chests/hidden/buried_cemetery",
+    "spots": {
+      "caveexpansion:forest_ruin/buried_cemetery": [
+        {"pos": [4, 10, 5], "block": "minecraft:moss_block"},
+        {"pos": [20, 10, 23], "block": "minecraft:moss_block"},
+        {"pos": [3, 0, 5], "block": "minecraft:deepslate_tiles"},
+        {"pos": [21, 0, 13], "block": "minecraft:deepslate_bricks"},
+        {"pos": [8, 1, 3], "block": "minecraft:chiseled_tuff_bricks"}
+      ]
+    }
+  }
 }

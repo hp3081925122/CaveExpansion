@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -167,6 +168,7 @@ public final class GiantStarMoth extends TamableAnimal {
             if (canFeed) {
                 if (potions.preserve(this, player)) {
                     stack.consume(1, player);
+                    if (player instanceof ServerPlayer ownerPlayer) ForestTriggers.MOTH_PRESERVED.get().trigger(ownerPlayer);
                     level().broadcastEntityEvent(this, ANIM_HEART);
                 } else {
                     rejectFeed();
@@ -240,6 +242,9 @@ public final class GiantStarMoth extends TamableAnimal {
         }
         feeds.put(feed, count + 1);
         stack.consume(1, player);
+        if (feeds.size() == MothFeed.values().length && player instanceof ServerPlayer owner) {
+            ForestTriggers.MOTH_TRAINED.get().trigger(owner);
+        }
         level().broadcastEntityEvent(this, anim);
     }
 

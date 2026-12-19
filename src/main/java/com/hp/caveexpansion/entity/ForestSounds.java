@@ -11,8 +11,6 @@ final class ForestSounds {
     static final DeferredRegister<SoundEvent> EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
     static final DeferredHolder<SoundEvent, SoundEvent> OSSUARY_MUSIC =
             EVENTS.register("music.ossuary_sea", SoundEvent::createVariableRangeEvent);
-    static final DeferredHolder<SoundEvent, SoundEvent> SEA_DISC =
-            EVENTS.register("music_disc.after_the_ebb", SoundEvent::createVariableRangeEvent);
     static final DeferredHolder<SoundEvent, SoundEvent> WHALE_SONG = sound("hymn_whale.song");
     static final DeferredHolder<SoundEvent, SoundEvent> WHALE_CALL = sound("hymn_whale.call");
 

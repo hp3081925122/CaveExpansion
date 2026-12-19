@@ -1,5 +1,6 @@
 package com.hp.caveexpansion;
 
+import com.hp.caveexpansion.Saltworks.Host;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -31,6 +32,15 @@ final class OssuaryTerrain {
         this.terrain = terrain;
     }
 
+    // 在覆盖原地层之前确定母岩，菊石页岩也沿用页岩底纹。
+    private BlockState ironIn(BlockState rock) {
+        return iron.setValue(Saltworks.BrineIronOre.HOST, rock == silt ? Host.SILT : rock == chalk ? Host.CHALK : Host.SHALE);
+    }
+
+    private BlockState pearlIn(BlockState rock) {
+        return pearl.setValue(Saltworks.Pearlstone.HOST, rock == salt ? Host.SALT : rock == chalk ? Host.CHALK : Host.SHALE);
+    }
+
     void column(int x, int z, int low, int high, boolean reserved) {
         long hash = terrain.hash(x, z);
         double streak = terrain.noise(x, z, 19);
@@ -49,16 +59,16 @@ final class OssuaryTerrain {
             int y = low - i;
             BlockState layer = y < -40 || i > 3 ? shale : (top == silt && i == 1 ? silt : chalk);
             if (layer == shale && vein > 0.28 && ((hash >>> (i * 5)) & 31) == 0) layer = shell;
-            if (ironSeam && (i == center || i == center + 1 && (hash & 3) == 0)) layer = iron;
-            else if (pearlSeam && i == center) layer = pearl;
+            if (ironSeam && (i == center || i == center + 1 && (hash & 3) == 0)) layer = ironIn(layer);
+            else if (pearlSeam && i == center) layer = pearlIn(layer);
             put(x, y, z, layer);
         }
         // 潮光晶沿干涸的水痕成段析出，遗迹内让灯和木栈桥承担照明。
         double stratum = terrain.noise(x, z, 8);
         boolean lamp = Math.abs(vein - 0.12) < 0.041 && stratum > (reserved ? 0.32 : 0.17);
         if (top == shale && (hash & 63) == 0) top = shell;
-        if (ironSeam && (center <= 1 || top == shale)) top = iron;
-        if (pearlSeam && (center <= 1 || top == chalk)) top = pearl;
+        if (ironSeam && (center <= 1 || top == shale)) top = ironIn(top);
+        if (pearlSeam && (center <= 1 || top == chalk)) top = pearlIn(top);
         put(x, low, z, lamp ? light : top);
 
         int drop = (int)Math.max(0, (detail - 0.33) * 8 + 3 * streak);

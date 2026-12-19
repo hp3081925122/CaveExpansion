@@ -3,5 +3,17 @@
   "kind": "mushroom_cottage",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.3,
+    "loot_table": "caveexpansion:chests/hidden/mushroom_cottage",
+    "spots": {
+      "caveexpansion:forest_ruin/mushroom_cottage": [
+        {"pos": [5, 0, 3], "block": "caveexpansion:gloam_planks"},
+        {"pos": [4, 5, 4], "block": "caveexpansion:gloam_planks"},
+        {"pos": [9, 0, 10], "block": "minecraft:moss_block"},
+        {"pos": [8, 4, 5], "block": "caveexpansion:stripped_gloam_log"}
+      ]
+    }
+  }
 }

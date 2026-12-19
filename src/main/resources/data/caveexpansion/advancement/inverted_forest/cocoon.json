@@ -1,0 +1,44 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "caveexpansion:star_moth_cocoon"
+        },
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:giant_star_moth"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:star_moth_cocoon",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.cocoon.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.cocoon.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/rider",
+  "rewards": {
+    "experience": 15
+  }
+}

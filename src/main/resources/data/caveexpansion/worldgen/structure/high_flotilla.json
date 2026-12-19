@@ -3,5 +3,18 @@
   "kind": "high_flotilla",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.35,
+    "loot_table": "caveexpansion:chests/hidden/high_flotilla",
+    "spots": {
+      "caveexpansion:ossuary_sea/high_flotilla": [
+        {"pos": [24, 10, 4], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [16, 10, 20], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [10, 10, 4], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [36, 10, 18], "block": "minecraft:dark_oak_planks"},
+        {"pos": [24, 15, 3], "block": "minecraft:bricks"}
+      ]
+    }
+  }
 }

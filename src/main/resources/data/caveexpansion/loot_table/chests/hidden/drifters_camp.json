@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/ossuary/pantry"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/hidden/pools/shore_salvage"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:flint_and_steel", "weight": 2},
+        {"type": "minecraft:item", "name": "caveexpansion:sea_salt", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 6}}]},
+        {"type": "minecraft:item", "name": "minecraft:torch", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 6, "max": 10}}]},
+        {"type": "minecraft:item", "name": "minecraft:leather", "weight": 2, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]},
+        {"type": "minecraft:item", "name": "minecraft:compass", "weight": 2},
+        {"type": "minecraft:item", "name": "minecraft:campfire"}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {"type": "minecraft:loot_table", "value": "caveexpansion:chests/hidden/pools/workshop"}
+      ]
+    }
+  ]
+}

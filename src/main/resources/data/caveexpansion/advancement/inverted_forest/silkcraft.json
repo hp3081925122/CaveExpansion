@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "living_grapple": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:living_grapple"
+      }
+    },
+    "broodmother_silk_gloves": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:broodmother_silk_gloves"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:living_grapple",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.silkcraft.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.silkcraft.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "living_grapple"
+    ],
+    [
+      "broodmother_silk_gloves"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/broodmother",
+  "rewards": {
+    "experience": 45
+  }
+}

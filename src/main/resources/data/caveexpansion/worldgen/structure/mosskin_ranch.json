@@ -3,5 +3,18 @@
   "kind": "mosskin_ranch",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.65,
+    "loot_table": "caveexpansion:chests/hidden/mosskin_ranch",
+    "spots": {
+      "caveexpansion:forest_ruin/mosskin_ranch": [
+        {"pos": [3, 0, 5], "block": "caveexpansion:gloam_planks"},
+        {"pos": [7, 0, 5], "block": "caveexpansion:gloam_planks"},
+        {"pos": [3, 0, 18], "block": "caveexpansion:leaf_mould"},
+        {"pos": [19, 0, 17], "block": "minecraft:moss_block"},
+        {"pos": [5, 2, 3], "block": "caveexpansion:gloam_planks"}
+      ]
+    }
+  }
 }

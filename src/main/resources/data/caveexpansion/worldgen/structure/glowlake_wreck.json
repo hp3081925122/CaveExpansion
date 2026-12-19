@@ -3,5 +3,17 @@
   "kind": "glowlake_wreck",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.65,
+    "loot_table": "caveexpansion:chests/hidden/glowlake_wreck",
+    "spots": {
+      "caveexpansion:forest_ruin/glowlake_wreck": [
+        {"pos": [4, 1, 3], "block": "caveexpansion:decayed_planks"},
+        {"pos": [11, 1, 4], "block": "caveexpansion:decayed_planks"},
+        {"pos": [7, 5, 2], "block": "caveexpansion:gloam_planks"},
+        {"pos": [14, 3, 5], "block": "caveexpansion:decayed_log"}
+      ]
+    }
+  }
 }

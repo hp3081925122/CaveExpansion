@@ -1,3 +1,10 @@
 {
-  "parent": "caveexpansion:block/tide_clam"
+  "parent": "caveexpansion:block/tide_clam",
+  "display": {
+    "gui": {
+      "rotation": [20, -20, 0],
+      "translation": [0, 2.75, 0],
+      "scale": [0.9, 0.9, 0.9]
+    }
+  }
 }

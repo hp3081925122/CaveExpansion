@@ -65,7 +65,7 @@ public final class SeaRelics {
     static final DeferredBlock<Chime> CHIME = BLOCKS.registerBlock("tide_chime", Chime::new,
             Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion().sound(SoundType.AMETHYST));
     static final DeferredBlock<Vault> VAULT = BLOCKS.registerBlock("tide_lock", Vault::new,
-            Properties.ofFullCopy(Blocks.DEEPSLATE_TILES).strength(20, 1200).pushReaction(PushReaction.BLOCK)
+            Properties.ofFullCopy(Blocks.DEEPSLATE_TILES).noOcclusion().strength(20, 1200).pushReaction(PushReaction.BLOCK)
                     .lightLevel(state -> 4 + state.getValue(STAGE) * 4));
     static final DeferredBlock<TideAltar> HELM = altar("corsair_helm", CAPTAIN);
     static final DeferredBlock<TideAltar> BELL = altar("bell_plinth", WARDEN);
@@ -74,7 +74,7 @@ public final class SeaRelics {
     static final DeferredBlock<TideAltar> BONE = altar("bone_altar", LEVIATHAN);
 
     private static DeferredBlock<TideAltar> altar(String id, com.hp.caveexpansion.entity.TideEncounter kind) {
-        return BLOCKS.registerBlock(id, p -> new TideAltar(p, kind), Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+        return BLOCKS.registerBlock(id, p -> new TideAltar(p, kind), Properties.ofFullCopy(Blocks.DEEPSLATE_TILES).noOcclusion()
                 .strength(7, 1200).lightLevel(state -> kind.boss() ? 12 : 8).pushReaction(PushReaction.BLOCK));
     }
 
@@ -193,8 +193,6 @@ public final class SeaRelics {
     }
 
     static final class SaltPan extends Block {
-        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
-
         SaltPan(Properties properties) {
             super(properties);
             registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
@@ -205,7 +203,7 @@ public final class SeaRelics {
         }
 
         @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SeaRelicShapes.BRINE_PAN;
         }
 
         @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -245,6 +243,10 @@ public final class SeaRelics {
     }
 
     static final class Font extends Block {
+        @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SeaRelicShapes.MOON_FONT;
+        }
+
         Font(Properties properties) {
             super(properties);
             registerDefaultState(stateDefinition.any().setValue(READY, true));

@@ -193,6 +193,7 @@ public final class ForestMobs {
 
     public static void register(IEventBus bus) {
         ForestSounds.EVENTS.register(bus);
+        ForestTriggers.TYPES.register(bus);
         TYPES.register(bus);
         MOB_ITEMS.registerItem("bough_monkey_spawn_egg", props -> new DeferredSpawnEggItem(BOUGH_MONKEY, 0x36394D, 0xB6F0B9, props));
         MOB_ITEMS.registerItem("gloam_owl_spawn_egg", props -> new DeferredSpawnEggItem(GLOAM_OWL, 0x183B46, 0xFFB841, props));

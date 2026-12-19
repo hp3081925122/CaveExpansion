@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "caveexpansion:amber_stew"
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:amber_stew",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.stew.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.stew.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/starfruit",
+  "rewards": {
+    "experience": 20
+  }
+}

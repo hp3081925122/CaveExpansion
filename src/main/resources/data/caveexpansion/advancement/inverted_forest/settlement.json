@@ -1,0 +1,46 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": [
+                  "caveexpansion:mosslight_village",
+                  "caveexpansion:canopy_hamlet"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:gloam_door",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.settlement.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.settlement.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/root",
+  "rewards": {
+    "experience": 10
+  }
+}

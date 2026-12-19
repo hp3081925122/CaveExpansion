@@ -1,0 +1,44 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:mourner_pottery_sherd",
+            "count": {
+              "min": 3
+            },
+            "components": {
+              "minecraft:item_name": "{\"translate\":\"item.caveexpansion.grave_seal\"}",
+              "minecraft:enchantment_glint_override": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:mourner_pottery_sherd",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.sherds.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.sherds.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/tree_cache",
+  "rewards": {
+    "experience": 35
+  }
+}

@@ -2,5 +2,23 @@
   "type": "caveexpansion:lantern_waystation",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.1,
+    "loot_table": "caveexpansion:chests/hidden/lantern_waystation",
+    "spots": {
+      "caveexpansion:lantern_waystation/beacon": [
+        {"pos": [5, 5, 1], "block": "caveexpansion:gloam_planks"}
+      ],
+      "caveexpansion:lantern_waystation/entry": [
+        {"pos": [4, 0, 14], "block": "minecraft:deepslate_bricks"},
+        {"pos": [3, 6, 4], "block": "caveexpansion:gloam_planks"}
+      ],
+      "caveexpansion:lantern_waystation/workshop": [
+        {"pos": [7, 5, 7], "block": "caveexpansion:gloam_planks"},
+        {"pos": [8, 10, 10], "block": "caveexpansion:gloam_planks"},
+        {"pos": [7, 11, 3], "block": "caveexpansion:gloam_planks"}
+      ]
+    }
+  }
 }

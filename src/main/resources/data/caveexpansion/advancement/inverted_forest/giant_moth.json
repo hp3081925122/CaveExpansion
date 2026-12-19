@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:giant_star_moth"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:giant_star_moth_spawn_egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.giant_moth.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.giant_moth.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/pollen",
+  "rewards": {
+    "experience": 30
+  }
+}

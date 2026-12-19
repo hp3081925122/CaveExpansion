@@ -3,5 +3,18 @@
   "kind": "pearl_hatchery",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/pearl_hatchery",
+    "spots": {
+      "caveexpansion:ossuary_sea/pearl_hatchery": [
+        {"pos": [4, 1, 5], "block": "caveexpansion:timber_crate"},
+        {"pos": [24, 0, 18], "block": "caveexpansion:salt_bricks"},
+        {"pos": [20, 1, 19], "block": "caveexpansion:nacre_bricks"},
+        {"pos": [10, 4, 5], "block": "caveexpansion:nacre_bricks"},
+        {"pos": [21, 0, 8], "block": "caveexpansion:salt_bricks"}
+      ]
+    }
+  }
 }

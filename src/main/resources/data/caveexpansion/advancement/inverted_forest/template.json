@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:aether_amber_upgrade_smithing_template"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:aether_amber_upgrade_smithing_template",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.template.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.template.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/amber",
+  "rewards": {
+    "experience": 30
+  }
+}

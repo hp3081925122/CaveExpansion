@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "gloam_stump": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/gloam_stump"
+      }
+    },
+    "hollow_log": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/hollow_log"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:gloam_log",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.tree_cache.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.tree_cache.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "gloam_stump",
+      "hollow_log"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/root",
+  "rewards": {
+    "experience": 15
+  }
+}

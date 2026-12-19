@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:starvine_silver_furnace"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:starvine_silver_furnace",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.furnace.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.furnace.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/starsilver",
+  "rewards": {
+    "experience": 15
+  }
+}

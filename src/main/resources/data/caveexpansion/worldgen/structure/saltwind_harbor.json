@@ -3,5 +3,18 @@
   "kind": "saltwind_harbor",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/saltwind_harbor",
+    "spots": {
+      "caveexpansion:ossuary_sea/saltwind_harbor": [
+        {"pos": [19, 6, 31], "block": "caveexpansion:timber_crate"},
+        {"pos": [51, 5, 14], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [28, 10, 13], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [7, 0, 43], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [33, 6, 5], "block": "caveexpansion:abyssal_shale"}
+      ]
+    }
+  }
 }

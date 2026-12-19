@@ -14,7 +14,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.bus.api.IEventBus;
@@ -24,7 +23,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.*;
 import static com.hp.caveexpansion.ForestTerrain.smooth;
 
-final class OssuarySite extends Structure {
+final class OssuarySite extends CaveStructure {
     // 同一组的最小间距由结构集保证。不同组按下面的顺序留地，低优先级只查询更早的组。
     private enum Zone {
         WHALE("ossuary_whales", 46), LANDMARK("ossuary_sites", 29),
@@ -99,7 +98,8 @@ final class OssuarySite extends Structure {
 
     static final int BLEND = 10;
     private static final MapCodec<OssuarySite> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            settingsCodec(instance), StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(site -> site.kind)
+            settingsCodec(instance), CACHE.forGetter(site -> site.cache),
+            StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(site -> site.kind)
     ).apply(instance, OssuarySite::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
@@ -115,8 +115,8 @@ final class OssuarySite extends Structure {
         PIECES.register(bus);
     }
 
-    private OssuarySite(StructureSettings settings, Kind kind) {
-        super(settings);
+    private OssuarySite(StructureSettings settings, Optional<HiddenCache> cache, Kind kind) {
+        super(settings, cache);
         this.kind = kind;
     }
 

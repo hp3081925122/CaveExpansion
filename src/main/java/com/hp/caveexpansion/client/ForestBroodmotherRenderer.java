@@ -25,9 +25,16 @@ final class ForestBroodmotherRenderer extends MobRenderer<ForestBroodmother, For
     }
 
     static final class Young extends SpiderRenderer<Broodling> {
+        private static final ResourceLocation SKIN = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/entity/broodling.png");
+
         Young(EntityRendererProvider.Context context) {
             super(context);
             shadowRadius = 0.4F;
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Broodling child) {
+            return SKIN;
         }
 
         @Override

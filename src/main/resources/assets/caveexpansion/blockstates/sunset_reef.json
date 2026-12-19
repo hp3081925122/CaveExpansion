@@ -1,5 +1,14 @@
 {
   "variants": {
-    "": {"model": "caveexpansion:block/sunset_reef"}
+    "": [
+      { "model": "caveexpansion:block/sunset_reef" },
+      { "model": "caveexpansion:block/sunset_reef", "y": 90 },
+      { "model": "caveexpansion:block/sunset_reef", "y": 180 },
+      { "model": "caveexpansion:block/sunset_reef", "y": 270 },
+      { "model": "caveexpansion:block/sunset_reef", "x": 180 },
+      { "model": "caveexpansion:block/sunset_reef", "x": 180, "y": 90 },
+      { "model": "caveexpansion:block/sunset_reef", "x": 180, "y": 180 },
+      { "model": "caveexpansion:block/sunset_reef", "x": 180, "y": 270 }
+    ]
   }
 }

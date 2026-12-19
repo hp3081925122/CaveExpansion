@@ -174,13 +174,5 @@
         "volume": 0.4
       }
     ]
-  },
-  "music_disc.after_the_ebb": {
-    "sounds": [
-      {
-        "name": "caveexpansion:records/after_the_ebb",
-        "stream": true
-      }
-    ]
   }
 }

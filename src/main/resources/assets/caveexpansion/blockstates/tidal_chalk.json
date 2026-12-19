@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "caveexpansion:block/tidal_chalk"
-    }
+    "": [
+      {"model": "caveexpansion:block/tidal_chalk"},
+      {"model": "caveexpansion:block/tidal_chalk", "y": 90},
+      {"model": "caveexpansion:block/tidal_chalk", "y": 180},
+      {"model": "caveexpansion:block/tidal_chalk", "y": 270}
+    ]
   }
 }

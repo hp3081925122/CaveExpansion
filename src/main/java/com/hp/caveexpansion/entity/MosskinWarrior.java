@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -159,6 +160,7 @@ public final class MosskinWarrior extends ForestMerchant {
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 0.9F);
         if (source.getEntity() instanceof Player player) {
             player.displayClientMessage(Component.translatable("message.caveexpansion.warrior.yield"), true);
+            if (player instanceof ServerPlayer winner) ForestTriggers.WARRIOR_YIELD.get().trigger(winner);
         }
     }
 

@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "caveexpansion:chests/gloam_tower_crown"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:gloam_barrel",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.tower.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.tower.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/tree_cache",
+  "rewards": {
+    "experience": 80
+  }
+}

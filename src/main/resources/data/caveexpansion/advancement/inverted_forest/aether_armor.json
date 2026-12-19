@@ -1,0 +1,54 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "caveexpansion:aether_amber_helmet"
+                },
+                "chest": {
+                  "items": "caveexpansion:aether_amber_chestplate"
+                },
+                "legs": {
+                  "items": "caveexpansion:aether_amber_leggings"
+                },
+                "feet": {
+                  "items": "caveexpansion:aether_amber_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:aether_amber_chestplate",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.aether_armor.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.aether_armor.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/template",
+  "rewards": {
+    "experience": 100
+  }
+}

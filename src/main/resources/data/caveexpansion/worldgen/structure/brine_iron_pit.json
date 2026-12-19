@@ -3,5 +3,18 @@
   "kind": "brine_iron_pit",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/brine_iron_pit",
+    "spots": {
+      "caveexpansion:ossuary_sea/brine_iron_pit": [
+        {"pos": [10, 10, 0], "block": "minecraft:dark_oak_planks"},
+        {"pos": [26, 1, 7], "block": "minecraft:deepslate"},
+        {"pos": [4, 7, 11], "block": "minecraft:deepslate"},
+        {"pos": [8, 1, 20], "block": "caveexpansion:abyssal_shale"},
+        {"pos": [12, 0, 7], "block": "caveexpansion:abyssal_shale"}
+      ]
+    }
+  }
 }

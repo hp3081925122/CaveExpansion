@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +20,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -37,9 +40,9 @@ public final class Saltworks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
 
-    public static final DeferredBlock<Block> ORE = BLOCKS.registerSimpleBlock("brine_iron_ore",
+    public static final DeferredBlock<Block> ORE = BLOCKS.registerBlock("brine_iron_ore", BrineIronOre::new,
             Properties.ofFullCopy(Blocks.DEEPSLATE_IRON_ORE));
-    public static final DeferredBlock<Block> NACRE_ROCK = BLOCKS.registerSimpleBlock("pearlstone",
+    public static final DeferredBlock<Block> NACRE_ROCK = BLOCKS.registerBlock("pearlstone", Pearlstone::new,
             Properties.ofFullCopy(Blocks.CALCITE).lightLevel(s -> 4));
     public static final DeferredBlock<Block> MARROW = BLOCKS.registerSimpleBlock("resonant_whalebone",
             Properties.ofFullCopy(Blocks.BONE_BLOCK).lightLevel(s -> 12));
@@ -67,8 +70,6 @@ public final class Saltworks {
             p -> new TrapDoorBlock(BlockSetType.SPRUCE, p), Properties.ofFullCopy(Blocks.SPRUCE_TRAPDOOR));
     public static final DeferredBlock<Block> LAMP = BLOCKS.registerSimpleBlock("harbor_lamp",
             Properties.ofFullCopy(Blocks.SEA_LANTERN).lightLevel(s -> 15));
-    public static final DeferredBlock<Block> SAIL = BLOCKS.registerSimpleBlock("storm_sail", Properties.ofFullCopy(Blocks.WHITE_WOOL));
-    public static final DeferredBlock<Block> MOSAIC = BLOCKS.registerSimpleBlock("nautilus_mosaic", Properties.ofFullCopy(Blocks.PRISMARINE));
     public static final DeferredBlock<Block> CASE = BLOCKS.registerSimpleBlock("brine_steel_block", Properties.ofFullCopy(Blocks.IRON_BLOCK));
     public static final DeferredBlock<Block> RAW_BLOCK = BLOCKS.registerSimpleBlock("raw_brine_iron_block", Properties.ofFullCopy(Blocks.RAW_IRON_BLOCK));
     public static final DeferredBlock<Block> CHIME = BLOCKS.registerSimpleBlock("whalesong_block",
@@ -81,7 +82,6 @@ public final class Saltworks {
     public static final DeferredItem<Item> SONG = ITEMS.registerSimpleItem("whalesong_ingot", new Item.Properties().fireResistant());
     public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("sea_salt");
     public static final DeferredItem<Item> TOKEN = ITEMS.registerSimpleItem("tide_token");
-    public static final DeferredItem<Item> CLOTH = ITEMS.registerSimpleItem("sailcloth");
     public static final DeferredItem<Item> KELP = ITEMS.registerSimpleItem("salted_kelp", food(3, 0.6F));
     public static final DeferredItem<Item> FISH = ITEMS.registerSimpleItem("cured_cod", food(7, 0.75F));
     public static final DeferredItem<Item> RATION = ITEMS.registerSimpleItem("sailors_biscuit", new Item.Properties()
@@ -92,7 +92,7 @@ public final class Saltworks {
                     .effect(() -> new MobEffectInstance(MobEffects.NIGHT_VISION, 2400, 0), 1)
                     .effect(() -> new MobEffectInstance(MobEffects.WATER_BREATHING, 2400, 0), 1).build()));
 
-    private static final List<DeferredItem<Item>> MATERIALS = List.of(RAW, STEEL, NACRE, ECHO, SONG, SALT, TOKEN, CLOTH);
+    private static final List<DeferredItem<Item>> MATERIALS = List.of(RAW, STEEL, NACRE, ECHO, SONG, SALT, TOKEN);
     private static final List<DeferredItem<Item>> FOOD = List.of(KELP, FISH, RATION, BONBON);
     private static final List<DeferredBlock<?>> NATURAL = List.of(ORE, NACRE_ROCK, MARROW, VENT, FLOWER, REED, LACE, LOG, RAW_BLOCK);
 
@@ -131,7 +131,6 @@ public final class Saltworks {
             fire.setFlammable(LOG.get(), 5, 5);
             fire.setFlammable(STRIPPED.get(), 5, 5);
             for (var wood : List.of(PLANKS, STAIRS, SLAB, FENCE, GATE)) fire.setFlammable(wood.get(), 5, 20);
-            fire.setFlammable(SAIL.get(), 30, 60);
         }));
     }
 
@@ -155,6 +154,40 @@ public final class Saltworks {
             BLOCKS.getEntries().forEach(b -> {
                 if (!NATURAL.contains(b)) event.accept(b.get());
             });
+        }
+    }
+
+    enum Host implements StringRepresentable {
+        SHALE("shale"), CHALK("chalk"), SILT("silt"), SALT("salt");
+
+        private final String id;
+        Host(String id) { this.id = id; }
+        @Override public String getSerializedName() { return id; }
+    }
+
+    static final class BrineIronOre extends Block {
+        static final EnumProperty<Host> HOST = EnumProperty.create("host", Host.class, Host.SHALE, Host.CHALK, Host.SILT);
+
+        private BrineIronOre(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(HOST, Host.SHALE));
+        }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(HOST);
+        }
+    }
+
+    static final class Pearlstone extends Block {
+        static final EnumProperty<Host> HOST = EnumProperty.create("host", Host.class, Host.CHALK, Host.SHALE, Host.SALT);
+
+        private Pearlstone(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(HOST, Host.CHALK));
+        }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(HOST);
         }
     }
 

@@ -3,5 +3,18 @@
   "kind": "whalebone_cathedral",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.4,
+    "loot_table": "caveexpansion:chests/hidden/whalebone_cathedral",
+    "spots": {
+      "caveexpansion:ossuary_sea/whalebone_cathedral": [
+        {"pos": [7, 2, 25], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [50, 1, 20], "block": "caveexpansion:abyssal_shale"},
+        {"pos": [35, 2, 3], "block": "caveexpansion:salt_bricks"},
+        {"pos": [17, 4, 39], "block": "caveexpansion:salt_bricks"},
+        {"pos": [7, 9, 17], "block": "caveexpansion:abyssal_shale"}
+      ]
+    }
+  }
 }

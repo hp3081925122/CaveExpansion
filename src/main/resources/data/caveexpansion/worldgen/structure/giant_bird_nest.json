@@ -3,5 +3,18 @@
   "kind": "giant_bird_nest",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.25,
+    "loot_table": "caveexpansion:chests/hidden/giant_bird_nest",
+    "spots": {
+      "caveexpansion:canopy_sites/giant_bird_nest": [
+        {"pos": [9, 5, 8], "block": "minecraft:rooted_dirt"},
+        {"pos": [8, 5, 13], "block": "minecraft:rooted_dirt"},
+        {"pos": [15, 6, 8], "block": "caveexpansion:gloam_log"},
+        {"pos": [8, 7, 16], "block": "caveexpansion:decayed_log"},
+        {"pos": [14, 6, 5], "block": "caveexpansion:decayed_log"}
+      ]
+    }
+  }
 }

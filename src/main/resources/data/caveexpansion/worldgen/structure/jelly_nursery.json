@@ -3,5 +3,17 @@
   "kind": "jelly_nursery",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/jelly_nursery",
+    "spots": {
+      "caveexpansion:ossuary_sea/jelly_nursery": [
+        {"pos": [1, 1, 5], "block": "caveexpansion:nacre_bricks"},
+        {"pos": [10, 2, 7], "block": "caveexpansion:nacre_bricks"},
+        {"pos": [7, 1, 1], "block": "caveexpansion:stripped_driftwood_log"},
+        {"pos": [9, 0, 10], "block": "caveexpansion:nacre_bricks"}
+      ]
+    }
+  }
 }

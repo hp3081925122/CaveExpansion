@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:angler_spider_silk"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:angler_spider_silk",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.silk.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.silk.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/root",
+  "rewards": {
+    "experience": 10
+  }
+}

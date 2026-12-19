@@ -102,7 +102,7 @@ final class GloamWoodProcessor extends StructureProcessor {
         return new StructureBlockInfo(placed.pos(), result.withPropertiesOf(placed.state()), placed.nbt());
     }
 
-    private Block replacement(BlockState state, BlockPos local) {
+    Block replacement(BlockState state, BlockPos local) {
         Block block = state.getBlock();
         // 只动虫巢的装饰块，保留蛛网碰撞、巢心和战利品容器。
         if (style.equals("nest") || style.equals("nursery") || style.equals("larder")) {

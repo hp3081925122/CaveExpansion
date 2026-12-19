@@ -3,5 +3,17 @@
   "kind": "shell_shrine",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/shell_shrine",
+    "spots": {
+      "caveexpansion:ossuary_sea/shell_shrine": [
+        {"pos": [8, 0, 10], "block": "caveexpansion:nacre_bricks"},
+        {"pos": [2, 2, 6], "block": "caveexpansion:abyssal_tiles"},
+        {"pos": [7, 2, 3], "block": "caveexpansion:salt_bricks"},
+        {"pos": [11, 3, 3], "block": "caveexpansion:nacre_bricks"}
+      ]
+    }
+  }
 }

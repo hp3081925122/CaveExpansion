@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:aether_amber_ingot"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:aether_amber_ingot",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.alloy.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.alloy.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/vitality",
+  "rewards": {
+    "experience": 30
+  }
+}

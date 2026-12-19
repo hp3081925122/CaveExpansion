@@ -22,15 +22,9 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.EventHooks;
@@ -40,9 +34,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import static com.hp.caveexpansion.Caveexpansion.*;
 
 /** 灯塔和采果工坊各占一个区块的中心，吊桥跨过中间的区块。 */
-final class LanternWaystation extends Structure {
+final class LanternWaystation extends CaveStructure {
     private static final String ID = "lantern_waystation";
-    private static final MapCodec<LanternWaystation> CODEC = simpleCodec(LanternWaystation::new);
+    private static final MapCodec<LanternWaystation> CODEC = caveCodec(LanternWaystation::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final DeferredHolder<StructureType<?>, StructureType<LanternWaystation>> TYPE =
@@ -70,8 +64,8 @@ final class LanternWaystation extends Structure {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, ID + "/" + path);
     }
 
-    private LanternWaystation(StructureSettings settings) {
-        super(settings);
+    private LanternWaystation(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override
@@ -192,15 +186,15 @@ final class LanternWaystation extends Structure {
         builder.addPiece(new Piece(manager, WORKSHOP, deck, rotation, 25, -10, -7));
     }
 
-    static final class Piece extends TemplateStructurePiece {
+    static final class Piece extends CavePiece {
         Piece(StructureTemplateManager manager, ResourceLocation id, BlockPos origin,
               Rotation rotation, int dx, int dy, int dz) {
-            super(PIECE.get(), 0, manager, id, id.toString(), settings(rotation, id.getPath()),
-                    origin.offset(new BlockPos(dx, dy, dz).rotate(rotation)));
+            super(PIECE.get(), manager, id,
+                    origin.offset(new BlockPos(dx, dy, dz).rotate(rotation)), rotation);
         }
 
         Piece(StructureTemplateManager manager, CompoundTag tag) {
-            super(PIECE.get(), tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
+            super(PIECE.get(), manager, tag);
         }
 
         boolean isEntry() {
@@ -213,18 +207,6 @@ final class LanternWaystation extends Structure {
 
         BlockPos pathCenter() {
             return towerBase().offset(PATH_OFFSET.rotate(getRotation()));
-        }
-
-        private static StructurePlaceSettings settings(Rotation rotation, String path) {
-            return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation)
-                    .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                    .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), path);
-        }
-
-        @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-            super.addAdditionalSaveData(context, tag);
-            tag.putString("Rot", getRotation().name());
         }
 
         @Override

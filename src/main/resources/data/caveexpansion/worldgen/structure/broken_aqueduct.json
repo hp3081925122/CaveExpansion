@@ -3,5 +3,17 @@
   "kind": "broken_aqueduct",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/broken_aqueduct",
+    "spots": {
+      "caveexpansion:ossuary_sea/broken_aqueduct": [
+        {"pos": [3, 0, 2], "block": "caveexpansion:abyssal_shale"},
+        {"pos": [11, 1, 6], "block": "caveexpansion:salt_bricks"},
+        {"pos": [8, 6, 5], "block": "caveexpansion:abyssal_tiles"},
+        {"pos": [13, 2, 5], "block": "caveexpansion:abyssal_tiles"}
+      ]
+    }
+  }
 }

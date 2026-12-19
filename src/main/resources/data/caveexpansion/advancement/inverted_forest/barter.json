@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "caveexpansion:mosskin_trade"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:mosskin_spawn_egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.barter.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.barter.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/settlement",
+  "rewards": {
+    "experience": 15
+  }
+}

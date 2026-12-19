@@ -28,9 +28,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class CanopyHamlet extends Structure {
+final class CanopyHamlet extends CaveStructure {
     private static final String ID = "canopy_hamlet";
-    private static final MapCodec<CanopyHamlet> CODEC = simpleCodec(CanopyHamlet::new);
+    private static final MapCodec<CanopyHamlet> CODEC = caveCodec(CanopyHamlet::new);
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD_ID);
     private static final DeferredHolder<StructureType<?>, StructureType<CanopyHamlet>> TYPE =
@@ -43,8 +43,8 @@ final class CanopyHamlet extends Structure {
         PIECES.register(bus);
     }
 
-    private CanopyHamlet(StructureSettings settings) {
-        super(settings);
+    private CanopyHamlet(StructureSettings settings, Optional<HiddenCache> cache) {
+        super(settings, cache);
     }
 
     @Override
@@ -240,6 +240,7 @@ final class CanopyHamlet extends Structure {
     public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
                            RandomSource random, BoundingBox clip, ChunkPos chunk, PiecesContainer pieces) {
         stabilizeRoof(level, clip, pieces);
+        super.afterPlace(level, structures, generator, random, clip, chunk, pieces);
     }
 
     // 地下矿物先于建筑生成。只加固屋顶和栈道正上方裸露的沙砾底层，避免加载后落石封路。

@@ -3,10 +3,7 @@ package com.hp.caveexpansion;
 import com.hp.caveexpansion.entity.SkyFishingRod;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -23,9 +20,6 @@ public final class SeaHarvest {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     public static final DeferredItem<SeaChart> CHART = ITEMS.registerItem("rolled_chart", SeaChart::new);
     public static final DeferredItem<SkyFishingRod> ROD = ITEMS.registerItem("skyline_rod", SkyFishingRod::new);
-    public static final DeferredItem<Item> RECORD = ITEMS.registerSimpleItem("music_disc_after_the_ebb",
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(ResourceKey.create(
-                    Registries.JUKEBOX_SONG, ResourceLocation.fromNamespaceAndPath(MOD_ID, "after_the_ebb"))));
     public static final DeferredItem<Item> SCUTE = ITEMS.registerSimpleItem("salt_scute");
     public static final DeferredItem<Item> BARB = ITEMS.registerSimpleItem("dune_barb");
     public static final DeferredItem<Item> LINK = ITEMS.registerSimpleItem("anchor_link");
@@ -96,7 +90,6 @@ public final class SeaHarvest {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 event.accept(CHART.get());
                 event.accept(ROD.get());
-                event.accept(RECORD.get());
             }
             if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) MATERIALS.forEach(i -> event.accept(i.get()));
             if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) FOOD.forEach(i -> event.accept(i.get()));

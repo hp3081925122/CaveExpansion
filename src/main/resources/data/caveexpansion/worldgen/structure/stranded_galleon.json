@@ -3,5 +3,18 @@
   "kind": "stranded_galleon",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.35,
+    "loot_table": "caveexpansion:chests/hidden/stranded_galleon",
+    "spots": {
+      "caveexpansion:ossuary_sea/stranded_galleon": [
+        {"pos": [15, 5, 10], "block": "caveexpansion:timber_crate"},
+        {"pos": [36, 4, 19], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [7, 8, 17], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [32, 8, 10], "block": "caveexpansion:driftwood_planks"},
+        {"pos": [41, 3, 10], "block": "caveexpansion:abyssal_shale"}
+      ]
+    }
+  }
 }

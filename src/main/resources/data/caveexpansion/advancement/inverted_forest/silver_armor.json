@@ -1,0 +1,54 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "caveexpansion:starvine_silver_helmet"
+                },
+                "chest": {
+                  "items": "caveexpansion:starvine_silver_chestplate"
+                },
+                "legs": {
+                  "items": "caveexpansion:starvine_silver_leggings"
+                },
+                "feet": {
+                  "items": "caveexpansion:starvine_silver_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:starvine_silver_chestplate",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.silver_armor.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.silver_armor.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/furnace",
+  "rewards": {
+    "experience": 35
+  }
+}

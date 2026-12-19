@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "caveexpansion:inverted_forest"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:starfruit_lantern",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.root.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "caveexpansion:textures/block/gloam_planks.png"
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

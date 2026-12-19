@@ -36,7 +36,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "caveexpansion:sailcloth",
+          "name": "minecraft:red_wool",
           "weight": 1,
           "functions": [
             {

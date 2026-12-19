@@ -3,5 +3,18 @@
   "kind": "logging_camp",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.5,
+    "loot_table": "caveexpansion:chests/hidden/logging_camp",
+    "spots": {
+      "caveexpansion:forest_ruin/logging_camp": [
+        {"pos": [6, 0, 12], "block": "minecraft:moss_block"},
+        {"pos": [12, 1, 12], "block": "caveexpansion:gloam_planks"},
+        {"pos": [5, 1, 2], "block": "caveexpansion:decayed_planks"},
+        {"pos": [12, 1, 5], "block": "caveexpansion:gloam_log"},
+        {"pos": [12, 0, 17], "block": "minecraft:moss_block"}
+      ]
+    }
+  }
 }

@@ -3,5 +3,17 @@
   "kind": "fossil_shelf",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/fossil_shelf",
+    "spots": {
+      "caveexpansion:ossuary_sea/fossil_shelf": [
+        {"pos": [7, 3, 2], "block": "caveexpansion:abyssal_shale"},
+        {"pos": [10, 2, 2], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [5, 2, 4], "block": "caveexpansion:abyssal_shale"},
+        {"pos": [2, 1, 2], "block": "caveexpansion:abyssal_shale"}
+      ]
+    }
+  }
 }

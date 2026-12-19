@@ -3,5 +3,17 @@
   "kind": "broken_lift",
   "biomes": "caveexpansion:inverted_forest",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.4,
+    "loot_table": "caveexpansion:chests/hidden/broken_lift",
+    "spots": {
+      "caveexpansion:forest_ruin/broken_lift": [
+        {"pos": [7, 0, 8], "block": "minecraft:moss_block"},
+        {"pos": [5, 2, 4], "block": "caveexpansion:decayed_planks"},
+        {"pos": [2, 10, 5], "block": "caveexpansion:gloam_planks"},
+        {"pos": [2, 14, 3], "block": "caveexpansion:decayed_log"}
+      ]
+    }
+  }
 }

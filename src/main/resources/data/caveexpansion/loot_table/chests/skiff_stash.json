@@ -110,7 +110,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "caveexpansion:sailcloth",
+          "name": "minecraft:string",
           "weight": 1,
           "functions": [
             {

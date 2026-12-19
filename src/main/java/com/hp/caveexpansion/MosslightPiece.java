@@ -26,15 +26,14 @@ import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.neoforge.event.EventHooks;
 
 import static com.hp.caveexpansion.Caveexpansion.*;
 
-final class MosslightPiece extends TemplateStructurePiece {
+final class MosslightPiece extends CavePiece {
     private static final BlockPos[] OWL_PERCHES = {
             new BlockPos(10, 6, 10), new BlockPos(7, 6, 7), new BlockPos(11, 6, 14)
     };
@@ -55,22 +54,11 @@ final class MosslightPiece extends TemplateStructurePiece {
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rotation) {
-        super(type, 0, manager, id, id.toString(), settings(rotation, id.getPath()), pos);
+        super(type, manager, id, pos, rotation);
     }
 
     MosslightPiece(StructurePieceType type, StructureTemplateManager manager, CompoundTag tag) {
-        super(type, tag, manager, id -> settings(Rotation.valueOf(tag.getString("Rot")), id.getPath()));
-    }
-
-    private static StructurePlaceSettings settings(Rotation rotation, String path) {
-        return GloamWoodProcessor.apply(new StructurePlaceSettings().setRotation(rotation).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
-                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), path);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        super.addAdditionalSaveData(context, tag);
-        tag.putString("Rot", getRotation().name());
+        super(type, manager, tag);
     }
 
     @Override

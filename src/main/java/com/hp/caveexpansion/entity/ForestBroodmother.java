@@ -540,7 +540,10 @@ public final class ForestBroodmother extends Monster {
         // 按本场仍在巢内的参战者发放，救下两名弓手也只送一次。
         if (rescued) {
             for (var player : participants) {
-                if (player.level() == server && eligible(player, home, 16)) MosskinQuiverItem.giveTo(player);
+                if (player.level() == server && eligible(player, home, 16)) {
+                    MosskinQuiverItem.giveTo(player);
+                    ForestTriggers.ARCHER_RESCUED.get().trigger(player);
+                }
             }
         }
     }

@@ -166,16 +166,6 @@
           ]
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "caveexpansion:music_disc_after_the_ebb",
-          "weight": 1
-        }
-      ]
     }
   ]
 }

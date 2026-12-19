@@ -3,5 +3,18 @@
   "kind": "tide_beacon",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.15,
+    "loot_table": "caveexpansion:chests/hidden/tide_beacon",
+    "spots": {
+      "caveexpansion:ossuary_sea/tide_beacon": [
+        {"pos": [5, 1, 12], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [14, 1, 7], "block": "minecraft:deepslate_bricks"},
+        {"pos": [11, 21, 6], "block": "caveexpansion:abyssal_tiles"},
+        {"pos": [10, 5, 15], "block": "minecraft:dark_prismarine"},
+        {"pos": [6, 16, 9], "block": "caveexpansion:abyssal_tiles"}
+      ]
+    }
+  }
 }

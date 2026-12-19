@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "caveexpansion:moth_preserved"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:treant_heart",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.inverted_forest.everlasting.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.inverted_forest.everlasting.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:inverted_forest/training",
+  "rewards": {
+    "experience": 45
+  }
+}

@@ -77,7 +77,7 @@ final class HarborTrades {
                 buy(SeaHarvest.SCUTE.get(), 2, 3, 5);
                 buy(SeaHarvest.HEART.get(), 1, 3, 6);
                 sell(1, Saltworks.KELP.get(), 5, 8);
-                sell(2, Saltworks.SAIL.get(), 5, 6);
+                sell(2, Items.RED_WOOL, 5, 6);
                 sell(4, Saltworks.LAMP.get(), 3, 6);
                 route("evaporation_pans", 3);
             }
@@ -115,7 +115,7 @@ final class HarborTrades {
                 sell(2, Saltworks.FISH.get(), 3, 8);
                 sell(3, Items.LEAD, 2, 3);
                 sell(5, Items.NAUTILUS_SHELL, 1, 3);
-                commission(6, Saltworks.CLOTH.get(), 2, gear(Items.FISHING_ROD, Enchantments.LUCK_OF_THE_SEA, 2), 1);
+                commission(6, Items.STRING, 2, gear(Items.FISHING_ROD, Enchantments.LUCK_OF_THE_SEA, 2), 1);
                 commission(10, SeaHarvest.BARB.get(), 1, gear(SeaHarvest.ROD.get(), Enchantments.LUCK_OF_THE_SEA, 2), 1);
                 route("jelly_nursery", 4);
             }
@@ -132,7 +132,7 @@ final class HarborTrades {
             case CARTOGRAPHER -> {
                 buy(Items.PAPER, 18, 1, 8);
                 buy(Items.INK_SAC, 5, 1, 6);
-                buy(Saltworks.CLOTH.get(), 6, 2, 5);
+                buy(Items.STRING, 6, 2, 5);
                 sell(2, Items.COMPASS, 1, 6);
                 sell(3, Items.SPYGLASS, 1, 4);
                 draw(false, 3, 4);
@@ -143,7 +143,7 @@ final class HarborTrades {
                 buy(Items.EMERALD, 2, 1, 8);
                 buy(Saltworks.RAW.get(), 7, 3, 5);
                 buy(SeaHarvest.SPINE.get(), 6, 3, 5);
-                sell(2, Saltworks.CLOTH.get(), 3, 5);
+                sell(2, Items.STRING, 3, 5);
                 sell(4, Items.EMERALD, 4, 6);
                 sell(6, SeaHarvest.DEW.get(), 2, 4);
                 sell(10, OssuarySea.HORN.get(), 1, 2);

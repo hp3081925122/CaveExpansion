@@ -3,5 +3,18 @@
   "kind": "whale_fall",
   "biomes": "caveexpansion:ossuary_sea",
   "step": "underground_decoration",
-  "spawn_overrides": {}
+  "spawn_overrides": {},
+  "hidden_cache": {
+    "chance": 0.2,
+    "loot_table": "caveexpansion:chests/hidden/whale_fall",
+    "spots": {
+      "caveexpansion:ossuary_sea/whale_fall": [
+        {"pos": [5, 8, 22], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [24, 6, 24], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [47, 17, 16], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [45, 2, 33], "block": "caveexpansion:tidal_chalk"},
+        {"pos": [56, 4, 18], "block": "minecraft:dark_oak_planks"}
+      ]
+    }
+  }
 }
