@@ -247,6 +247,7 @@ public final class Caveexpansion {
                 .icon(() -> new ItemStack(FRUIT.get()))
                 .displayItems((parameters, output) -> {
                     ITEMS.getEntries().forEach(item -> {
+                        if (item.get() instanceof StructureTestStick) return;
                         if (!item.getId().equals(HOLLOW_OBSIDIAN.getId()) || HollowDepths.enabled()) output.accept(item.get());
                     });
                     ForestMobs.addToTab(output);
