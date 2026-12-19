@@ -1,6 +1,10 @@
 package com.hp.caveexpansion;
 
+import com.hp.caveexpansion.entity.ForestMobs;
+import com.hp.caveexpansion.entity.TideLife;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +23,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -80,6 +85,27 @@ public final class OssuarySea {
 
     static void addToTab(CreativeModeTab.Output output) {
         ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+    }
+
+    /** 用各模块实际加入创造栏的物品建立索引，避免根据物品名称猜测归属。 */
+    public static Set<Item> creativeItems() {
+        Set<Item> items = new HashSet<>();
+        CreativeModeTab.Output collect = (stack, visibility) -> items.add(stack.getItem());
+        addToTab(collect);
+        Saltworks.addToTab(collect);
+        TideEquipment.addToTab(collect);
+        SeaArsenal.addToTab(collect);
+        SeaHarvest.addToTab(collect);
+        SeaRelics.addToTab(collect);
+        TideLife.addToTab(collect);
+        // 最早加入的两种遗海生物沿用原先的刷怪蛋注册表。
+        ForestMobs.addToTab((stack, visibility) -> {
+            if (stack.getItem() instanceof SpawnEggItem egg) {
+                var type = egg.getType(stack);
+                if (type == ForestMobs.SKY_RAY.get() || type == ForestMobs.BONE_HERMIT.get()) items.add(egg);
+            }
+        });
+        return Set.copyOf(items);
     }
 
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {

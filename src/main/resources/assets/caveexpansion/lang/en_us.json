@@ -626,6 +626,7 @@
   "item.caveexpansion.warrior_map": "Adventurer’s Map · %s",
   "item.caveexpansion.warrior_elite_map": "Elite Expedition Map · %s",
   "itemGroup.caveexpansion": "Cave Expansion",
+  "caveexpansion.creative.biome": "Filter by Biome",
   "entity.caveexpansion.angler_spider": "Angler Spider",
   "entity.caveexpansion.venom_weaver": "Venom Weaver",
   "entity.caveexpansion.weaver_spit": "Weaver Spit",

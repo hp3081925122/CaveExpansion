@@ -626,6 +626,7 @@
   "item.caveexpansion.warrior_map": "冒险家地图 · %s",
   "item.caveexpansion.warrior_elite_map": "精英探险地图 · %s",
   "itemGroup.caveexpansion": "洞穴拓展",
+  "caveexpansion.creative.biome": "按群系筛选",
   "entity.caveexpansion.angler_spider": "垂钓蛛",
   "entity.caveexpansion.venom_weaver": "缚毒蛛",
   "entity.caveexpansion.weaver_spit": "缚毒蛛吐息",

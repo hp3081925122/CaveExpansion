@@ -11,10 +11,12 @@ import com.hp.caveexpansion.entity.AetherAxe;
 import com.hp.caveexpansion.entity.ForestMobs;
 import com.hp.caveexpansion.entity.RotwoodBulwarkItem;
 import com.hp.caveexpansion.entity.RotwoodMandibleItem;
+import java.util.List;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -96,7 +98,18 @@ public final class ForestRenderers {
     public static void creativeFilters(FMLClientSetupEvent event) {
         event.enqueueWork(() -> top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
                 ForestMobs.GLOAM_MANTLE.get(), GloamMantleRenderer::new));
-        event.enqueueWork(() -> HpsCreativeTabFilters.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"),
+        event.enqueueWork(ForestRenderers::registerCreativeFilters);
+    }
+
+    private static void registerCreativeFilters() {
+        var sea = OssuarySea.creativeItems();
+        var ocean = new HpsCreativeTabFilters.Filter(Component.translatable("biome.caveexpansion.ossuary_sea"),
+                new ItemStack(OssuarySea.PEARL.get()), stack -> sea.contains(stack.getItem()));
+        var forest = new HpsCreativeTabFilters.Filter(Component.translatable("biome.caveexpansion.inverted_forest"),
+                new ItemStack(Caveexpansion.FRUIT.get()), stack -> !sea.contains(stack.getItem())
+                        && MOD_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()));
+        HpsCreativeTabFilters.registerGrouped(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"),
+                Component.translatable("caveexpansion.creative.biome"), List.of(ocean, forest),
                 HpsCreativeTabFilters.spawnEggs(ForestMobs.STAR_MOTH_EGG.get()),
                 HpsCreativeTabFilters.tools(StarvineSilver.PICKAXE.get(), ForestMobs.SILK_GRAPPLE.get(),
                         ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.STAR_MOTH_COCOON.get(),
@@ -108,7 +121,7 @@ public final class ForestRenderers {
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),
                         ForestMobs.AETHERWEAVE_KNOT.get(), ForestMobs.AETHER_ANCHOR.get()),
                 new HpsCreativeTabFilters.Filter(Component.translatable("itemGroup.ingredients"),
-                        new ItemStack(StarvineSilver.INGOT.get()), Caveexpansion::isMaterial)));
+                        new ItemStack(StarvineSilver.INGOT.get()), Caveexpansion::isMaterial));
     }
 
     @SubscribeEvent
