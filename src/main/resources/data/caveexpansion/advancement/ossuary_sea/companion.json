@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:sailfox"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:sailfox_spawn_egg",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.companion.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.companion.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/fish_and_salt",
+  "rewards": {
+    "experience": 35
+  }
+}

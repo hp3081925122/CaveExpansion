@@ -58,6 +58,7 @@ public final class TideRenderers {
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(TideLife.CAST.get(), TidalCastRenderer::new);
         APPEARANCES.forEach(view -> view.register(event));
     }
 

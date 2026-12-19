@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "JSJ",
+    " L ",
+    " L "
+  ],
+  "key": {
+    "J": {
+      "item": "caveexpansion:borer_jaw"
+    },
+    "S": {
+      "item": "caveexpansion:brine_steel_ingot"
+    },
+    "L": {
+      "item": "caveexpansion:anchor_link"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:boarding_anchor",
+    "count": 1
+  }
+}

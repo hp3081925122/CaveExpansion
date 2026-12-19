@@ -38,9 +38,9 @@ public final class TideEquipment {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     private static final DeferredRegister<ArmorMaterial> METALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MOD_ID);
     private static final String RECOVERY = MOD_ID + ".whalesong_recovery";
-    private static final Tier BRINE = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 960, 8.0F, 2.5F,
+    static final Tier BRINE = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 960, 8.0F, 2.5F,
             15, () -> Ingredient.of(Saltworks.STEEL.get()));
-    private static final Tier SONG = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1960, 9.0F, 4.0F,
+    static final Tier SONG = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1960, 9.0F, 4.0F,
             20, () -> Ingredient.of(Saltworks.SONG.get()));
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> STEEL_ARMOR = METALS.register("brine_steel",
             id -> new ArmorMaterial(Map.of(Type.HELMET, 2, Type.CHESTPLATE, 7, Type.LEGGINGS, 6, Type.BOOTS, 3),

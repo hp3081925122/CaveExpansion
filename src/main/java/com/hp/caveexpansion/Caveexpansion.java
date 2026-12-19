@@ -247,6 +247,7 @@ public final class Caveexpansion {
         OssuarySea.register(bus);
         Saltworks.register(bus);
         TideEquipment.register(bus);
+        SeaArsenal.register(bus);
         SeaHarvest.register(bus);
         SeaRelics.register(bus);
         MosslightMine.register(bus);
@@ -270,6 +271,7 @@ public final class Caveexpansion {
                     OssuarySea.addToTab(output);
                     Saltworks.addToTab(output);
                     TideEquipment.addToTab(output);
+                    SeaArsenal.addToTab(output);
                     SeaHarvest.addToTab(output);
                     SeaRelics.addToTab(output);
                 }).build());

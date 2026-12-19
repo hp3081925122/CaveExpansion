@@ -34,6 +34,9 @@ public final class TideLife {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     private static final DeferredRegister.Items EGGS = DeferredRegister.createItems(MOD_ID);
     private static final List<Consumer<EntityAttributeCreationEvent>> ATTRIBUTES = new ArrayList<>();
+    public static final DeferredHolder<EntityType<?>, EntityType<TidalCast>> CAST = TYPES.register("tidal_cast",
+            id -> EntityType.Builder.<TidalCast>of(TidalCast::new, MobCategory.MISC).noSave().noSummon()
+                    .sized(0.1F, 0.1F).clientTrackingRange(6).build(id.toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Saltback>> SALTBACK = mob("saltback",
             Saltback::new, MobCategory.CREATURE, 1.15F, 0.85F, Saltback::attributes, 0x52676C, 0xFFE8C6);

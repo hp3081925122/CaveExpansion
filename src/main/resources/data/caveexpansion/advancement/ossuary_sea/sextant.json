@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:star_sextant"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:star_sextant",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.sextant.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.sextant.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/lost_star",
+  "rewards": {
+    "experience": 35
+  }
+}

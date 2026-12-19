@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "PCP",
+    " N "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:urchin_spine"
+    },
+    "P": {
+      "item": "caveexpansion:tide_pearl"
+    },
+    "C": {
+      "item": "caveexpansion:royal_coral"
+    },
+    "N": {
+      "item": "caveexpansion:salt_scute"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:reef_charm",
+    "count": 1
+  }
+}

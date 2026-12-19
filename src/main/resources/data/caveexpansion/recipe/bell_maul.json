@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SGS",
+    " C ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "caveexpansion:brine_steel_ingot"
+    },
+    "G": {
+      "item": "caveexpansion:whalesong_ingot"
+    },
+    "C": {
+      "item": "caveexpansion:sunken_clapper"
+    },
+    "H": {
+      "item": "caveexpansion:salt_heart"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:bell_maul",
+    "count": 1
+  }
+}

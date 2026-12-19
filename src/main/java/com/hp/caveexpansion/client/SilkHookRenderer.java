@@ -54,7 +54,8 @@ final class SilkHookRenderer extends EntityRenderer<SilkHook> {
         super.render(hook, yaw, partial, pose, buffers, light);
     }
 
-    private Vec3 handPosition(Player player, InteractionHand hand, float partial) {
+    static Vec3 handPosition(Player player, InteractionHand hand, float partial) {
+        var entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         var arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         if (player == Minecraft.getInstance().player && entityRenderDispatcher.options.getCameraType().isFirstPerson()) {

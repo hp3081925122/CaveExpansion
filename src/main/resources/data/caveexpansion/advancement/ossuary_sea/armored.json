@@ -1,0 +1,76 @@
+{
+  "criteria": {
+    "boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:whalesong_boots"
+          }
+        ]
+      }
+    },
+    "leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:whalesong_leggings"
+          }
+        ]
+      }
+    },
+    "chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:whalesong_chestplate"
+          }
+        ]
+      }
+    },
+    "helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "caveexpansion:whalesong_helmet"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:whalesong_chestplate",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.armored.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.armored.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "boots"
+    ],
+    [
+      "leggings"
+    ],
+    [
+      "chestplate"
+    ],
+    [
+      "helmet"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/alloy",
+  "rewards": {
+    "experience": 110
+  }
+}

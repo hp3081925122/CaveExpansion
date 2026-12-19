@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:lure_angler"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:lure_bulb",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.shadows.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.shadows.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/root"
+}

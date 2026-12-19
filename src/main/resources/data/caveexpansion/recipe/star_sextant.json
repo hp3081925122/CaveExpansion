@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "PCP",
+    "SAS"
+  ],
+  "key": {
+    "N": {
+      "item": "caveexpansion:navigator_star"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "P": {
+      "item": "caveexpansion:privateer_pennant"
+    },
+    "S": {
+      "item": "caveexpansion:brine_steel_ingot"
+    },
+    "A": {
+      "item": "caveexpansion:corsair_seal"
+    }
+  },
+  "result": {
+    "id": "caveexpansion:star_sextant",
+    "count": 1
+  }
+}

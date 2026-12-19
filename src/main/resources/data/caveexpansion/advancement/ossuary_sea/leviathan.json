@@ -1,0 +1,41 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:dirge_leviathan"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:leviathan_soul",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.leviathan.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.leviathan.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/requiem",
+  "rewards": {
+    "experience": 180
+  }
+}

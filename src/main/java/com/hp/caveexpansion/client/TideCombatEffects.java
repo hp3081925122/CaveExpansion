@@ -1,6 +1,7 @@
 package com.hp.caveexpansion.client;
 
 import com.hp.caveexpansion.entity.SeaChampion;
+import com.hp.caveexpansion.entity.TidalCast;
 import com.hp.caveexpansion.entity.TideMove;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,6 +12,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -45,15 +47,30 @@ public final class TideCombatEffects {
     private final float age, opacity, charge;
     private final boolean launched;
 
-    private TideCombatEffects(Matrix4f pose, VertexConsumer out, SeaChampion boss, float age) {
+    private TideCombatEffects(Matrix4f pose, VertexConsumer out, TideMove skill, int color, float age) {
         this.pose = pose;
         this.out = out;
-        this.skill = boss.move();
+        this.skill = skill;
+        this.color = color;
         this.age = age;
         launched = age >= skill.wind;
         opacity = Mth.clamp(1 - Math.max(0, age - skill.wind - skill.duration) / 6, 0, 1);
         charge = Mth.clamp(age / skill.wind, 0, 1);
-        color = boss.kind().tint;
+    }
+
+    static void bell(Matrix4f pose, MultiBufferSource buffers, TidalCast cast, float time) {
+        double size = cast.distance(time);
+        float fade = Mth.clamp(1 - (time - cast.endTime()) / cast.technique().linger, 0, 1);
+        var fx = new TideCombatEffects(pose, buffers.getBuffer(MARKS), TOLL, 0xFFCF66, TOLL.wind + time);
+        Vec3 facing = Vec3.directionFromRotation(0, time * 2);
+        fx.arc(Vec3.ZERO, facing, Math.max(0, size - 0.28), size, Mth.PI, fade);
+        fx.arc(new Vec3(0, 0.28, 0), facing, size * 0.8, size * 0.8 + 0.08, Mth.PI, fade * 0.72F);
+        for (int i = 0; i < 12; i++) {
+            var along = facing.yRot(i * Mth.TWO_PI / 12);
+            var at = along.scale(size);
+            fx.plume(at, along, 0.25, fade * 0.84);
+            if (size > 2) fx.rune(at.scale(0.89), along, 0.34, fade);
+        }
     }
 
     @SubscribeEvent
@@ -77,7 +94,8 @@ public final class TideCombatEffects {
             if (!boss.isAlive() || boss.level() != mc.level || boss.distanceToSqr(eye) > 56 * 56 || boss.move() == IDLE) continue;
             float time = boss.elapsed() + partial;
             if (time >= boss.move().wind + boss.move().duration + 6) continue;
-            var fx = new TideCombatEffects(event.getPoseStack().last().pose(), buffers.getBuffer(MARKS), boss, time);
+            var fx = new TideCombatEffects(event.getPoseStack().last().pose(), buffers.getBuffer(MARKS),
+                    boss.move(), boss.kind().tint, time);
             var center = boss.origin().subtract(eye).add(0, 0.085, 0);
             var mark = boss.mark().subtract(eye).add(0, 0.086, 0);
             if (fx.skill == WAKE || fx.skill == CHANGE) fx.rise(center, boss.forward());

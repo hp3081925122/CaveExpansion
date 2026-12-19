@@ -202,7 +202,7 @@ public final class SeaChampion extends SeaFoe {
     }
 
     @Override public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(kind == TideEncounter.LEVIATHAN ? 4.4 : 1.5);
+        return super.getBoundingBoxForCulling().inflate(kind == TideEncounter.LEVIATHAN ? 5.8 : 1.5);
     }
 
     private void start(TideMove next, LivingEntity target) {
@@ -275,10 +275,10 @@ public final class SeaChampion extends SeaFoe {
         Vec3 radial = position().subtract(target.position()).multiply(1, 0, 1);
         if (radial.lengthSqr() < 0.01) radial = forward().scale(-1);
         boolean whale = kind == TideEncounter.LEVIATHAN;
-        Vec3 offset = radial.normalize().yRot((rotation & 1) == 0 ? 0.41F : -0.41F).scale(whale ? 4.7 : 3.45);
+        Vec3 offset = radial.normalize().yRot((rotation & 1) == 0 ? 0.41F : -0.41F).scale(whale ? 6.45 : 3.45);
         Vec3 destination = target.position().add(offset).add(0, whale ? 0.12 : 0.58, 0);
         if (!home.closerToCenterThan(destination, kind.arena - 1)) destination = Vec3.atBottomCenterOf(home.above());
-        hover(destination);
+        hover(destination, whale && radial.horizontalDistanceSqr() < 20 ? 1.55 : 1);
         float heading = (float)Mth.atan2(radial.x, -radial.z) * Mth.RAD_TO_DEG;
         setYRot(Mth.approachDegrees(getYRot(), heading, 16));
         setYBodyRot(getYRot());
@@ -286,8 +286,12 @@ public final class SeaChampion extends SeaFoe {
     }
 
     private void hover(Vec3 goal) {
+        hover(goal, 1);
+    }
+
+    private void hover(Vec3 goal, double pace) {
         Vec3 delta = goal.subtract(position());
-        double speed = getAttributeValue(Attributes.MOVEMENT_SPEED);
+        double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * pace;
         var travel = delta.normalize().scale(Math.min(speed, delta.length() * 0.16));
         if (horizontalCollision && getY() < home.getY() + 4) travel = travel.add(0, 0.24, 0);
         setDeltaMovement(getDeltaMovement().lerp(travel, 0.31));
@@ -295,7 +299,8 @@ public final class SeaChampion extends SeaFoe {
 
     private void perform(TideMove skill) {
         int t = elapsed();
-        holdBearing();
+        // 收招时允许转身。持续写回起手角度会抵消绕行，把长吻卡在玩家视角内。
+        if (!kind.boss() || t < skill.wind + skill.duration) holdBearing();
         if (t >= skill.end()) {
             int wait = skill == WAKE || skill == CHANGE ? 9 : kind.cooldown(phase());
             if (skill == kind.moves[0]) {

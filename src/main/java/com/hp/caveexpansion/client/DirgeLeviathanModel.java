@@ -40,7 +40,7 @@ final class DirgeLeviathanModel extends HierarchicalModel<SeaChampion> {
                 .texOffs(0, 0).addBox(-4, -9, -13, 8, 6, 31)
                 .texOffs(78, 0).addBox(-5, -4, -11, 10, 9, 24)
                 .texOffs(78, 34).addBox(0, -20, -3, 0, 13, 23, EnumSet.of(Direction.WEST)),
-                PartPose.offset(0, 10, -0.5F));
+                PartPose.offset(0, 10, 10));
         var skull = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 38).addBox(-10, -10, -15, 20, 14, 17)
                 .texOffs(0, 70).addBox(-8.5F, -7, -24, 17, 9, 10)
@@ -90,6 +90,22 @@ final class DirgeLeviathanModel extends HierarchicalModel<SeaChampion> {
     }
 
     @Override public ModelPart root() { return root; }
+
+    // 武器放出的鲸影有独立模型实例，尾鳍比本体摆动得更快。
+    void projection(float age) {
+        spine.y = 0;
+        spine.z = -0.5F;
+        spine.zRot = Mth.sin(age * 0.31F) * 0.16F;
+        tail.xRot = Mth.sin(age * 0.52F) * 0.39F;
+        fin.xRot = Mth.sin(age * 0.52F - 0.9F) * 0.42F;
+        jaw.xRot = 0.19F + 0.16F * Mth.cos(age * 0.42F);
+        for (int i = 0; i < 2; i++) {
+            float side = i == 0 ? 1 : -1;
+            horns[i].zRot = side * 0.38F;
+            flippers[i].zRot = side * (0.17F + 0.23F * Mth.sin(age * 0.35F));
+            barbels[i].yRot = side * 0.42F;
+        }
+    }
 
     @Override public void setupAnim(SeaChampion mob, float stride, float amount, float age, float yaw, float pitch) {
         TideMove move = mob.move();

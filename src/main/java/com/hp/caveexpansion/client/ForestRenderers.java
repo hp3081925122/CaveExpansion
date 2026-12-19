@@ -3,6 +3,8 @@ package com.hp.caveexpansion.client;
 import com.hp.caveexpansion.AetherAmber;
 import com.hp.caveexpansion.Caveexpansion;
 import com.hp.caveexpansion.OssuarySea;
+import com.hp.caveexpansion.SeaArsenal;
+import com.hp.caveexpansion.SeaHarvest;
 import com.hp.caveexpansion.HollowDepths;
 import com.hp.caveexpansion.StarvineSilver;
 import com.hp.caveexpansion.entity.AetherAxe;
@@ -98,6 +100,7 @@ public final class ForestRenderers {
                         ForestMobs.LIVING_GRAPPLE.get(), ForestMobs.STAR_MOTH_COCOON.get(),
                         ForestMobs.VENOM_SPEAR.get(), ForestMobs.STARSILVER_SPEAR.get(),
                         ForestMobs.ECHO_DETECTOR.get(), OssuarySea.HORN.get(), ForestMobs.CLIMBING_GLOVES.get(),
+                        SeaArsenal.CHARM.get(), SeaArsenal.LAMP.get(), SeaArsenal.SEXTANT.get(), SeaHarvest.CHART.get(),
                         ForestMobs.BROODMOTHER_SILK_GLOVES.get(), ForestMobs.QUIVER.get(), ForestMobs.GLOAM_MANTLE.get(),
                         ForestMobs.GLOAM_BOOTS.get(), ForestMobs.UNCEASING_ANKLET.get(),
                         ForestMobs.TREANT_HEART.get(), ForestMobs.ROTWOOD_BULWARK.get(),

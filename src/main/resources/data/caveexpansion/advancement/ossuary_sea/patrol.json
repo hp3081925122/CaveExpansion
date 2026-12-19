@@ -1,0 +1,146 @@
+{
+  "criteria": {
+    "rust_mariner": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:rust_mariner"
+            }
+          }
+        ]
+      }
+    },
+    "mast_arbalist": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:mast_arbalist"
+            }
+          }
+        ]
+      }
+    },
+    "salt_mimic": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:salt_mimic"
+            }
+          }
+        ]
+      }
+    },
+    "shatter_urchin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:shatter_urchin"
+            }
+          }
+        ]
+      }
+    },
+    "bone_borer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:bone_borer"
+            }
+          }
+        ]
+      }
+    },
+    "lure_angler": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:lure_angler"
+            }
+          }
+        ]
+      }
+    },
+    "riptide_shark": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "caveexpansion:riptide_shark"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:riptide_tooth",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.patrol.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.patrol.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true
+  },
+  "requirements": [
+    [
+      "rust_mariner"
+    ],
+    [
+      "mast_arbalist"
+    ],
+    [
+      "salt_mimic"
+    ],
+    [
+      "shatter_urchin"
+    ],
+    [
+      "bone_borer"
+    ],
+    [
+      "lure_angler"
+    ],
+    [
+      "riptide_shark"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/shadows",
+  "rewards": {
+    "experience": 95,
+    "loot": [
+      "caveexpansion:advancement/ossuary_sea/bounty"
+    ]
+  }
+}

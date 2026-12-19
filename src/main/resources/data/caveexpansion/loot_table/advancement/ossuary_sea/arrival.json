@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:advancement_reward",
+  "random_sequence": "caveexpansion:advancement/ossuary_sea/arrival",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "After the Ebb",
+                  "author": "岚",
+                  "resolved": true,
+                  "pages": [
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.1\"}",
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.2\"}",
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.3\"}",
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.4\"}",
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.5\"}",
+                    "{\"translate\":\"book.caveexpansion.after_the_ebb.6\"}"
+                  ]
+                }
+              }
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "book.caveexpansion.after_the_ebb.title",
+                "italic": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:fog_lamp"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:fog_lamp",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.lamp.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.lamp.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/shadows"
+}

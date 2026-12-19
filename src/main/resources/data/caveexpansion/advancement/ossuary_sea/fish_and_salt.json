@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "caveexpansion:cured_cod"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "caveexpansion:cured_cod",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancements.caveexpansion.ossuary_sea.fish_and_salt.title"
+    },
+    "description": {
+      "translate": "advancements.caveexpansion.ossuary_sea.fish_and_salt.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "caveexpansion:ossuary_sea/white_gold"
+}
