@@ -61,7 +61,6 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 @Mod(Caveexpansion.MOD_ID)
@@ -252,25 +251,6 @@ public final class Caveexpansion {
         ITEMS.register("life_essence", () -> new LifeEssenceItem(new Item.Properties()));
         ITEMS.register("structure_test_stick", () -> new StructureTestStick(new Item.Properties()));
 
-        // 将旧存档中已移除的方块和对应物品映射到现有方块。
-        var oldPillar = new ResourceLocation(MOD_ID, "gloam_pillar");
-        var oldMasonry = new ResourceLocation(MOD_ID, "starlit_masonry");
-        var oldChiseledBricks = new ResourceLocation(MOD_ID, "chiseled_starsilver_bricks");
-        var oldWallLamp = new ResourceLocation(MOD_ID, "starsilver_wall_lamp");
-        MinecraftForge.EVENT_BUS.addListener((MissingMappingsEvent event) -> {
-            for (var mapping : event.getMappings(Registries.BLOCK, MOD_ID)) {
-                if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get());
-                else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get());
-                else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get());
-                else if (mapping.getKey().equals(oldWallLamp)) mapping.remap(Blocks.SOUL_WALL_TORCH);
-            }
-            for (var mapping : event.getMappings(Registries.ITEM, MOD_ID)) {
-                if (mapping.getKey().equals(oldPillar)) mapping.remap(LOG.get().asItem());
-                else if (mapping.getKey().equals(oldMasonry)) mapping.remap(ALGAE.get().asItem());
-                else if (mapping.getKey().equals(oldChiseledBricks)) mapping.remap(STARSILVER_BRICKS.get().asItem());
-                else if (mapping.getKey().equals(oldWallLamp)) mapping.remap(Blocks.SOUL_TORCH.asItem());
-            }
-        });
         BLOCKS.register(bus);
         ITEMS.register(bus);
         LifeEssenceOre.ENTITIES.register(bus);
