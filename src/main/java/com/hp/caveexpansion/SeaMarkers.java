@@ -62,9 +62,15 @@ final class SeaMarkers {
             case "diver" -> TideLife.DIVER.get().create(server);
             case "survivor", "captive" -> TideLife.SURVIVOR.get().create(server);
             case "guard" -> TideLife.GUARD.get().create(server);
+            case "mariner" -> TideLife.MARINER.get().create(server);
+            case "bolt" -> TideLife.ARBALIST.get().create(server);
+            case "crust" -> TideLife.MIMIC.get().create(server);
+            case "borer" -> TideLife.BORER.get().create(server);
+            case "urchin" -> TideLife.URCHIN.get().create(server);
             default -> null;
         };
-        if (resident == null) return;
+        if (resident == null || resident instanceof net.minecraft.world.entity.monster.Enemy
+                && level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         resident.moveTo(pos, rotation.rotate(Direction.SOUTH).toYRot(), 0);
         resident.setPersistenceRequired();

@@ -57,6 +57,20 @@ public final class TideLife {
             merchant("castaway", TideMerchant.Job.SURVIVOR, 1.41F, 0xB28975, 0x812D39);
     public static final DeferredHolder<EntityType<?>, EntityType<HarborGuard>> GUARD = mob("harbor_guard",
             HarborGuard::new, MobCategory.MISC, 0.92F, 1.97F, HarborGuard::attributes, 0x294453, 0xF4D395);
+    public static final DeferredHolder<EntityType<?>, EntityType<RustMariner>> MARINER = mob("rust_mariner",
+            RustMariner::new, MobCategory.MONSTER, 0.73F, 1.9F, RustMariner::attributes, 0x995439, 0x77C7AB);
+    public static final DeferredHolder<EntityType<?>, EntityType<MastArbalist>> ARBALIST = mob("mast_arbalist",
+            MastArbalist::new, MobCategory.MONSTER, 0.67F, 1.78F, MastArbalist::attributes, 0x4F2942, 0xFFC160);
+    public static final DeferredHolder<EntityType<?>, EntityType<SaltMimic>> MIMIC = mob("salt_mimic",
+            SaltMimic::new, MobCategory.MONSTER, 0.98F, 0.93F, SaltMimic::attributes, 0xDED4AD, 0x773A40);
+    public static final DeferredHolder<EntityType<?>, EntityType<ShatterUrchin>> URCHIN = mob("shatter_urchin",
+            ShatterUrchin::new, MobCategory.MONSTER, 0.88F, 0.83F, ShatterUrchin::attributes, 0x403050, 0xEC8086);
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneBorer>> BORER = mob("bone_borer",
+            BoneBorer::new, MobCategory.MONSTER, 0.82F, 0.68F, BoneBorer::attributes, 0xC49B70, 0x5F3D36);
+    public static final DeferredHolder<EntityType<?>, EntityType<RiptideShark>> SHARK = mob("riptide_shark",
+            RiptideShark::new, MobCategory.MONSTER, 1.52F, 1.08F, RiptideShark::attributes, 0x1D324F, 0x78F1D3);
+    public static final DeferredHolder<EntityType<?>, EntityType<LureAngler>> ANGLER = mob("lure_angler",
+            LureAngler::new, MobCategory.MONSTER, 1.04F, 1.22F, LureAngler::attributes, 0x544078, 0xFFDD74);
 
     private TideLife() {}
 
@@ -98,6 +112,13 @@ public final class TideLife {
         event.register(EEL.get(), SpawnPlacementTypes.ON_GROUND, surface, TideLife::seabed, REPLACE);
         event.register(JELLY.get(), SpawnPlacementTypes.NO_RESTRICTIONS, surface, Pelagic::openSea, REPLACE);
         event.register(WHALE.get(), SpawnPlacementTypes.NO_RESTRICTIONS, surface, HymnWhale::canDrift, REPLACE);
+        event.register(MARINER.get(), SpawnPlacementTypes.ON_GROUND, surface, SeaFoe::ground, REPLACE);
+        event.register(ARBALIST.get(), SpawnPlacementTypes.ON_GROUND, surface, SeaFoe::ground, REPLACE);
+        event.register(MIMIC.get(), SpawnPlacementTypes.ON_GROUND, surface, SeaFoe::ground, REPLACE);
+        event.register(URCHIN.get(), SpawnPlacementTypes.ON_GROUND, surface, SeaFoe::ground, REPLACE);
+        event.register(BORER.get(), SpawnPlacementTypes.ON_GROUND, surface, SeaFoe::ground, REPLACE);
+        event.register(SHARK.get(), SpawnPlacementTypes.NO_RESTRICTIONS, surface, TideHunter::hunt, REPLACE);
+        event.register(ANGLER.get(), SpawnPlacementTypes.NO_RESTRICTIONS, surface, TideHunter::hunt, REPLACE);
     }
 
     static boolean seabed(EntityType<?> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {

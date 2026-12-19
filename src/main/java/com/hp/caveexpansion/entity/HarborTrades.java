@@ -75,6 +75,7 @@ final class HarborTrades {
                 buy(Saltworks.SALT.get(), 12, 1, 10);
                 buy(Saltworks.FLOWER.get(), 5, 2, 6);
                 buy(SeaHarvest.SCUTE.get(), 2, 3, 5);
+                buy(SeaHarvest.HEART.get(), 1, 3, 6);
                 sell(1, Saltworks.KELP.get(), 5, 8);
                 sell(2, Saltworks.SAIL.get(), 5, 6);
                 sell(4, Saltworks.LAMP.get(), 3, 6);
@@ -83,6 +84,7 @@ final class HarborTrades {
             case SMITH -> {
                 buy(Saltworks.RAW.get(), 5, 2, 8);
                 buy(Items.RAW_COPPER, 14, 1, 6);
+                buy(SeaHarvest.LINK.get(), 3, 3, 5);
                 sell(3, Saltworks.STEEL.get(), 3, 8);
                 sell(6, Items.DIAMOND, 1, 3);
                 commission(9, Saltworks.STEEL.get(), 2, gear(TideEquipment.CUTLASS.get(), Enchantments.SHARPNESS, 3), 1);
@@ -98,19 +100,20 @@ final class HarborTrades {
                 sell(1, Saltworks.RATION.get(), 4, 12);
                 sell(2, SeaHarvest.GRILLED.get(), 3, 8);
                 sell(3, SeaHarvest.SKEWER.get(), 3, 6);
-                sell(3, Saltworks.BONBON.get(), 2, 4);
+                sell(4, Saltworks.BONBON.get(), 2, 4);
                 sell(6, Items.GOLDEN_APPLE, 1, 2);
             }
             case FISHER -> {
                 buy(Items.COD, 7, 2, 8);
                 buy(Items.SALMON, 6, 2, 8);
                 buy(SeaHarvest.BARB.get(), 3, 2, 4);
+                buy(SeaHarvest.TOOTH.get(), 2, 5, 5);
                 sell(1, Items.COD, 2, 4);
                 sell(2, Saltworks.FISH.get(), 3, 8);
                 sell(3, Items.LEAD, 2, 3);
                 sell(5, Items.NAUTILUS_SHELL, 1, 3);
                 commission(6, Saltworks.CLOTH.get(), 2, gear(Items.FISHING_ROD, Enchantments.LUCK_OF_THE_SEA, 2), 1);
-                route("jelly_nursery", 3);
+                route("jelly_nursery", 4);
             }
             case PEARLER -> {
                 buy(Saltworks.NACRE.get(), 5, 2, 6);
@@ -127,7 +130,7 @@ final class HarborTrades {
                 buy(Items.INK_SAC, 5, 1, 6);
                 buy(Saltworks.CLOTH.get(), 6, 2, 5);
                 sell(2, Items.COMPASS, 1, 6);
-                sell(4, Items.SPYGLASS, 1, 4);
+                sell(3, Items.SPYGLASS, 1, 4);
                 draw(false, 3, 4);
                 draw(true, 1, 8);
             }
@@ -135,42 +138,46 @@ final class HarborTrades {
                 buy(Saltworks.REED.get(), 16, 1, 8);
                 buy(Items.EMERALD, 2, 1, 8);
                 buy(Saltworks.RAW.get(), 7, 3, 5);
+                buy(SeaHarvest.SPINE.get(), 6, 3, 5);
                 sell(2, Saltworks.CLOTH.get(), 3, 5);
                 sell(4, Items.EMERALD, 4, 6);
                 sell(6, SeaHarvest.DEW.get(), 2, 4);
                 sell(10, OssuarySea.HORN.get(), 1, 2);
                 route("saltwind_harbor", 3);
-                route("high_flotilla", 4);
+                route("high_flotilla", 5);
             }
             case KEEPER -> {
                 buy(Saltworks.LACE.get(), 9, 2, 6);
                 buy(Items.GLOW_INK_SAC, 3, 2, 6);
+                buy(SeaHarvest.LURE.get(), 1, 4, 6);
                 sell(1, Items.TORCH, 24, 10);
                 sell(2, Saltworks.LAMP.get(), 1, 8);
                 sell(4, SeaHarvest.DEW.get(), 2, 4);
                 commission(4, OssuarySea.PEARL.get(), 2, new ItemStack(OssuarySea.HORN.get()), 2);
-                route("saltwind_harbor", 2);
-                route("tide_lift", 4);
+                route("saltwind_harbor", 3);
+                route("tide_lift", 5);
                 route("tide_observatory", 8);
             }
             case DIVER -> {
                 buy(Items.BONE_BLOCK, 6, 1, 6);
                 buy(Saltworks.ECHO.get(), 1, 4, 4);
                 buy(Items.PRISMARINE_SHARD, 8, 2, 8);
+                buy(SeaHarvest.JAW.get(), 2, 4, 5);
                 sell(1, Items.BRUSH, 1, 5);
-                sell(4, SeaHarvest.SCUTE.get(), 2, 6);
+                sell(5, SeaHarvest.SCUTE.get(), 2, 6);
                 sell(9, Saltworks.ECHO.get(), 1, 2);
                 commission(10, Saltworks.NACRE.get(), 3,
                         gear(TideEquipment.STEEL.getFirst().get(), Enchantments.RESPIRATION, 3), 2);
                 route("whale_fall", 4);
-                route("whalebone_cathedral", 9);
+                route("whalebone_cathedral", 8);
             }
             case SURVIVOR -> {
                 buy(Saltworks.RATION.get(), 6, 1, 5);
                 buy(Saltworks.KELP.get(), 8, 1, 5);
                 buy(SeaHarvest.SKEWER.get(), 2, 1, 6);
+                buy(SeaHarvest.PENNANT.get(), 1, 4, 5);
                 sell(1, Items.ARROW, 12, 8);
-                sell(3, Items.EXPERIENCE_BOTTLE, 4, 6);
+                sell(4, Items.EXPERIENCE_BOTTLE, 4, 6);
                 route("privateer_drydock", rescued ? 3 : 8);
                 if (rescued) {
                     sell(5, Items.GOLDEN_APPLE, 1, 3);

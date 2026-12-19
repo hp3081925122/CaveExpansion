@@ -126,27 +126,69 @@
     "monster": [
       {
         "type": "minecraft:skeleton",
-        "weight": 50,
+        "weight": 17,
         "minCount": 1,
         "maxCount": 2
       },
       {
         "type": "minecraft:husk",
-        "weight": 25,
+        "weight": 9,
         "minCount": 1,
         "maxCount": 2
       },
       {
         "type": "minecraft:spider",
-        "weight": 15,
+        "weight": 8,
         "minCount": 1,
         "maxCount": 2
       },
       {
         "type": "minecraft:enderman",
-        "weight": 5,
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "caveexpansion:rust_mariner",
+        "weight": 30,
         "minCount": 1,
         "maxCount": 2
+      },
+      {
+        "type": "caveexpansion:mast_arbalist",
+        "weight": 15,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "caveexpansion:salt_mimic",
+        "weight": 16,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "caveexpansion:shatter_urchin",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "caveexpansion:bone_borer",
+        "weight": 24,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "caveexpansion:riptide_shark",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "caveexpansion:lure_angler",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "underground_water_creature": [],

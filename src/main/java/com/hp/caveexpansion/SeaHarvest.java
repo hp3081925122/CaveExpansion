@@ -20,6 +20,13 @@ public final class SeaHarvest {
     public static final DeferredItem<SeaChart> CHART = ITEMS.registerItem("rolled_chart", SeaChart::new);
     public static final DeferredItem<Item> SCUTE = ITEMS.registerSimpleItem("salt_scute");
     public static final DeferredItem<Item> BARB = ITEMS.registerSimpleItem("dune_barb");
+    public static final DeferredItem<Item> LINK = ITEMS.registerSimpleItem("anchor_link");
+    public static final DeferredItem<Item> PENNANT = ITEMS.registerSimpleItem("privateer_pennant");
+    public static final DeferredItem<Item> HEART = ITEMS.registerSimpleItem("salt_heart");
+    public static final DeferredItem<Item> SPINE = ITEMS.registerSimpleItem("urchin_spine");
+    public static final DeferredItem<Item> JAW = ITEMS.registerSimpleItem("borer_jaw");
+    public static final DeferredItem<Item> TOOTH = ITEMS.registerSimpleItem("riptide_tooth");
+    public static final DeferredItem<Item> LURE = ITEMS.registerSimpleItem("lure_bulb");
     public static final DeferredItem<Item> TEAR = ITEMS.registerSimpleItem("whale_tear", new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<Item> FILLET = ITEMS.registerSimpleItem("dune_eel_fillet",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).build()));
@@ -41,7 +48,7 @@ public final class SeaHarvest {
             lines.add(Component.translatable("item.caveexpansion.jelly_dew.use").withStyle(ChatFormatting.AQUA));
         }
     });
-    private static final List<DeferredItem<Item>> MATERIALS = List.of(SCUTE, BARB, TEAR);
+    private static final List<DeferredItem<Item>> MATERIALS = List.of(SCUTE, BARB, TEAR, LINK, PENNANT, HEART, SPINE, JAW, TOOTH, LURE);
     private static final List<DeferredItem<Item>> FOOD = List.of(FILLET, GRILLED, SKEWER, DEW);
 
     private SeaHarvest() {}

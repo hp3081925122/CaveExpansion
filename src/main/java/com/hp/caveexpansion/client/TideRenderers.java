@@ -35,7 +35,14 @@ public final class TideRenderers {
             new Appearance<>(TideLife.SURVIVOR, SaltfarerModel::layer, SaltfarerModel::new, 0.94F, 0.35F, 0),
             new Appearance<>(TideLife.KEEPER, BeaconKeeperModel::layer, BeaconKeeperModel::new, 0.96F, 0.36F, 6),
             new Appearance<>(TideLife.DIVER, BoneDiverModel::layer, BoneDiverModel::new, 1, 0.43F, 1),
-            new Appearance<>(TideLife.GUARD, HarborGuardModel::layer, HarborGuardModel::new, 0.94F, 0.52F, 0));
+            new Appearance<>(TideLife.GUARD, HarborGuardModel::layer, HarborGuardModel::new, 0.94F, 0.52F, 0),
+            new Appearance<>(TideLife.MARINER, RustMarinerModel::layer, RustMarinerModel::new, 1, 0.44F, 2),
+            new Appearance<>(TideLife.ARBALIST, MastArbalistModel::layer, MastArbalistModel::new, 1, 0.39F, 2),
+            new Appearance<>(TideLife.MIMIC, SaltMimicModel::layer, SaltMimicModel::new, 0.99F, 0.52F, 0),
+            new Appearance<>(TideLife.URCHIN, ShatterUrchinModel::layer, ShatterUrchinModel::new, 1, 0.41F, 6),
+            new Appearance<>(TideLife.BORER, BoneBorerModel::layer, BoneBorerModel::new, 1, 0.42F, 0),
+            new Appearance<>(TideLife.SHARK, RiptideSharkModel::layer, RiptideSharkModel::new, 1.43F, 0, 6),
+            new Appearance<>(TideLife.ANGLER, LureAnglerModel::layer, LureAnglerModel::new, 1.02F, 0, 9));
 
     private TideRenderers() {}
 
