@@ -1,6 +1,6 @@
 # 结构测试木棍 · 种子 30819
 
-使用普通主世界新存档，开启结构生成。建议使用创造模式。可在洞穴拓展创造栏里找到结构测试木棍，或用以下命令获取。
+这条固定路线适用于洞厅选址调整前已生成对应区块的普通主世界。新区块请使用下表的结构 ID 定位，例如 `/locate structure caveexpansion:starsilver_palace`。建议使用创造模式。结构测试木棍已从创造栏隐藏，可用以下命令获取。
 
 ```mcfunction
 /give @s caveexpansion:structure_test_stick
