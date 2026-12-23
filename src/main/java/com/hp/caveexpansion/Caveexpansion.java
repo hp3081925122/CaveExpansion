@@ -208,19 +208,6 @@ public final class Caveexpansion {
         }
         ITEMS.registerItem("life_essence", LifeEssenceItem::new);
         ITEMS.registerItem("structure_test_stick", StructureTestStick::new);
-        // 将旧存档中已移除的方块和对应物品映射到现有方块。
-        var oldPillar = ResourceLocation.fromNamespaceAndPath(MOD_ID, "gloam_pillar");
-        var oldMasonry = ResourceLocation.fromNamespaceAndPath(MOD_ID, "starlit_masonry");
-        var oldChiseledBricks = ResourceLocation.fromNamespaceAndPath(MOD_ID, "chiseled_starsilver_bricks");
-        var oldWallLamp = ResourceLocation.fromNamespaceAndPath(MOD_ID, "starsilver_wall_lamp");
-        BLOCKS.addAlias(oldPillar, LOG.getId());
-        ITEMS.addAlias(oldPillar, LOG.getId());
-        BLOCKS.addAlias(oldMasonry, ALGAE.getId());
-        ITEMS.addAlias(oldMasonry, ALGAE.getId());
-        BLOCKS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
-        ITEMS.addAlias(oldChiseledBricks, STARSILVER_BRICKS.getId());
-        BLOCKS.addAlias(oldWallLamp, ResourceLocation.withDefaultNamespace("soul_wall_torch"));
-        ITEMS.addAlias(oldWallLamp, ResourceLocation.withDefaultNamespace("soul_torch"));
         HollowCondition.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
