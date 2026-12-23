@@ -2,8 +2,6 @@ package com.hp.caveexpansion;
 
 import com.mojang.logging.LogUtils;
 import java.util.Arrays;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -34,8 +32,6 @@ import static com.hp.caveexpansion.ForestTerrain.*;
 public final class ForestCavern {
     static final int SURFACE_CLEARANCE = 12;
     private static final String ROOF_NBT = "CavePendingRoof";
-    // 半成品区块可能先保存再继续装饰。每列只暂存一个高度，升为完整区块后立即移除。
-    private static final Map<Long, byte[]> PENDING_ROOF = new ConcurrentHashMap<>();
 
     static void register(IEventBus bus) {
         MinecraftForge.EVENT_BUS.addListener(ForestCavern::savePendingRoof);
@@ -44,17 +40,19 @@ public final class ForestCavern {
     }
 
     private static void savePendingRoof(ChunkDataEvent.Save event) {
-        byte[] heights = PENDING_ROOF.get(event.getChunk().getPos().toLong());
+        byte[] heights = ((PendingRoof) event.getChunk()).caveexpansion$getRoof();
         if (heights != null && heights.length == 256) {
             event.getData().putByteArray(ROOF_NBT, heights);
         }
     }
 
     private static void loadPendingRoof(ChunkDataEvent.Load event) {
+        // 旧版可能将其他维度的洞顶高度写入同坐标的完整区块，已完成的区块不能重放修复。
+        if (event.getChunk() instanceof LevelChunk) return;
         if (event.getData().contains(ROOF_NBT)) {
             byte[] heights = event.getData().getByteArray(ROOF_NBT);
             if (heights.length == 256) {
-                PENDING_ROOF.put(event.getChunk().getPos().toLong(), heights);
+                ((PendingRoof) event.getChunk()).caveexpansion$setRoof(heights);
             }
         }
     }
@@ -62,8 +60,17 @@ public final class ForestCavern {
     // 邻区块的沙砾矿脉也可能改写岩壳。等所有装饰完成，在首次方块更新前只检查本区块的两层原始岩顶。
     private static void stabilizeRoof(ChunkEvent.Load event) {
         if (!(event.getChunk() instanceof LevelChunk chunk)) return;
-        byte[] heights = PENDING_ROOF.remove(chunk.getPos().toLong());
+        PendingRoof roof = (PendingRoof) chunk;
+        byte[] heights = roof.caveexpansion$getRoof();
+        if (heights != null) roof.caveexpansion$setRoof(null);
         if (heights == null || heights.length != 256) return;
+        if (!event.isNewChunk() || !HollowDepths.supportsForest(chunk.getLevel())) {
+            LogUtils.getLogger().debug("[Cave Expansion] Discarded stale roof data for chunk {} in {}",
+                    chunk.getPos(), chunk.getLevel().dimension().location());
+            return;
+        }
+        var sections = chunk.getSections();
+        int skipped = 0;
         int restored = 0;
         for (int i = 0; i < 256; i++) {
             // 相对于洞底下限编码，零表示此列没有雕刻洞室。
@@ -71,13 +78,22 @@ public final class ForestCavern {
             if (high < MIN_FLOOR + MIN_HEIGHT || high > MAX_ROOF) continue;
             int x = i & 15, z = i >> 4;
             for (int y = high; y <= high + 1; y++) {
-                var section = chunk.getSection(chunk.getSectionIndex(y));
+                int index = chunk.getSectionIndex(y);
+                if (index < 0 || index >= sections.length) {
+                    skipped++;
+                    continue;
+                }
+                var section = sections[index];
                 var state = section.getBlockState(x, y & 15, z);
                 if (!state.is(Blocks.GRAVEL) && !state.is(Blocks.SAND) && !state.is(Blocks.RED_SAND)) continue;
                 // 两者都是不透光的完整方块，直接替换区段数据，不触发邻区块加载或流体更新。
                 section.setBlockState(x, y & 15, z, Blocks.DEEPSLATE.defaultBlockState());
                 restored++;
             }
+        }
+        if (skipped > 0) {
+            LogUtils.getLogger().debug("[Cave Expansion] Skipped {} out-of-range roof blocks in chunk {} in {}",
+                    skipped, chunk.getPos(), chunk.getLevel().dimension().location());
         }
         if (restored > 0) {
             chunk.setUnsaved(true);
@@ -163,7 +179,7 @@ public final class ForestCavern {
             // 地表装饰保留在矿道下方，树冠不能穿过矿道、试炼密室等结构的内部。
             floor[i] = Math.max(low,structureTop[i]);
         }
-        if (heights != null) PENDING_ROOF.put(chunk.getPos().toLong(), heights);
+        if (heights != null) ((PendingRoof) chunk).caveexpansion$setRoof(heights);
         // 每个候选树的全部随机量仅由树心决定。邻区块重建同一树形，各写自己的一段。
         for (int gx = Math.floorDiv(x0-16,32); gx <= Math.floorDiv(x0+31,32); gx++) {
             for (int gz = Math.floorDiv(z0-16,32); gz <= Math.floorDiv(z0+31,32); gz++) {
